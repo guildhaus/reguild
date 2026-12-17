@@ -11,7 +11,7 @@
 #include "tr.h"
 #include "mem.h"
 
-#ifndef DCP_TARGET_server /* server.dll has no record table: neither the marker strings nor tr_startup / tr_shutdown */
+#ifndef REGUILD_TARGET_server /* server.dll has no record table: neither the marker strings nor tr_startup / tr_shutdown */
 char *tr_Key1 = "*bRaIn DeaD%&"; /* 0x5f8fd0 */
 char *tr_Key2 = "%aRscH Ab :-)"; /* 0x5f8fd4 */
 TRREC *tr_First = 0;             /* 0x6333f0 */
@@ -73,7 +73,7 @@ float util_RandomSq(void) {
   s = x < 0.0f ? -1.0f : 1.0f;
   return s * x * x;
 }
-#ifndef DCP_TARGET_server /* server.dll has no util_RandomF2 */
+#ifndef REGUILD_TARGET_server /* server.dll has no util_RandomF2 */
 /* 0x42ec70 */
 
 float util_RandomF2(void) {

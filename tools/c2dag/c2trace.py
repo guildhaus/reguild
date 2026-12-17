@@ -89,12 +89,12 @@ BIN = os.path.join(WORK, "bin")
 sys.path.insert(0, os.path.dirname(HERE))
 import target  # noqa: E402  (tools/target.py: --target, the target's cflags)
 # the target a run works on (None: the default target): `dcp fn` locates the function in it and its units compile
-# with its cflags and DCP_TARGET_<name>; the tools that import this module set it from their own --target
+# with its cflags and REGUILD_TARGET_<name>; the tools that import this module set it from their own --target
 TARGET = None
 
 
 def cflags():
-    """the flags dcp compiles a unit of TARGET with (decompanion.toml: the target's cflags, /DDCP_TARGET_<name>)"""
+    """the flags dcp compiles a unit of TARGET with (decompanion.toml: the target's cflags, /DREGUILD_TARGET_<name>)"""
     return target.cflags(TARGET)
 
 

@@ -68,7 +68,7 @@ def setup():
 
 def picks(src, func, variants=None, label=None, uses=False, flags=None):
     """the trace lines of one function's lowering, and the path of the traced text; flags: the cl flags (default:
-    c2trace.TARGET's cflags and DCP_TARGET_<name>, as dcp compiles the unit)"""
+    c2trace.TARGET's cflags and REGUILD_TARGET_<name>, as dcp compiles the unit)"""
     setup()
     flags = c2trace.cflags() if flags is None else flags
     text = open(src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--label")
     ap.add_argument("--uses", action="store_true", help="every tuple with its operands (U lines)")
     ap.add_argument("--lines", metavar="A-B", help="only the rows of these file lines")
-    ap.add_argument("--flags", help="the cl flags instead of the target's (decompanion.toml cflags, /DDCP_TARGET_<name>)")
+    ap.add_argument("--flags", help="the cl flags instead of the target's (decompanion.toml cflags, /DREGUILD_TARGET_<name>)")
     c2trace.target.option(ap)
     a = ap.parse_args()
     c2trace.TARGET = a.target

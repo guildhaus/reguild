@@ -25,7 +25,7 @@ struct D3OBJECT;
 struct D3OBJECT;
 
 typedef struct D3OBJECT D3OBJECT;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 typedef struct D3OBJBITS { /* tl: D3OBJECT's four flag bytes tl:0x214..0x217 (state, objectFlags, stateFlags,
                               flags) as one run of bits (D3OBJECT.bits / flagBits / stateBits). The TL has no
                               b4 / b5 (normals) of the exe's state, so every later bit sits two places lower
@@ -120,7 +120,7 @@ typedef struct
   D3LIGHTKEY keys[7]; /* 0x000 */
   D3VECTOR dir;       /* 0x188, direction in camera space (type 7) */
   unsigned long time; /* 0x194, last flicker step (d3_Time) */
-#ifndef DCP_TARGET_tl /* tl: no list (the TL lights through Direct3D 8: d3_LightSet tl:0x446d30) */
+#ifndef REGUILD_TARGET_tl /* tl: no list (the TL lights through Direct3D 8: d3_LightSet tl:0x446d30) */
   struct D3LREC *
       list; /* 0x198, the lit vertex records (d3_light.h); cleared in d3_InitObject */
 #endif
@@ -130,7 +130,7 @@ typedef struct
   };
   unsigned int
       interval; /* 0x1a0 (tl:0x19c), 15 from d3_InitObject, else the scene file's */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   float level; /* tl:0x1a0, the current flicker factor (d3_LightFlicker tl:0x4464c0), 1.0 from d3_SpawnObject
                   tl:0x432697; d3_LightSet tl:0x446d30 scales a point light by it */
 #endif
@@ -228,7 +228,7 @@ struct D3OBJECT {
   D3LIGHTINFO *light; /* 0x1e8, the light record of the object types >= 5 */
   struct D3MESH *
       material; /* 0x1ec, the mesh: its surfaces (levels of detail) and their animations */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   struct D3OBJECT *nextLight; /* tl: 0x1f0, a field the TL inserts here (every later field is 4 bytes further in
                                  the TL: next tl:0x1f4 in d3_NextGroup tl:0x430ae0, state tl:0x214, owner tl:0x204):
                                  the link of the lists d3_LightCollectCB tl:0x446920 sorts the frame's objects and
@@ -244,7 +244,7 @@ struct D3OBJECT {
       flagObj; /* 0x204, the flag put up at the object (cm.c: the escape flag at a fight's dummy) */
   D3SCENE *scene;        /* 0x208 */
   struct D3SOUND *sound; /* 0x20c, set by d3snd_Attach */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   union { /* tl: 0x214, the four flag bytes and their bits as one run (D3OBJBITS); no mirBits (the TL has no
              d3_MirDrawObject) */
     struct {
@@ -311,7 +311,7 @@ struct D3OBJECT {
   };
   unsigned char flags; /* 0x213 */
 #endif
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   int meshMode; /* 0x214, reasoned guess at the meaning: 0 from d3_InitObject, 3 for the
                    shadow_fake object (d3_Init), 4 once d3io_AttachStock adds a level-of-detail
                    surface, else the scene file's value for the mesh types 1 / 4 (rd_object /
@@ -331,7 +331,7 @@ struct D3OBJECT {
    flags): D3OF_x is the bit's mask in its byte. Six bits sit in another byte in the TL (D3OBJBITS above): for
    them D3OF_x_B names the byte. D3OF_x_SH is a bit's shift in its byte where a site shifts it. Macros only: the
    exe's and the server's sites compile as before. */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 #define D3OF_RECLIP 0x10        /* state */
 #define D3OF_NOCAMERA 0x20      /* state: no camera transform (bits.b7) */
 #define D3OF_SAVEDPOSE 0x40     /* state */
@@ -848,7 +848,7 @@ struct
     int radiusBits; /* 0x1d4, the same as the fast chunk writes it (bio_wr_i, d3_AddFLChunk) */
   };
   float diagonal; /* 0x1d8 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* tl: the TL's D3BGF is 0x2a4 bytes (d3_AddFLChunk tl:0x445890 allocates 0x2a4): a float here (refs tl:0x1e0 in
      d3io_ReleaseObject tl:0x4428e0, ntex tl:0x1e4 / nsets tl:0x1e8 in d3iot_LoadBGF tl:0x441920 and d3_FindBGF
      tl:0x444e70): the radius around the box's centre (d3iot_CalcBounds tl:0x440d3f), added to the radius
@@ -862,7 +862,7 @@ struct
   void (*Release)(
       D3BGF *
           m); /* 0x1e8, the stock object's callbacks (d3io_LoadObjectFile): d3iot_DeleteStockObject */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   /* tl: the TL's d3io_LoadObjectFile tl:0x442580 sets three callbacks only, Release tl:0x1ec (tl:0x440800),
      GetBox tl:0x1f0 (d3_GetBoxVerts tl:0x44b0d0) and GetRadius tl:0x1f4 (d3iot_GetRadius tl:0x442560); next
      tl:0x1f8 / prev tl:0x1fc there: the TL's D3BGF has no TransformNormals and Transform (the hardware T&L) */
@@ -879,7 +879,7 @@ struct
   D3BGF *next;    /* 0x1fc, the stock object list: towards d3_LstEndStock */
   D3BGF *prev;    /* 0x200, towards the head sentinel d3engine_ListStockStart */
   char *texnames; /* 0x204, ntex names of 0x40 bytes */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200): what d3iot_Finish tl:0x440d50 and its callees tl:0x440fd0 /
      tl:0x4414a0 build, named from their allocation tags ("d3io:StockObject..") */
   D3VECTOR box[8]; /* tl:0x204, the box's corners (d3iot_Finish copies them from behind the points) */
@@ -903,7 +903,7 @@ struct
   unsigned char
       nattach; /* 0x208 (tl: 0x2a0, d3_FindBGF tl:0x444e70), the attachment points in use (d3_FindBGF stores the
                   low byte of their count) */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   char pad209[3];
 #else
   unsigned char tlflags; /* tl:0x2a1, flag bits (d3iot_Finish tl:0x440d50 sets 4, d3iot_LoadBGF tl:0x441920 reads
@@ -915,7 +915,7 @@ struct
 
 struct
     D3SURF { /* 0x198 bytes (tl: 0x4a4), a surface of a mesh (one level of detail) with its own geometry */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* tl: the TL's D3SURF is 0x4a4 bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x4a4): nkeys tl:0x310, ntris
      tl:0x314, mesh tl:0x318, texHandles tl:0x31c, owner tl:0x320 (d3_FreeSurf tl:0x432ba0, d3_InitSurf tl:0x432d20),
      color tl:0x324, slots tl:0x328, flags tl:0x49c. Before nkeys: the box's eight corners as the stock object's GetBox leaves
@@ -943,7 +943,7 @@ struct
       *texHandles; /* 0x14, the surf's textures (mesh->ntex of them) */
   D3OBJECT *
       owner; /* 0x18, the object whose mesh this surf belongs to (set by d3_InitSurf) */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   unsigned long color; /* tl:0x324, the surf's vertex colour (ARGB, d3t_SetColor tl:0x413190; 0 = lit), cleared
                          first by d3_InitSurf tl:0x432d20 */
 #endif
@@ -964,7 +964,7 @@ struct
 typedef struct
     D3MESHSUB { /* 0x80 bytes (tl: 0x9c), the shadow of one light (d3s.c), 4 per mesh */
   struct TSTEXTURE *tex; /* 0x00 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* tl: the TL's D3MESHSUB is 0x9c bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x9c): the shadow's colour
      before light, its vertex and index buffers and counts before simple (the TL's d3s tl:0x44bd50..0x44e5c0) */
   unsigned long color; /* tl:0x04, the vertex colour of the shadow (d3s_AddShadow tl:0x44cecc) */
@@ -984,7 +984,7 @@ typedef struct
   float y;                /* 0x58, ground height */
   int ix0, ix1, iz0, iz1; /* 0x5c, in map cells */
   int bz0, bx0, bz1, bx1; /* 0x6c, in 8x8 blocks; bz0 -1 = none */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   unsigned char simple;   /* 0x7c */
   char pad7d[0x3];
 #else
@@ -1029,7 +1029,7 @@ typedef struct
       groundOffset; /* 0x954, offset added to the mesh's ground height (d3s_GetGround) */
   float
       lightScale; /* 0x958, light brightness scale (ch.c: 1.8 for characters) */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   unsigned int lightGeneration; /* 0x95c */
   struct D3VERTEX
       *mirrorPoints; /* 0x960, mirrored point array ("d3_mir:MirroredPoints") */
@@ -1111,7 +1111,7 @@ struct TSTEXTURE *tex_Load(
 void d3_SetObjectAlpha(D3OBJECT *obj, struct D3SURF *info,
                        D3TEXFLAGS f); /* 0x43d430, f.b[0] = alpha */
 struct TSTEXTURE;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void tex_Reload(struct TSTEXTURE *tex); /* tl:0x451e40, the TL's has no keep */
 #else
 void tex_Reload(struct TSTEXTURE *tex, char keep); /* 0x460e50 */
@@ -1195,7 +1195,7 @@ struct D3PARTSYS { /* 0x31c bytes */
         lasttime; /* an emitter's d3_Time of its last callback; a repeated time is skipped */
   };
   D3PARTICLE *particles; /* 0x28 */
-#ifdef DCP_TARGET_tl /* tl: points / polys right after particles, the emitter's bytes and count / tex / texindex 8
+#ifdef REGUILD_TARGET_tl /* tl: points / polys right after particles, the emitter's bytes and count / tex / texindex 8
                         further (par_Delete tl:0x447cd0 frees tl:0x2c / 0x30 and reads tex at tl:0xdc,
                         par_CreateEmitter tl:0x449d10 copies the template from tl:0x34 and reads tl:0xd5), size and
                         obj where the exe has them */
@@ -1244,7 +1244,7 @@ struct D3PARTSYS { /* 0x31c bytes */
   int count;             /* 0xd0 */
   struct TSTEXTURE *tex; /* 0xd4 */
   int texindex;          /* 0xd8, index into tst_Textures */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   D3VERTEX
   *points;      /* 0xdc, 4 D3VERTEX per particle ("d3_par:ParticlePoints") */
   D3TRI *polys; /* 0xe0, 2 D3TRI per particle ("d3_par:ParticlePolys") */

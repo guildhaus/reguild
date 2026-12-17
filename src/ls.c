@@ -1389,7 +1389,7 @@ int ls_LoadScene(VFSFILE *f) {
   d3if_SelectScene(0, 0);
   if (d3_Terrain != 0) {
     d3_Terrain->lod = init_Detail;
-#ifndef DCP_TARGET_tl /* no floor cache in the TL */
+#ifndef REGUILD_TARGET_tl /* no floor cache in the TL */
     d3fl_SetDetail(0x80);
 #endif
   }

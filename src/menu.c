@@ -123,7 +123,7 @@ void cm_SendProofExecuted(
     int character); /* 0x4c4ed0, cm.c: message 0x24, the pair (character,
              record) into the executed table 0x91b6e0 */
 int d2_GetObjValue(int obj);
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateWinText(int x, int y, char *text, int win);
 #else
 int d2_CreateWinText(short x, short y, char *text, int win);
@@ -131,7 +131,7 @@ int d2_CreateWinText(short x, short y, char *text, int win);
 void d2_SetObjText(int obj, char *text);
 char *itoa(int, char *, int); /* 0x5e56c4, the library's integer to text (base 10 here) */
 void d2_SetObjFont(int obj, int font); /* 0x4760b0 */
-#ifdef DCP_TARGET_tl /* d2.h's D2CLICK_TEXT (this unit does not include d2.h): the id of a plain text link */
+#ifdef REGUILD_TARGET_tl /* d2.h's D2CLICK_TEXT (this unit does not include d2.h): the id of a plain text link */
 #define D2CLICK_TEXT 2
 #else
 #define D2CLICK_TEXT 0
@@ -368,7 +368,7 @@ int d2_CreateWindow(); /* 0x472390, d2.c; @original why: d2_CreateWindow is a K&
 /* clang-format on */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+#ifdef REGUILD_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
 extern int d2_ScreenWidth; /* 0xfb9072, d2.h */
 extern int d2_ScreenHVar; /* 0xfb9070, d2.h */
 #else
@@ -382,7 +382,7 @@ void d2_ClearScreen(void);                /* 0x46e990, d2.h */
 void d2_ShowPicture(int pic);             /* 0x46cfd0, d2.h */
 void d2_FocusInput(int obj);  /* 0x478320 */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateChildWindow(int x, int y, int w, int h, unsigned int flags,
                          int win); /* 0x472aa0, d2.h */
 #else
@@ -391,7 +391,7 @@ int d2_CreateChildWindow(short x, short y, short w, short h, unsigned int flags,
 #endif
 int d2_WinOpenRaw(int x, int y, int w, int h, void *src,
                   int win); /* 0x46c390, d2.h */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_WinOpenPic(int x, int y, int pic,
                   int win); /* 0x4731d0, d2.h: creates a picture object */
 #else

@@ -206,7 +206,7 @@ float gm_ItemPrice(int item, unsigned char n);    /* 0x5087f0 */
 struct AIBLD *gm_ObjectBuilding(struct AIOBJ *o); /* 0x50a0f0 */
 void util_Seed(unsigned int seed);                /* 0x42ec90, tr.c */
 extern int cm_NetFlags;                           /* 0x6f2594, flags */
-#ifdef DCP_TARGET_server
+#ifdef REGUILD_TARGET_server
 extern char *cm_LoadBuf; /* server:0x101db140 */
 /* the server keeps the save game it passes on in one record (server:0x101db6a0, server_main.c), its size and
    received count are those ls reads */
@@ -666,7 +666,7 @@ void cm_UpdateCharInfoWins(struct CMCUTINFO *a);                /* 0x4ced80 */
 struct D3OBJECT;
 struct D3RECT;
 char d3if_ScreenBox(struct D3OBJECT *obj, struct D3RECT *r); /* 0x4486e0 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_WinOpenPic(int x, int y, int pic, int win);       /* 0x4731d0 */
 #else
 int d2_WinOpenPic(short x, short y, int pic, int win);       /* 0x4731d0 */
@@ -680,12 +680,12 @@ void cm_ShowDamage(struct AICHAR *c, int v, int kind); /* 0x4cedc0 */
 void cm_UpdateDamagePops(void);                        /* 0x4cee20 */
 void cm_InitDamagePops(void);                          /* 0x4cef80 */
 void cm_ClearDamagePops(void);                         /* 0x4cefa0 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void d2_MoveObj(int x, int y, int obj);            /* 0x46cda0 */
 #else
 void d2_MoveObj(short x, short y, int obj);            /* 0x46cda0 */
 #endif
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateScreenText(int x, int y, char *text); /* 0x473860 */
 #else
 int d2_CreateScreenText(short x, short y, char *text); /* 0x473860 */
@@ -700,7 +700,7 @@ extern struct AICHAR *
     cm_CutChar; /* 0x6f0d74, the character the player commands in the running cut scene */
 
 void cm_DrawScrollArrows(void); /* 0x4cf370 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_DrawShape(int x, int y, D2SURF *surf, struct D2BANK *pic, int i); /* tl:0x46bb70 */
 #else
 int d2_DrawShape(int x, int y, D2SURF *surf, struct D2BANK *pic,
@@ -711,7 +711,7 @@ extern const struct D3VECTOR4 d3_Origin; /* 0x5ebba4, (0, 0, 0), d3_vec.c */
 extern float d2_ScreenScale;             /* 0x5fe708 */
 extern struct D2SURF
     *d2_ScreenSurf;      /* 0x6ed924, the screen surface (d2.c defines it) */
-#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+#ifdef REGUILD_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
 extern int d2_ScreenHVar; /* 0xfb9070 */
 extern int d2_ScreenWidth; /* 0xfb9072 */
 #else
@@ -737,7 +737,7 @@ extern int d2_ClickId;                    /* 0xf8a668 */
 /* d2.h's D2CLICK_TEXT (the text link click id) for the units that see d2_ClickId only here (a macro, no
    declaration) */
 #ifndef D2CLICK_TEXT
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 #define D2CLICK_TEXT 2
 #else
 #define D2CLICK_TEXT 0
@@ -746,7 +746,7 @@ extern int d2_ClickId;                    /* 0xf8a668 */
 extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
 extern D2OBJ *d2_Objs_ptr; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateWinText(int x, int y, char *text, int win); /* 0x473650 */
 #else
 int d2_CreateWinText(short x, short y, char *text, int win); /* 0x473650 */
@@ -939,7 +939,7 @@ void cm_SendPartyNote(struct AICHAR *a, G28REC *b, char *text,
 
 void gm_ChangeBuildingState(struct AIBLD *b, int d); /* 0x50cad0 */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_OpenForm(int x, int y, char *name); /* 0x4741f0 */
 #else
 int d2_OpenForm(short x, short y, char *name); /* 0x4741f0 */

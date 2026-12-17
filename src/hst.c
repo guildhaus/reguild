@@ -2770,7 +2770,7 @@ void hst_LastYearDialog(void) {
   char text[0x1fb8];
   char name[0x100];
   int view, win;
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 #endif
 
   AI_ZERO(name, 0x100);
@@ -2852,7 +2852,7 @@ void hst_LastYearCmdDialog(int cmd) {
   char text[0x1fb8];
   char name[0x100];
   int view, win;
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 #endif
 
   AI_ZERO(name, 0x100);

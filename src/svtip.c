@@ -558,7 +558,7 @@ int ai_OpenItemTooltip(int idx) {
   /* @original: the same statements in both arms of a compare on slot; VC6 merges the arms and drops the
      compare after register allocation (no code), but the extra blocks lower idx's priority below the
      in[] loop's pointer, which then gets ebp as in the original (idx esi up to here, ebp from the reload) */
-#ifdef DCP_TARGET_tl /* the TL: the plain statements (tl:0x576ae7, no store of slot behind the loop) */
+#ifdef REGUILD_TARGET_tl /* the TL: the plain statements (tl:0x576ae7, no store of slot behind the loop) */
   d2_SetForm(0, 3);
   io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
 #else
@@ -1230,7 +1230,7 @@ void dd_Unlock();
 /* 0x589bc0, takes a screenshot (198 B): clears the status line and draws a frame (sv_RunFrame with no handler),
    then copies the screen surface (dd_Lock, d2_Convert16ToRgb) into a 24-bit image and saves it as
    gamedata/screenshots/gilde%04i.bmp with the next number of ai_ScreenshotCount; the status line text 0x42fd */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 HRESULT WINAPI D3DXSaveSurfaceToFileA(LPCSTR file, int format, struct IDirect3DSurface8 *surf, const void *pal,
                                       const RECT *rect); /* <d3dx8tex.h> */
 

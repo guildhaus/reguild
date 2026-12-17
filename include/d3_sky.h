@@ -10,7 +10,7 @@
 
 /* the six values d3sky_InitColors stores in d3sky_Colors, the sky colour (B, G, R) of the day-time light sets
    d3_SetLightSet blends: 0 dark blue, 1 .. 5 run rose, light gray, white and back */
-#ifdef DCP_TARGET_tl /* tl: opaque (d3sky_InitColors tl:0x44f340) */
+#ifdef REGUILD_TARGET_tl /* tl: opaque (d3sky_InitColors tl:0x44f340) */
 #define D3SKY_COLOR0 0xff000040
 #define D3SKY_COLOR_EDGE 0xffe08080
 #define D3SKY_COLOR_INNER 0xffe0e0e0
@@ -41,7 +41,7 @@ typedef struct D3SKYLAYER { /* 0x2c bytes */
   float voffset;            /* 0x14 */
   float vscale;             /* 0x18 */
   struct TSTEXTURE *t;      /* 0x1c */
-#ifdef DCP_TARGET_tl /* tl: next before flags (d3sky_DeleteLayer tl:0x44efb0 links through tl:0x20,
+#ifdef REGUILD_TARGET_tl /* tl: next before flags (d3sky_DeleteLayer tl:0x44efb0 links through tl:0x20,
                         d3sky_SetLayerTex tl:0x44f190 reads the flags at tl:0x24, d3sky_FadeLayer tl:0x44f140 the
                         alpha bytes at tl:0x28..0x2a) */
   struct D3SKYLAYER *next; /* tl:0x20 */
@@ -52,12 +52,12 @@ typedef struct D3SKYLAYER { /* 0x2c bytes */
   unsigned char alpha1; /* 0x25 */
   unsigned char alpha;  /* 0x26 */
   char pad27;
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   struct D3SKYLAYER *next; /* 0x28 */
 #endif
 } D3SKYLAYER;
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl: 0x390 bytes (d3sky_Create tl:0x44f2a0). The vertices and indices live in a Direct3D 8 vertex / index buffer
    (d3sky_CreateBuffers tl:0x44f1d0: D3SKY_ROWS * D3SKY_COLS D3SKYVERTEX, 0x1a4 bytes of indices), so the visibility
    and fog bytes d3sky_Build computes are kept apart (tl:0x30 / 0x60, d3sky_DrawLayer tl:0x44e5c0) and the
@@ -66,7 +66,7 @@ typedef struct D3SKYLAYER { /* 0x2c bytes */
 #define D3SKY_FVF 0x1c4 /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1 */
 #endif
 typedef struct D3SKY { /* 0xacc bytes */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   struct IDirect3DVertexBuffer8 *vb; /* tl:0x00 */
   struct IDirect3DIndexBuffer8 *ib;  /* tl:0x04 */
 #else
@@ -86,7 +86,7 @@ typedef struct D3SKY { /* 0xacc bytes */
   D3SKYLAYER *layers;     /* 0xac0 */
   unsigned long lasttime; /* 0xac4 */
   float dt;               /* 0xac8 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   unsigned char visible[D3SKY_ROWS * D3SKY_COLS]; /* tl:0x30, above the horizon */
   unsigned char fog[D3SKY_ROWS * D3SKY_COLS];     /* tl:0x60 */
   D3VECTOR4 dir[D3SKY_ROWS * D3SKY_COLS];          /* tl:0x90, view direction per vertex; w = its angle */

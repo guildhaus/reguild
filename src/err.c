@@ -42,7 +42,7 @@ typedef struct ERRWALK {
   unsigned int repeat; /* 0x18 */
 } ERRWALK;
 
-#ifdef DCP_TARGET_server
+#ifdef REGUILD_TARGET_server
 /* the server's three log channels: the server log, the game log and the debug log */
 #define ERR_NCHANNELS 3
 #define ERR_DEFAULT_LOG "__server.log"
@@ -67,7 +67,7 @@ void (*err_CrashCB)(HANDLE) =
     0; /* 0x63236c, server:0x10031204, set by err_Init, called by the crash filter with the log handle (or -1 when no log was written) */
 unsigned int err_Flags = 0; /* 0x632370, server:0x10031208 */
 char err_ShowUnknown = 0;   /* 0x632374, server:0x1003120c */
-#ifndef DCP_TARGET_server /* the server's .bss has no room for it: mem_Max follows err_ShowUnknown 8 bytes on */
+#ifndef REGUILD_TARGET_server /* the server's .bss has no room for it: mem_Max follows err_ShowUnknown 8 bytes on */
 int err_UnreadBss[3] = {
     0}; /* 0x632378, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 #endif
@@ -118,7 +118,7 @@ void err_Write(char *text, unsigned int flags, int channel) {
   }
 }
 /* the crash log's name: the server DLL's starts with two underscores, so it does not overwrite the game's */
-#ifdef DCP_TARGET_server
+#ifdef REGUILD_TARGET_server
 #define ERR_CRASHDUMP_LOG "__crashdump.log"
 #else
 #define ERR_CRASHDUMP_LOG "_crashdump.log"

@@ -10,7 +10,7 @@ Prints `LABEL ours N orig M diff D` (D: instructions in the non-equal opcodes of
 each differing hunk and, with --names (a regex of the summary's source names: b, t, k#41a; C2HACK uses the proxy's _b, _t), the c2trace summary rows of
 those names. The original comes from `dcp asmdiff FUNC --side original` (cached under build/c2dag/trace:
 orig_FUNC.txt, orig_TARGET_FUNC.txt for another target than the default); with --target the unit is compiled with
-that target's cflags and DCP_TARGET_<name> (c2trace.py --target).
+that target's cflags and REGUILD_TARGET_<name> (c2trace.py --target).
 
 The proxy (c2trace.c) reads these environment variables (all inert when unset); names are the proxy's candidate
 names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, a temporary `k#ID`, `temp#ID`,

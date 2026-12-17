@@ -12,7 +12,7 @@ on N, the N where it is best. Dummies at the top shift the headers' globals too;
 in front of one function instead (only its literals and locals shift): the two give different sets, so a count is
 read with its position.
 
-`header`: puts N dummies (`#ifdef DCP_TARGET_tl`) into HEADER on the line before the first line containing BEFORE
+`header`: puts N dummies (`#ifdef REGUILD_TARGET_tl`) into HEADER on the line before the first line containing BEFORE
 (plus --offset lines: a struct's `struct\\n    NAME {` split by the formatter needs -1), compiles every TL unit that
 includes HEADER (from `ninja -t deps`) and prints per N the functions that fall (equal at N = 0, not at N) and the
 ones that become equal. HEADER is restored at the end, also on error; nothing else may build meanwhile. About as
@@ -160,7 +160,7 @@ def mode_header(a):
     print("%s: %d units" % (a.header, len(units)), flush=True)
     try:
         for n in ([int(x) for x in a.ns.split(",")] if a.ns else range(a.lo, a.hi)):
-            pad = ["#ifdef DCP_TARGET_tl"] + ["extern int declunit_%d;" % i for i in range(n)] + ["#endif"]
+            pad = ["#ifdef REGUILD_TARGET_tl"] + ["extern int declunit_%d;" % i for i in range(n)] + ["#endif"]
             open(path, "w", newline="").write("\n".join(lines[:at] + pad + lines[at:]))
             r = judge_all("h")
             fall, gain = [], []

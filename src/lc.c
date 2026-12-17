@@ -2083,7 +2083,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   int ok;
   int i;
 
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   hmap = d3_DefaultScene->hmap;
 #endif
   model = 0;
@@ -2094,7 +2094,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   sel = 0;
   cur = 0;
   best = 1e+09f;
-#ifdef DCP_TARGET_tl /* the TL reads the height map after the defaults (tl:0x57e079, behind mov eax,1) */
+#ifdef REGUILD_TARGET_tl /* the TL reads the height map after the defaults (tl:0x57e079, behind mov eax,1) */
   hmap = d3_DefaultScene->hmap;
 #endif
   firstPick = 1;
@@ -7124,7 +7124,7 @@ void ai_CityInfoWindow(AIBLD *city, int unused) {
     d3t_PlaceAtObject(table, ai_CameraStep);
 }
 
-#ifndef DCP_TARGET_tl /* the TL defines it in main.c (tl:0x5252c0, between main_ChooseHistory and main_CharacterIntro) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it in main.c (tl:0x5252c0, between main_ChooseHistory and main_CharacterIntro) */
 /* 0x59a2c0, creates the city point object of a town (256 B): the name "dummy_<CITY>" (the uppercase city via
    _strupr, sprintf 0x5de652) looked up by 0x449690 (0, 0x140, 0); its position (obj->pos) copied by 0x458a20
    into the vector v and the object "sp_STADTPUNKT_K" created there (0x446e10, the origin 0x5ebba4); kind 4,
@@ -8131,7 +8131,7 @@ int ai_FillExchangeRows(AIOBJ *list, LCEXCHROW *rows, int view, int form,
 /* 0x59c450, shows the rows of the money lender's exchange window that hold a good (594 B), at most 16, 0x4c apart in
    the form view / form: the good's icon (an input icon 0x82 with input, else a clickable picture), below it a centred
    text with the good's name ("%S") and under that one with the name of the row's player slot */
-#ifdef DCP_TARGET_tl /* the TL places every row at y (tl:0x58a4d4, 0x58a53f) */
+#ifdef REGUILD_TARGET_tl /* the TL places every row at y (tl:0x58a4d4, 0x58a53f) */
 void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
   char text[0x80];
   int i;
@@ -9408,7 +9408,7 @@ void ai_EnterOwnBuilding(AIBLD *b) {
     d3if_SelectScene(universe, 0);
     d3_InflateScene(3);
     if (d3_Terrain != 0) {
-#ifdef DCP_TARGET_tl /* tl:0x58cf65: the TL keeps no floor cache, no d3fl_SetDetail */
+#ifdef REGUILD_TARGET_tl /* tl:0x58cf65: the TL keeps no floor cache, no d3fl_SetDetail */
       if (ai_GfxFloorLod == 2)
         d3_Terrain->lod = 1;
       else

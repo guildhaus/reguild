@@ -33,7 +33,7 @@ extern int d2_DragStartX;            /* 0x6ed9e8 */
 extern int d2_DragStartY;            /* 0x6ed9ec */
 extern int d2_ClickUsed;             /* 0x6ed9f0 */
 extern int d2_DragActive;            /* 0x6ed9f4 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 extern int d2_TailXMouse; /* tl:0xfb66b8, a dword (d2_UpdateHoverScroll tl:0x46691b) */
 extern int d2_YLastMouse; /* tl:0xfb66bc */
 #else
@@ -72,7 +72,7 @@ void d2_FreeItemListSurfaces(void);                            /* 0x477420 */
 void d2_DragInputValue(D2INPUT *in, int val, int y0, int y1);  /* 0x4774a0 */
 void d2_EndInputEdit(void);                                    /* 0x477530 */
 void d2_InputKey(void);                                        /* 0x477590 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_DragInput(void); /* tl:0x467480, 1 when it dragged (d2_UpdateInput returns then) */
 #else
 void d2_DragInput(void);                                       /* 0x477a70 */
@@ -82,7 +82,7 @@ int d2_UpdateInput(void);                                      /* 0x477ed0 */
 
 /* 0x478320..0x479610 (unk_478320.h until round 20) */
 typedef struct D2HIT { /* 0x10 bytes (tl: 0x18), a mouse hit rectangle, d2_RectsPressed[] */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   int x, y, w, h; /* tl:0x00, dwords (d2_AddHitRect tl:0x467f40) */
 #else
   short x, y, w, h;    /* 0x00 */

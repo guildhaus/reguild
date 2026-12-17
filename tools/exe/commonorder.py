@@ -36,7 +36,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 MAP = os.path.join(ROOT, "build", "link", "exe", "exe.map")
 RSP = os.path.join(ROOT, "build", "link", "exe", "link.rsp")
 CACHE = os.path.join(ROOT, "build", "exe", "datamap")
-MSVC = os.environ.get("DCP_TOOLCHAIN", r"C:\Tools\MSVC600-SP5PP")
+MSVC = os.environ.get("REGUILD_TOOLCHAIN", r"C:\Tools\MSVC600-SP5PP")
 COMMON_START = 0x6f3300
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 

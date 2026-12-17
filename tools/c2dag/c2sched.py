@@ -8,7 +8,7 @@
     python tools/c2dag/c2sched.py wall SPEC [UNIT ..]
         every unit (or the named ones) compiled with and without the weight override SPEC (C2DAG_W): the functions
         whose listing changes, with their grade from ledger/grades.tsv
-    ... --target NAME   (any command: the units compiled with that target's cflags and DCP_TARGET_<name>, its grades)
+    ... --target NAME   (any command: the units compiled with that target's cflags and REGUILD_TARGET_<name>, its grades)
 
 A hack SPEC is parts joined by `+`: `81,5` region lengths (C2DAG_CUT), `hR:I:D` priority of node I of region R
 plus D (C2DAG_HACK), `lR:I:J:D` latency of the edge I -> J plus D (C2DAG_LAT), `gN` processor model (C2DAG_CPU),

@@ -15,7 +15,7 @@ try's count pointed the wrong way.
 
 VARIANTS is a `dcp try` file: `### label` then either the function's whole new text (starting with its address
 comment) or `<<<` / `===` / `>>>` blocks (each old text must occur once in the function). Each variant is compiled
-on its own with the project's compiler and the target's cflags from decompanion.toml and /DDCP_TARGET_<name> (as dcp
+on its own with the project's compiler and the target's cflags from decompanion.toml and /DREGUILD_TARGET_<name> (as dcp
 compiles the unit), the function's ENDP-bounded listing is cut out and compared with build/orig-asm/NAME.asm
 (build/orig-asm/TARGET/NAME.asm for another target than the default; written by tools/search/grep_orig.py on its
 first run). Nothing in the tree changes.

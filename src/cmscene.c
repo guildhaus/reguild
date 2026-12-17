@@ -195,7 +195,7 @@ void cm_DrawFightTime(void) {
           (d3_Time - cm_FightStart) * 14 / 1000 % 60,
           (d3_Time - cm_FightStart) * 14 % 1000);
   d2_DrawTextBox(0, 10, 200, 24, d2_ScreenSurf, buf, 0x30);
-#ifndef DCP_TARGET_tl /* the TL's marks no dirty rectangle (tl:0x4c6f63) */
+#ifndef REGUILD_TARGET_tl /* the TL's marks no dirty rectangle (tl:0x4c6f63) */
   d2_AddDirty(0, 10, d2_TextDrawnW, d2_TextDrawnH);
 #endif
 }
@@ -312,7 +312,7 @@ void cm_RunCouncilSession(G28REC *a) {
   int npresent, k, kind, n, nh, m, left, nvoters, shown, napp, best, win, tie,
       r, i, j, e, slot;
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* OURS-FIT (TL only, dead: both loops set left again): after the elections' holder rows loop the image reloads
      esi ([esp + 0x20]) before view's ebx ([esp + 0x24]) (tl:0x4c85be), the exe the other way round (0x4da284).
      A reload pair's order follows the candidates' record ids (notes/vc6-matching.md, "Loop-exit reloads swapped,
@@ -3809,7 +3809,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
       (ai_FallbackBuilding == b && b->mainRoom == id)) {
     if (cm_CurrentFight->flags & 0x20) {
       d2_ClearSurface(d2_ScreenSurf);
-#ifndef DCP_TARGET_tl /* the TL's only clears the screen (tl:0x4d0c8e) */
+#ifndef REGUILD_TARGET_tl /* the TL's only clears the screen (tl:0x4d0c8e) */
       G27_FRAME(d2_ScreenSurf, d2_BackSurf);
       sv_RunFrame(0, 0x86);
       G27_FRAME(d2_BackSurf, d2_ScreenSurf);
@@ -3851,7 +3851,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
   }
   if (cm_CurrentFight->flags & 0x20) {
     d2_ClearSurface(d2_ScreenSurf);
-#ifndef DCP_TARGET_tl /* the same (tl:0x4d0def) */
+#ifndef REGUILD_TARGET_tl /* the same (tl:0x4d0def) */
     G27_FRAME(d2_ScreenSurf, d2_BackSurf);
     sv_RunFrame(0, 0x86);
     G27_FRAME(d2_BackSurf, d2_ScreenSurf);
@@ -4005,7 +4005,7 @@ void cm_LoadEventScene(char *name) {
   d3if_SelectScene(0, 1);
   d3if_SelectScene(idx, 0);
   if (d3_Terrain != 0) {
-#ifdef DCP_TARGET_tl /* no floor cache in the TL (no d3fl_SetDetail) */
+#ifdef REGUILD_TARGET_tl /* no floor cache in the TL (no d3fl_SetDetail) */
     if (ai_GfxFloorLod == 0) {
       sh = 2;
       d3_Terrain->lod = 2;
@@ -4028,7 +4028,7 @@ void cm_LoadEventScene(char *name) {
   }
   if (cm_CurrentFight->flags & 0x20) {
     d2_ClearSurface(d2_ScreenSurf);
-#ifndef DCP_TARGET_tl /* the TL's only clears the screen */
+#ifndef REGUILD_TARGET_tl /* the TL's only clears the screen */
     G27_FRAME(d2_ScreenSurf, d2_BackSurf);
     sv_RunFrame(0, 0x86);
     G27_FRAME(d2_BackSurf, d2_ScreenSurf);
@@ -4662,7 +4662,7 @@ void cm_ExecCutscene(G28REC *m) {
     sv_ClearSelection();
     d2_ClearPointerItems();
     sv_ResetScreenClip();
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
     /* @original a disabled trace of the scene's start. Its text is ours, not recovered: the TL image addresses
        the loop below as [index + d2_Objs_ptr] (tl:0x4d253c, the exe [d2_Objs_ptr + index]), which needs about
        two blocks of C1 ids more in front of it (the rule in notes/vc6-matching.md, "Operand order of
@@ -4688,7 +4688,7 @@ void cm_ExecCutscene(G28REC *m) {
         shown++;
       }
     }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
     d2_HidePicture(); /* tl:0x4d2571, the background picture (d2.c) */
 #else
     cm_SceneNothing();

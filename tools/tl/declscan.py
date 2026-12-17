@@ -5,7 +5,7 @@
 VC6's front end numbers every symbol it enters, and the back end walks some candidates in buckets of (ordinal & 0x3f)
 (notes/vc6-matching.md, "Declaration counts: symbol ordinals mod 64"). A header change that adds or removes k
 declarations shifts the ordinals of everything behind it by k, so a few functions in other units flip, with period
-64. This tool puts N dummy externs (`#ifdef DCP_TARGET_<target>`) on the line before the first line of HEADER that
+64. This tool puts N dummy externs (`#ifdef REGUILD_TARGET_<target>`) on the line before the first line of HEADER that
 contains BEFORE (a line that starts a declaration at file scope: not the second line of a `struct\n    NAME {`
 split by the formatter), for N in [from, to), runs `dcp build` and `dcp check <target>` for each and prints one JSON line per
 N: the byte count, the items that fell, the new byte items. HEADER is restored at the end (also on error). Read it
@@ -33,7 +33,7 @@ def main():
     at = next((i for i, l in enumerate(lines) if a.before in l), None)
     if at is None:
         sys.exit("declscan: %r not in %s" % (a.before, a.header))
-    macro = "DCP_TARGET_" + re.sub(r"[^A-Za-z0-9_]", "_", a.target)
+    macro = "REGUILD_TARGET_" + re.sub(r"[^A-Za-z0-9_]", "_", a.target)
     out = open(a.out, "a") if a.out else None
     try:
         for n in range(a.lo, a.hi):

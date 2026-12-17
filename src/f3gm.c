@@ -2395,7 +2395,7 @@ int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
 void *cm_GetSlotValue(int h);                /* 0x4c3b10 */
 int cm_SendNewParty(void *p);                /* 0x4c4fa0 */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+#ifdef REGUILD_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
    (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,

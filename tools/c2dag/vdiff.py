@@ -100,7 +100,7 @@ def orig():
             out.append((m.group(1), s))
     return out
 if __name__ == "__main__":
-    c2trace.TARGET = c2trace.target.pop(sys.argv)   # --target NAME: its cflags, DCP_TARGET_<name> and original
+    c2trace.TARGET = c2trace.target.pop(sys.argv)   # --target NAME: its cflags, REGUILD_TARGET_<name> and original
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     SRC, FN = os.path.abspath(sys.argv[1]), sys.argv[2]

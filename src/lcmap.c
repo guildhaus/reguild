@@ -576,7 +576,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
    the control bar ai_PlaceMapControls the request's own base id or by the flags 0x727 (4), 0x72b (2), 0x723 (1 or 8
    with a title) or 0x71f; form 1 shows the title, flag 0x10 form 2. Returns the view */
 int ai_OpenTownMap(LCMAPWIN *m) {
-#ifdef DCP_TARGET_tl /* the TL keeps the background tile: the map picture goes to the map window (tl:0x595826) */
+#ifdef REGUILD_TARGET_tl /* the TL keeps the background tile: the map picture goes to the map window (tl:0x595826) */
   m->view = d2_OpenForm(0, 0, "Misc\\Landkarte2");
   d2_PlaceMainWindow(m->view, 3);
   d2_SetForm(m->view, 0);
@@ -795,7 +795,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
       py = (int)((float)(ai_HMap / 2) + originY + edgeY);
       if (m->controls[i] == -1) {
         if (ch->obj->type != 1 || ch->transport != 0) {
-#ifdef DCP_TARGET_tl /* the TL creates the mark in each branch (tl:0x595f31 / 0x596050), no shared pic. The
+#ifdef REGUILD_TARGET_tl /* the TL creates the mark in each branch (tl:0x595f31 / 0x596050), no shared pic. The
    second branch's picture goes through pic (tl:0x59603a: the scratch rover one step on, so its first clip store
    loads d2_LastWindowPtr ahead of the index, tl:0x596065) and the two tails stay apart; with the picture inline in
    both our compile cross-jumped the tails (219 bytes short). */
@@ -861,7 +861,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
 #endif
         }
       } else if (ch->obj->type != 1 || ch->transport != 0) {
-#ifdef DCP_TARGET_tl /* the scroll offsets as dwords (tl:0x596140 sub ecx, dword [edx+0x258]) */
+#ifdef REGUILD_TARGET_tl /* the scroll offsets as dwords (tl:0x596140 sub ecx, dword [edx+0x258]) */
         d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollX + px,
                    d2_LastWindowPtr->y - win->scrollY + py, m->controls[i]);
 #else
@@ -907,7 +907,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
 void ai_CloseMapWindow(LCMAPWIN *m) {
   int i;
 
-#ifndef DCP_TARGET_tl /* the TL's ai_OpenTownMap keeps the background tile (tl:0x5962c7) */
+#ifndef REGUILD_TARGET_tl /* the TL's ai_OpenTownMap keeps the background tile (tl:0x5962c7) */
   d2_BackgroundTile = m->tile;
 #endif
   d2_CloseView(m->view);

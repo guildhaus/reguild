@@ -1650,7 +1650,7 @@ int amt_CheckOfficeColumns(void) {
    column is held by one. Returns 1 when the column is decided (the council session 0x4d8e20 runs amt_ElectOffices when it is 0). The tail keeps the
    original's `if ((char)f & 2) return 1;` spelling: VC6 compiles it to movsx / and 2 / shr 1, `(f & 2) != 0` to shr / and (notes/vc6-matching.md) */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+#ifdef REGUILD_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
    (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,

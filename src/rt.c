@@ -85,7 +85,7 @@ void rt_FreePoints(RTPOINT *p) {
 }
 /* 0x4bda00, a copy of list p */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+#ifdef REGUILD_TARGET_tl /* the TL's version of this unit */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
    (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
@@ -973,7 +973,7 @@ void rt_EditCartRoute(AIOBJ *c) {
   strcpy(m.name, txt_Ptrs[TXT_ROUTING_TITLE]);
   ai_OpenTownMap(&m);
   ai_BuildTownMap(&m);
-#ifndef DCP_TARGET_tl /* the TL's keeps no copy of the map (tl:0x4ada1e); rt_MapSaved stays, unread */
+#ifndef REGUILD_TARGET_tl /* the TL's keeps no copy of the map (tl:0x4ada1e); rt_MapSaved stays, unread */
   rt_MapSaved = d2_CopySurface(rt_MapSurface);
 #endif
   rt_MarkCount = 0;
@@ -1059,7 +1059,7 @@ void rt_EditCartRoute(AIOBJ *c) {
     cm_SendFieldValues();
   }
   ai_CloseMapWindow(&m);
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   if (rt_MapSaved != 0) {
     d2_BlitPart(0, 0, rt_MapSurface->w, rt_MapSurface->h, rt_MapSaved, 0, 0,
                 rt_MapSurface);

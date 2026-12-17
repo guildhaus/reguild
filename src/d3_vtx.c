@@ -387,7 +387,7 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
   int i;
 
   if (!f) {
-#ifndef DCP_TARGET_tl /* the TL's D3BGF has no TransformNormals (include/d3.h); the TL's step here is open */
+#ifndef REGUILD_TARGET_tl /* the TL's D3BGF has no TransformNormals (include/d3.h); the TL's step here is open */
     info->mesh->TransformNormals(obj, info);
 #endif
     return;
@@ -407,7 +407,7 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
    from the corners of the source (no animation) or of the union of the boxes of the key frames in use.
    Returns the corners (0 if the mesh has no vertices). info is a D3SURF (d3_anim.h) here. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x44b0d0, the TL's: the box's corners go to the surf's box (D3SURF tl:0x000, d3_DrawObjectCB reads them); a
    running animation's box covers both key frames of each slot (frame and nextFrame), else the stock object's box
    (D3BGF.box, d3iot_Finish). One final return (the two box loops in if / else): with a return in each arm VC6
@@ -584,7 +584,7 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 }
 #endif
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: the first user of 65536.0f in the TL (tl:0x615c9c, the TL's d3_vtx's only literal
    of its own, between d3_par's 150.0f and d3s' d3s_Dist; its first surviving users are d3s' span rasterizer,
    tl:0x44b8b2). What it did is not known: the function and its name are ours, the minimal user (16.16 fixed point) */

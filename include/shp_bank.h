@@ -9,7 +9,7 @@
 
 /* the TL's is not packed: 0x14 bytes, x / y at tl:0x0e / 0x10 (d2_StartAnim tl:0x4694b0 steps 0x14 through
    0x30 slots at tl:0xfb62e0) */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 #pragma pack(push, 1)
 #endif
 typedef struct
@@ -22,7 +22,7 @@ typedef struct
   signed char back;     /* 0x0c, 1: play backwards */
   short x, y;           /* 0x0d */
 } D2ANIM;               /* 0x11 */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 #pragma pack(pop)
 
 extern D2ANIM d2_Anims[16];         /* 0xf8a520 */

@@ -26,7 +26,7 @@ float d3_Hermite(float p0, float p1, float m0, float m1,
                  float t); /* 0x453e20 */
 int d3_VecEqual(const struct D3VECTOR *a, const struct D3VECTOR *b,
                 float eps);                                /* 0x453e80 */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 void d3_MatMul43(D3MATRIX *a, D3MATRIX *b, D3MATRIX *out); /* 0x453ee0 */
 
 void d3_MatTranspose(D3MATRIX *src, D3MATRIX *dst); /* 0x454040, transpose */
@@ -53,7 +53,7 @@ D3MATRIX *__stdcall D3DXMatrixInverse(D3MATRIX *pOut, float *pDeterminant, const
 #define d3_MatInverse(src, dst) D3DXMatrixInverse((D3DXMATRIX *)(dst), 0, (D3DXMATRIX *)(src))
 #endif
 #endif
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 void d3_MatIdentity(D3MATRIX *m);                   /* 0x454510, identity */
 #else
 /* The TL has no d3_MatIdentity function (d3_mat's code tl:0x4473c0..0x4476a0 lacks it, as d3_MatMul43,

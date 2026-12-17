@@ -10,7 +10,7 @@ common area (32-aligned for a big first common). The map lists only public symbo
 (strerror's errmsg, time's caches, asctime's buf) is invisible there; this tool reads every member's .bss size and
 alignment from LIBC.LIB itself and lays them out in our load order. The load order comes from `link /VERBOSE`
 ("Found SYM / Referenced in OBJ / Loaded LIBC.LIB(member)"): it reruns build/link/exe/link.rsp into a scratch
-directory (the real build is not touched; set DCP_TOOLCHAIN to the MSVC root if it is not C:\\Tools\\MSVC600-SP5PP).
+directory (the real build is not touched; set REGUILD_TOOLCHAIN to the MSVC root if it is not C:\\Tools\\MSVC600-SP5PP).
 The original's side is `dcp answers` over the same range (unit=lib:LIBC.LIB/x.obj); its open runs are members
 without a public symbol there (_file's _cflush, _newmode, nlsdata2 + ncommode, txtmode) or alignment pads.
 Found with it (s13): our only extra LIBC member is strerror.obj (40-byte .bss, pulled by gzio's zstrerror); the
@@ -21,7 +21,7 @@ before fprintf -> cvt before _sftbuf, atof early -> cfin after 87cdisp): all pul
 import argparse, os, re, struct, subprocess, sys, tempfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-MSVC = os.environ.get("DCP_TOOLCHAIN", r"C:\Tools\MSVC600-SP5PP")
+MSVC = os.environ.get("REGUILD_TOOLCHAIN", r"C:\Tools\MSVC600-SP5PP")
 LIB = os.path.join(MSVC, "VC98", "Lib", "LIBC.LIB")
 COMMON_START = 0x6f3300  # the original's first common; its LIBC .bss ends exactly there
 

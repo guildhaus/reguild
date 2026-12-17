@@ -91,7 +91,7 @@ void *mem_Alloc(int size, char *tag) {
   }
   return p;
 }
-#ifndef DCP_TARGET_server /* server.dll has no mem_IsValid */
+#ifndef REGUILD_TARGET_server /* server.dll has no mem_IsValid */
 /* 0x4225e0, 1 when p is NULL or a table-listed allocation, 0 for an untracked pointer */
 
 int mem_IsValid(void *p) {
@@ -369,7 +369,7 @@ void pool_Destroy(MPOOL **pool) {
     *pool = NULL;
   }
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x41bf30, empties a pool for reuse: every slot free, every block kept; returns the slots that were in use.
    The TL's d3_Render clears its draw records with it each frame (tl:0x433e94). The exe has no such function (not in
    its image: /OPT:REF, or the TL's own); its name is ours. */

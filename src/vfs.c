@@ -662,7 +662,7 @@ char vfs_MakeDirs(char *name, VFSDIR *root) {
 int vfs_RemoveFile(char *path) {
   return remove(path) == 0;
 }
-#ifndef DCP_TARGET_server
+#ifndef REGUILD_TARGET_server
 /* unlinked, removed by /OPT:REF: Rich header. The original loaded three more OLDNAMES.LIB alias members (12.7291 x10,
    ours had 7) and three more C members of LIBC (10.8047 x136, ours 133) that left no code: three CRT functions called
    by their old names in removed functions. Which three is not in the image; strlwr here and filelength / fileno
@@ -680,7 +680,7 @@ char *vfs_DupName(char *name) {
   return strdup(name);
 }
 #endif
-#ifndef DCP_TARGET_server /* server.dll's Rich header has room for one alias member beyond the code's five
+#ifndef REGUILD_TARGET_server /* server.dll's Rich header has room for one alias member beyond the code's five
    (strnicmp, stricmp, strupr, mkdir, getcwd: AliasObj60 x6), vfs_DupName's strdup: filelength / fileno are not there */
 /* unlinked, removed by /OPT:REF: Rich header (the old names filelength and fileno, see vfs_LowerCase): the size of an
    open real file and what is left behind its position. The body is ours; its size class (raw 144 or 160) belongs

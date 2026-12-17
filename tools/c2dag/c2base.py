@@ -59,7 +59,7 @@ def setup():
 
 def main():
     a = sys.argv[1:]
-    c2trace.TARGET = c2trace.target.pop(a)   # --target NAME: that target's cflags and DCP_TARGET_<name>
+    c2trace.TARGET = c2trace.target.pop(a)   # --target NAME: that target's cflags and REGUILD_TARGET_<name>
     temps = "--temps" in a
     vf = a[a.index("--variants") + 1] if "--variants" in a else None
     lb = a[a.index("--label") + 1] if "--label" in a else None

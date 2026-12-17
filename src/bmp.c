@@ -410,7 +410,7 @@ unsigned char bmp_Save24(char *path, int w, int h, unsigned char *data) {
   return 0;
 }
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* The TL's d2_Quads (shp_d3d's quad queue, 0x400 quads of 0xac bytes; tl:0x14f6f40). The image puts it last among
    the game's commons, after udp's group (udp_Broadcast tl:0x14f6f20, udp_Local tl:0x14f6f30) and before the library
    members' commons (rsqrt_nr's statics tl:0x1521f40). LINK gives a common to the first object in link order with a

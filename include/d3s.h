@@ -16,7 +16,7 @@ typedef struct
 
 /* declared in other units' headers before (moved to the owner) */
 void d3_ExitShadows(void); /* 0x45aee0 */
-#ifdef DCP_TARGET_tl /* the TL's sixth is the alpha wish (src/tl/d3s.c) */
+#ifdef REGUILD_TARGET_tl /* the TL's sixth is the alpha wish (src/tl/d3s.c) */
 void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache,
                     int age, char mips, char alpha, int mapsize); /* tl:0x44bf10 */
 #else

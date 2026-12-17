@@ -1394,7 +1394,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
   int r;
   unsigned char kind;
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* OURS (round 40): a dead store, not the original's text; it leaves no code. The TL's ai has another
      declaration set than the exe's, and with it alone gx / gy's slots and their stores of 8 came out swapped
      (tl:0x46f566, 0x46f5df, 0x46f601: the image keeps gx at [esp + 0x14], gy at [esp + 0x10]); an earlier
@@ -1896,7 +1896,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
   AIMSG msg;
   char buf[1024];
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* OURS (round 40): a dead store, not the original's text; it leaves no code. The same declaration-set case as
      ai_CalcMeisterWache's gx above (tl:0x4706c6, 0x470799, 0x4708ad: the grid walks' two slots and their address
      pushes swapped without it); found by a sweep, measured with Wache's store in place (alone it is i, bb, v or
@@ -2476,7 +2476,7 @@ void ai_CalcMeisterFernhaendler(AICHAR *ch) {
         return;
       ai_BuySlots(obj, ch, 0x14);
       ai_BuyCapacity(obj, ch, 0x32);
-#ifdef DCP_TARGET_tl /* the TL's frame has ok and obj the other way round (tl:0x471f28 / 0x471f52): the flag
+#ifdef REGUILD_TARGET_tl /* the TL's frame has ok and obj the other way round (tl:0x471f28 / 0x471f52): the flag
                         first, its references counted ahead of the walk's pointer */
       ok = 1;
       it = ai_Objects;

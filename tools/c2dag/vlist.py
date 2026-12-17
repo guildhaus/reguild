@@ -1,7 +1,7 @@
 """vlist.py SRC FUNC [VARIANTS LABEL] [--target NAME]: VC6 /FAs listing of FUNC (source lines interleaved) for the tree text or one
 variant of a dcp try file, from a scratch compile (nothing in the tree is written; work files in build/c2dag/vlist).
 Read a size or schedule gap per source line: which statement VC6 emitted where. --target: compiled with that
-target's cflags and DCP_TARGET_<name> (default: the default target's)."""
+target's cflags and REGUILD_TARGET_<name> (default: the default target's)."""
 import sys, os, re, subprocess
 sys.path.insert(0, r'C:\Users\andre\Documents\gildegold\tools\c2dag')
 import c2trace

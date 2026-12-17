@@ -9,7 +9,7 @@
       calls a renamed external prototype instead (what VC6 knows of that callee is gone), and one with all.
   unitprobe.py UNIT base                            refresh the unpatched compile after the unit changed.
   unitprobe.py --target NAME UNIT ...               the same for another target: its cflags (instead of /O2 /Gy)
-      and DCP_TARGET_<name>, its original (dcp --target NAME disasm), its own unpatched compile.
+      and REGUILD_TARGET_<name>, its original (dcp --target NAME disasm), its own unpatched compile.
 Nothing in the tree is written; the work files go to build/c2dag/unitprobe (ignored)."""
 import os, re, subprocess, sys, pickle, struct, difflib
 

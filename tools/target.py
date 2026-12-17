@@ -7,7 +7,7 @@ VC6 install from the build's CMakeCache.txt.
     target.option(ap)                               # --target NAME, default: the first [[target]] (dcp's default)
     a = ap.parse_args()
     target.dcp(a.target, "try", name, path)         # ["dcp", "--target", NAME, ...] (no --target for the default)
-    target.cflags(a.target)                         # the target's CL flags with /DDCP_TARGET_<name>, as the build's
+    target.cflags(a.target)                         # the target's CL flags with /DREGUILD_TARGET_<name>, as the build's
     target.units(a.target)                          # the target's sources in link order ("src/srv/cm.c", ...)
     target.sysinclude(a.target)                     # the toolchain include dirs (INCLUDE) of its compiles
     target.addresses("/* 0x4616d0, server:0x10001000, ...")   # {"exe": 0x4616d0, "server": 0x10001000}
@@ -16,7 +16,7 @@ VC6 install from the build's CMakeCache.txt.
     target.linkdir(a.target), target.toolchain_root()     # build/link/NAME; the VC6 install ([paths] expanded)
 
 The defaults keep every tool as it was for the default target: no --target passed to dcp, the caches where they
-were. A unit is compiled per target with DCP_TARGET_<name> defined (decompanion README, "Several binaries from
+were. A unit is compiled per target with REGUILD_TARGET_<name> defined (decompanion README, "Several binaries from
 one source tree"), so a tool that compiles a unit for a target passes cflags(name). Every unit of a target has
 the same flags in CMakeLists.txt; cflags() reads its first compile command.
 """
@@ -64,8 +64,8 @@ def option(ap):
 
 
 def define(name=None):
-    """DCP_TARGET_<name> (dcp's frontend::target_macro: a character outside [A-Za-z0-9_] becomes _)"""
-    return "DCP_TARGET_" + re.sub(r"[^A-Za-z0-9_]", "_", name or default())
+    """REGUILD_TARGET_<name> (defined by CMakeLists.txt; a character outside [A-Za-z0-9_] becomes _)"""
+    return "REGUILD_TARGET_" + re.sub(r"[^A-Za-z0-9_]", "_", name or default())
 
 
 def build_dir():
@@ -84,6 +84,8 @@ def commands(name=None):
     if name not in _commands:
         with open(os.path.join(ROOT, "decompanion.toml"), "rb") as f:
             ninja = expand(tomllib.load(f).get("build", {}).get("ninja", "ninja"))
+        if os.sep in ninja or "/" in ninja:   # a path (relative: to the repository, as dcp reads it)
+            ninja = os.path.join(ROOT, ninja)
         r = subprocess.run([ninja, "-C", build_dir(), "-t", "commands", table(name)["output"]],
                            capture_output=True, text=True)
         if r.returncode:
@@ -94,7 +96,7 @@ def commands(name=None):
 
 
 def cflags(name=None):
-    """the flags the build compiles a unit of the target with (/DDCP_TARGET_<name> among them): the first compile
+    """the flags the build compiles a unit of the target with (/DREGUILD_TARGET_<name> among them): the first compile
     command's CL options but /nologo /c, the include dirs, /Fo and the launcher's own (--vc6-*)"""
     for line in commands(name):
         if "CL.EXE " not in line.upper() or " /c " not in line:

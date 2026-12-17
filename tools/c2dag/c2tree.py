@@ -6,7 +6,7 @@ divide and the products stay apart). Proxy: c2tree.c (C2TREE_OUT, C2TREE_FUNC).
     python tools/c2dag/c2tree.py FILE.c [FUNC] [--flags "/DX ..."]   # a small test file, or a copied unit
     python tools/c2dag/c2tree.py FILE.c FUNC --target server         # a unit of another target
 
-The file is compiled with the target's cflags and /DDCP_TARGET_<name> (decompanion.toml; plus --flags) through the
+The file is compiled with the target's cflags and /DREGUILD_TARGET_<name> (decompanion.toml; plus --flags) through the
 proxy; prints the tree dump, then FUNC's listing.
 """
 import argparse, os, re, shutil, subprocess, sys

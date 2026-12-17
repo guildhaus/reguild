@@ -15,7 +15,7 @@ VOLUMES = ("master_vol", "sfx_vol", "msx_vol", "speech_vol")
 
 
 def main() -> int:
-    ini = Path(os.environ["DCP_RUN_DIR"]) / "game.ini"
+    ini = Path(os.environ["REGUILD_RUN_DIR"]) / "game.ini"
     lines = ini.read_text(encoding="latin-1").splitlines()
     first = MARK not in lines
     v = os.environ.get("GG_INTRO")

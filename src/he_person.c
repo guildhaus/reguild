@@ -782,7 +782,7 @@ void he_RunThreat(AIJOB *e) {
     e->exSlot = cm_SendExSetHE(-1, e);
   }
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5318e0, he.c's he_RunDueNow (exe 0x541a50) at this place in the TL: the init handler of the master exam event
    0x2f (and of 0x29 / 0x25) */
 void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
@@ -979,7 +979,7 @@ void he_RunFeast(AIJOB *e) {
   }
 }
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5320e0, he_AllocDueInTwo (exe 0x552040) at this place in the TL */
 void he_AllocDueInTwo(AIJOB *e) {
 
@@ -2690,7 +2690,7 @@ void he_RunIntimidate(AIJOB *e) {
 /* 0x5482c0, the shared alloc / start handler of the event types 0x51 and 0x56 (the payment event, he_RunInvestmentReturn):
    the end clock is the game time one day (0x18 hours) ahead */
 
-#ifndef DCP_TARGET_tl /* the TL defines it before he_RunInvestmentReturn (tl:0x536fd0) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it before he_RunInvestmentReturn (tl:0x536fd0) */
 void he_AllocNextDay(AIJOB *e) {
 
   e->end = ai_Time_rec;
@@ -2923,7 +2923,7 @@ void he_RunInvestmentOffer(AIJOB *e) {
     }
   }
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x536fd0, he_AllocNextDay at this place in the TL */
 void he_AllocNextDay(AIJOB *e) {
 
@@ -2970,7 +2970,7 @@ void he_RunInvestmentReturn(AIJOB *e) {
 /* 0x548b70, the alloc handler shared by the store sale event 0x57 (he_RunMercenaryPlunder) and the building decay event
    0x58 (he_RunMercenaryMarauding): the due clock is the start clock, and on half of the calls it frees the event at once */
 
-#ifndef DCP_TARGET_tl /* the TL defines it before he_RunMercenaryMarauding (tl:0x537400) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it before he_RunMercenaryMarauding (tl:0x537400) */
 void he_AllocRandomHalf(AIJOB *e) {
 
   e->end = e->start;
@@ -3043,7 +3043,7 @@ void he_RunMercenaryPlunder(AIJOB *e) {
   }
   he_FreeEvent(e);
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x537400, he_AllocRandomHalf at this place in the TL */
 void he_AllocRandomHalf(AIJOB *e) {
 
@@ -3128,7 +3128,7 @@ void he_RunPreventEscort(AIJOB *e) {
    event's character (cm_SendMoveGoods with -1 as the destination, under the own player) and counts one payment
    down; with payments left it is posted again 0x18 hours on, else it is freed */
 
-#ifndef DCP_TARGET_tl /* the TL defines it before he_RunPilloryPunishment (tl:0x537640) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it before he_RunPilloryPunishment (tl:0x537640) */
 void he_RunFinePayment(AIJOB *e) {
   int st = e->stage;
 
@@ -3157,7 +3157,7 @@ void he_AllocPunishment(AIJOB *e) {
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 5, 0);
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x537640, he_RunFinePayment at this place in the TL */
 void he_RunFinePayment(AIJOB *e) {
   int st = e->stage;
@@ -7134,7 +7134,7 @@ void he_RunSixGroupEvent(AIJOB *ev) {
 /* 0x552040, the stage-0 start handler of the exam events 0x7e (the master exam question, its run handler
    he_RunExamQuestion) and 0x36 (the feast exam, he_RunFeastInvitation): the due clock is now + 2 hours and the stage 0.
    The TL defines it before he_RunFeastInvitation (tl:0x5320e0) */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 void he_AllocDueInTwo(AIJOB *e) {
 
   e->end = ai_Time_rec;

@@ -1956,7 +1956,7 @@ void he_RunConstruction(AIJOB *e) {
           ai_Chars[bld->owner].kind == 7)
         sv_CreateBanners(bld);
       ai_CheckBuildSites();
-#ifndef DCP_TARGET_tl /* no deflated objects in the TL */
+#ifndef REGUILD_TARGET_tl /* no deflated objects in the TL */
       if (bld->object->info == 0)
         d3_InflateObject(bld->object);
 #endif
@@ -2122,7 +2122,7 @@ void he_RunMissionCheck(AIJOB *e) {
     break;
   }
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x55b650, he_secret.c's he_FreeEventNow (exe 0x56f040) at this place in the TL: frees the event it is handed */
 void he_FreeEventNow(AIJOB *r) { he_FreeEvent(r); }
 #endif

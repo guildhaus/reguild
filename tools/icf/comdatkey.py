@@ -1,5 +1,5 @@
 """comdatkey.py: the /OPT:ICF sort key (raw size, relocation count) of every executable COMDAT of a C file, compiled
-as the build compiles a unit of the target (its cflags and /DDCP_TARGET_<name>, /c, its /I dirs and src/ on the
+as the build compiles a unit of the target (its cflags and /DREGUILD_TARGET_<name>, /c, its /I dirs and src/ on the
 path, its toolchain include dirs as INCLUDE: tools/target.py reads them from `ninja -t commands`).
 
     uv run python tools/icf/comdatkey.py FILE.c [FILE.c ...] [--target server]

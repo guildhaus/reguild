@@ -16,7 +16,7 @@ A function of the fit is `void icf_UNIT_N(int *p, int a)`: n stores of a through
 a into f3gm's gm_GoodBld (one DIR32 each; into a global of the unit itself where OWNSYM names one), the n and r
 that give the key (16 a, r). `apply` puts the functions of
 a place at a unit's end (after its last COMDAT) or, for a `mid` place inside a unit, in front of the next
-function's definition (and its comment blocks); a shared unit's in #ifdef DCP_TARGET_tl, in the state's order.
+function's definition (and its comment blocks); a shared unit's in #ifdef REGUILD_TARGET_tl, in the state's order.
 """
 import json, os, re, subprocess, sys
 
@@ -36,7 +36,7 @@ COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 92's minimal 
            "   (%(where)s), the minimum that has the fitted key (%(S)d, %(r)d):\n"
            "   %(what)s */\n")
 MARK = '/* removed by /OPT:REF, not in the image: one of round'
-TLBLOCK = '#ifdef DCP_TARGET_tl /* the TL\'s version of this unit */'
+TLBLOCK = '#ifdef REGUILD_TARGET_tl /* the TL\'s version of this unit */'
 
 
 def norm(lab):

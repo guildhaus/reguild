@@ -588,7 +588,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
   }
 }
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x542950, he_AllocHire at this place in the TL */
 void he_AllocHire(AIJOB *ev) {
   ev->end = ev->start;
@@ -723,7 +723,7 @@ void he_RunHireWorker(AIJOB *e) {
 /* 0x554820, the allocation handler of the customers / hire events (6 / 7): the due clock is the start clock,
    posted 0xf minutes later */
 
-#ifndef DCP_TARGET_tl /* the TL defines it before he_RunHireWorker (tl:0x542950) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it before he_RunHireWorker (tl:0x542950) */
 void he_AllocHire(AIJOB *ev) {
   ev->end = ev->start;
   gm_AddTime(&ev->end, 0, 0xf, 0);
@@ -4835,7 +4835,7 @@ void he_RunWorkerQuits(AIJOB *ev) {
 }
 /* 0x55e3a0, the allocation handler of the events 0x24, 0x34, 0x54 and 0x94: the due clock is the start clock */
 
-#ifndef DCP_TARGET_tl /* the TL defines it in he_grave, before he_RunGraveyardTheft (tl:0x5615d0) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it in he_grave, before he_RunGraveyardTheft (tl:0x5615d0) */
 void he_AllocDueIsStart(AIJOB *ev) { ev->end = ev->start; }
 #endif
 /* 0x55e3d0, the run handler of the event 0x34 (its alloc handler he_AllocDueIsStart), a worker who steals: stages -2 / -1 free

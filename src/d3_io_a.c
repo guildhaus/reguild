@@ -29,7 +29,7 @@ const char agi_SepQuote[4] = "\""; /* 0x5ebb5c */
    handler: identical to d3_io_b.c's bgi_NextMat, so /OPT:ICF keeps one body for both, in the exe bgi_NextMat's
    (0x44f000, the table points there), in the TL this unit's (tl:0x442d10, right after agi_CheckBitmap; the TL's
    table points there). The names are ours. */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void agi_NextMat(void *unused, AGICTX *c);
 #define AGI_NEXTMAT agi_NextMat
 #else
@@ -113,7 +113,7 @@ int agi_CheckBitmap(char *name, char report) {
   }
   return 1;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* the materials' "*DONE*" handler: the next material. The TL image has it at tl:0x442d10 between agi_CheckBitmap
    and agi_Bitmap0 (`mov eax, [esp + 8]; inc dword [eax + 8]; ret`, AGICTX.cur), the /OPT:ICF survivor that
    agi_TabMat (tl:0x625af0 + 0x10) and d3_io_b's table reach; the name is ours. The exe's image cannot show it (its

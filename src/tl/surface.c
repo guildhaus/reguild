@@ -1,6 +1,6 @@
 /* surface.c (GildeGold_TL.exe) -- the TL's surfaces of the 2D layer (GFX.C's surface part), tl:0x467fd0..0x469280
    (between gfx and shp). The Direct3D 8 build keeps a surface as a texture (or an image surface) of its own
-   D2SURF of 0x5c bytes (include/d2_types.h, DCP_TARGET_tl): locked through LockRect, blitted by CopyRects or, into a
+   D2SURF of 0x5c bytes (include/d2_types.h, REGUILD_TARGET_tl): locked through LockRect, blitted by CopyRects or, into a
    render target, by drawing a textured quad through D3DX's render-to-surface. Of the exe's functions
    (src/surface.c) d2_SetColour, d2_ConvertRgbTo16, d2_Convert16ToRgb, d2_BlitPartToDD, d2_CopySurface,
    d2_PutPixel, d2_PutPixelClipped and d2_DrawRectOutline are not in the image; the rest is here in the image's order

@@ -68,7 +68,7 @@ void cm_SendProofExecuted(
     int character); /* 0x4c4ed0, cm.c: message 0x24, the pair (character,
              record) into the executed table 0x91b6e0 */
 int d2_GetObjValue(int obj);
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateWinText(int x, int y, char *text, int win);
 #else
 int d2_CreateWinText(short x, short y, char *text, int win);
@@ -106,7 +106,7 @@ extern D2WIN d2_WinsTbl[]; /* 0xf8f120, d2.h: D2WIN d2_WinsTbl[0x61] */
 int d2_CreateWindow(); /* 0x472390, d2.c; @original why: d2_CreateWindow is a K&R definition, the original's calls push movsx-promoted ints (byte-matched d2_CreateChildWindow) */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+#ifdef REGUILD_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
 extern int d2_ScreenWidth; /* 0xfb9072, d2.h */
 extern int d2_ScreenHVar; /* 0xfb9070, d2.h */
 #else
@@ -119,7 +119,7 @@ void d2_ReleaseFade(D2FADE *f);           /* 0x476860, d2.h */
 void d2_ClearScreen(void);                /* 0x46e990, d2.h */
 void d2_ShowPicture(int pic);             /* 0x46cfd0, d2.h */
 void d2_FocusInput(int obj);  /* 0x478320 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_CreateChildWindow(int x, int y, int w, int h, unsigned int flags,
                          int win); /* 0x472aa0, d2.h */
 #else
@@ -128,7 +128,7 @@ int d2_CreateChildWindow(short x, short y, short w, short h, unsigned int flags,
 #endif
 int d2_WinOpenRaw(int x, int y, int w, int h, void *src,
                   int win); /* 0x46c390, d2.h */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_WinOpenPic(int x, int y, int pic,
                   int win); /* 0x4731d0, d2.h: creates a picture object */
 #else
@@ -153,7 +153,7 @@ extern D3SCENE d3_Scenes_afa5[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,
                                       int n)); /* 0x43e090, d3_engine.c */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c, unsigned int size,
                              void (*progress)(int, int, int)); /* tl:0x4325a0, src/tl/d3_engine.c */
 void d8_SetGamma(float *offset, float *gain, float *gamma);    /* tl:0x4194c0, d8_vesa.c */
@@ -187,7 +187,7 @@ int ai_MessageBox(intptr_t text, int flags);
    (ai_GfxCameraLimits) is copied to sv_CameraHeightNear .. sv_CameraAngleFar, the game state re-places the
    camera, the mipmaps follow the floor setting and the scene is selected around the build-site check and the
    red lights */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5c3800, the TL's form: the shadow size goes to d3_ApplyGraphicsOptions (changed * size, which rebuilds
    the shadow maps there) instead of the object shadow reset here, and at the end the screen tuning (brightness,
    contrast, gamma: ai_ScreenTuning) is applied through d8_SetGamma. */
@@ -370,7 +370,7 @@ void ai_ApplyVolumes(void) {
   snd_VoiceVolume = (float)ai_SoundOptions.voiceVolume * (1.0f / 127.0f);
   snd_MusicVolume = (float)(ai_SoundOptions.msxFreq & 0xff) * 0.25f;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5c3bb0 (TL only), the screen tuning screen "menu\options_advance_gfx", opened from the graphics options
    screen: twelve sliders of the view 1 for ai_ScreenTuning (brightness, contrast and gamma, each r, g, b with
    the labels txt 0x3fe5 .. 0x3fe7 and the overall value; the controls 0 .. 2 / 9, 3 .. 5 / 10, 6 .. 8 / 11).
@@ -479,7 +479,7 @@ void ai_OptionsTuningScreen(void) {
    @original without the 1024x768 mode the resolution default is dflt, never assigned: the original reads an
    uninitialised stack slot there. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5c40b0, the TL's form: no check of the display modes (the resolution list always has three entries), the
    floor lod control is disabled, and a third button "Gamma" opens the screen tuning (ai_OptionsTuningScreen). */
 void ai_OptionsGfxScreen(void) {
@@ -1068,7 +1068,7 @@ void ai_ResumeGameScreen(void) {
    source desc carries the display masks dd_dwRMask / ddvesa_MaskG / dd_BMaskVar, both descs are 16 bpp) and the
    buffer is freed. Void; when the surface does not lock it returns early. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 struct D2SURF *d2_MakeSurface(struct D2SURF *desc, int flags); /* tl:0x468e70, surface.c */
 int d2_FreeSurface(struct D2SURF *s);                          /* tl:0x468330, d2.c */
 void d2_BlitPart(int sx, int sy, int w, int h, struct D2SURF *src, int x, int y,

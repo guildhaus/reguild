@@ -16,7 +16,7 @@ ENV["INCLUDE"] = VC + r"\VC98\Include"
 ENV["PATH"] = VC + r"\Common\MSDev98\Bin;" + ENV["PATH"]
 sys.path.insert(0, os.path.dirname(HERE))
 import target  # noqa: E402  (tools/target.py)
-TARGET = None   # --target (None: the default target): the unit compiles with its cflags and DCP_TARGET_<name>
+TARGET = None   # --target (None: the default target): the unit compiles with its cflags and REGUILD_TARGET_<name>
 
 
 # call sites of C2 13.00.9044 whose skip leaves a valid listing without one step (address: what is switched off)

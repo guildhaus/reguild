@@ -128,7 +128,7 @@ extern SVPLATE sv_NameLabelsData[0x20];
 #include "f3gm.h"
 #include "f3snd.h"
 #include "sblib.h"
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 #include "d8_com.h" /* d8_Device (sv_RunFrame's SetViewport) */
 #endif
 #include "d2.h"
@@ -536,7 +536,7 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
 /* 0x521ba0, draws the mouse pointer for the panel layout d2_PointerLook: the scroll arrows 3 / 6 show it at (-0x28, 0),
    8 at (-0x28, -0x30), the bar layouts 1 / 7 at (0, -0x30) and every other layout at (0, 0) */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 extern int d2_PointerOffX, d2_PointerOffY;
 #endif
 void sv_DrawPanelPointer(void) {
@@ -555,7 +555,7 @@ void sv_DrawPanelPointer(void) {
     y = -0x30;
   } else if (d2_PointerLook == 7)
     y = -0x30;
-#ifdef DCP_TARGET_tl /* tl:0x50fe1b: the TL's d2_DrawObjects draws the pointer at the offset */
+#ifdef REGUILD_TARGET_tl /* tl:0x50fe1b: the TL's d2_DrawObjects draws the pointer at the offset */
   d2_PointerOffX = x;
   d2_PointerOffY = y;
 #else
@@ -568,7 +568,7 @@ void sv_DrawPanelPointer(void) {
    just below the screen centre) and blits the back surface onto the screen; kind 0 sets it to cur * 200 / total,
    kind 1 to 200 + cur * 200 / total and at the last step removes it and rebuilds the city panel; every 10th frame
    (sv_LoadFrame) the slider and the panel pointer are drawn and the screen is flipped. */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x50fea0: the panel widgets are switched off and the screen cleared (the device's Clear) while the slider
    shows; at the last step a fade from black, the widgets back on, the city panel; every 10th frame the objects are
    drawn (d2_DrawObjects) and the frame shown */
@@ -666,7 +666,7 @@ lend:
    rectangle as sv_ViewShape (so the city panel can restore it), points the dirty rectangle at the view and creates
    the groundplan surface sv_GroundplanView (d2_MakeSurface, 0x68 x 0x6e). */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* d8_vesa.h's D3DDISPLAYMODE (sv.c includes the exe's <d3d.h>); d2_LoadPicData / d2_DecodeShape32 / d2_QueueQuad
    are d2.h's / shp.h's */
 extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
@@ -923,7 +923,7 @@ void sv_DestroyScreen(void) {
     d2_FreeSurface(sv_GroundplanView);
     sv_GroundplanView = 0;
   }
-#ifdef DCP_TARGET_tl /* tl:0x510689: the three shapes of sv_BuildScreenLayout */
+#ifdef REGUILD_TARGET_tl /* tl:0x510689: the three shapes of sv_BuildScreenLayout */
   if (sv_ViewShape != 0) {
     d2_FreeShape(sv_ViewShape, 0);
     sv_ViewShape = 0;
@@ -1000,7 +1000,7 @@ void sv_LoadGroundplan(void) {
     d2_FreeSurface(sv_GroundplanSurf);
     sv_GroundplanSurf = 0;
   }
-#ifdef DCP_TARGET_tl /* tl:0x51079e, the TL loads the view from the picture's file (below) */
+#ifdef REGUILD_TARGET_tl /* tl:0x51079e, the TL loads the view from the picture's file (below) */
   if (sv_GroundplanView != 0) {
     d2_FreeSurface(sv_GroundplanView);
     sv_GroundplanView = 0;
@@ -1057,7 +1057,7 @@ void sv_LoadGroundplan(void) {
   }
 loaded:
   d2_LockSurface(sv_GroundplanSurf);
-#ifdef DCP_TARGET_tl /* tl:0x5109a9, the view is the picture loaded again, no pixel copy */
+#ifdef REGUILD_TARGET_tl /* tl:0x5109a9, the view is the picture loaded again, no pixel copy */
   sv_GroundplanView = d2_LoadBmpSurface(name);
 #else
   d2_LockSurface(sv_GroundplanView);
@@ -1120,7 +1120,7 @@ loaded:
       }
     }
   }
-#ifndef DCP_TARGET_tl /* tl:0x510bdf, the TL unlocks only the cell map */
+#ifndef REGUILD_TARGET_tl /* tl:0x510bdf, the TL unlocks only the cell map */
   if (sv_GroundplanView != 0)
     d2_UnlockSurface(sv_GroundplanView);
 #endif
@@ -1145,7 +1145,7 @@ void sv_UpdateGroundplan(unsigned flags) {
   unsigned char rgb[4];
   char name[0x80];
   char path[0x80];
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   RECT r;
 #endif
 
@@ -1175,7 +1175,7 @@ void sv_UpdateGroundplan(unsigned flags) {
     d2_DrawShape(d2_ScreenWidth - 0x6e, 0x5b, d2_ScreenSurf, shape,
                  d2_PicShift + 1);
   } else {
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
     /* the TL draws the groundplan's texture as a quad (tl:0x510d5f d2_QueueQuad) */
     if (sv_GroundplanView != 0) {
       r.left = 0;
@@ -1242,7 +1242,7 @@ void sv_UpdateGroundplan(unsigned flags) {
           }
           b = ai_FallbackBuilding;
           if (b != 0) {
-#ifdef DCP_TARGET_tl /* obj first (tl:0x510fd3 xor esi,esi before the type's lookup) */
+#ifdef REGUILD_TARGET_tl /* obj first (tl:0x510fd3 xor esi,esi before the type's lookup) */
             obj = 0;
             bt = &ai_BTypesPtr[b->type];
 #else
@@ -1330,7 +1330,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
      d2_ShpBlit(0, 0, 0), so the shape was whatever the stack held (a click on "Weiter" then crashed in
      d2_ShpBlit with esi = 1); the original pushes sv_ViewRectLeft, sv_ViewRectTop, d2_ScreenSurf,
      sv_ViewShape. */
-#ifdef DCP_TARGET_tl /* tl:0x511199: the panel's three shapes (sv_BuildScreenLayout) at the screen's edges */
+#ifdef REGUILD_TARGET_tl /* tl:0x511199: the panel's three shapes (sv_BuildScreenLayout) at the screen's edges */
   d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
   if (sv_ViewShape != 0)
     d2_ShpBlit(d8_DisplayMode.Width - 0x80, 0, d2_ScreenSurf, sv_ViewShape);
@@ -1470,13 +1470,13 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     h = (int)((ai_Time_rec.min % 0x3c) * 0.8);
     shape = d2_GetPic(0x581);
     d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
 #endif
     h = (int)((float)((ai_Time_rec.hour * 0x3c + ai_Time_rec.min) * 4.0) / 60.0) % 0x30;
     shape = d2_GetPic(0x582);
     d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
     d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
 #endif
     if (d2_HitUnderPointer == sv_AdvanceHit) {
@@ -1484,7 +1484,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       d2_SetFont(0x54);
       d2_DrawTextBox(d2_ScreenWidth - 0x50, 2, 0x2e, 0x14, d2_ScreenSurf, buf,
                      0x28);
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
       d2_AddDirty(d2_ScreenWidth - 0x50, 2, d2_TextDrawnW, d2_TextDrawnH);
 #endif
       d2_SetFont(0x55);
@@ -1538,7 +1538,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
       d2_DrawTextBox(d2_ScreenWidth - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
                      8);
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
       d2_AddDirty(d2_ScreenWidth - 0x70, 0x5d, d2_TextDrawnW, d2_TextDrawnH);
 #endif
     } else if (sv_ButtonCityStats != -1) {
@@ -1614,7 +1614,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
 }
 /* 0x524010, redraws the whole screen: the background view 0x6ed924 is filled (0x46d040), the panel 0x522f10 (1, 0) built into it, the view blitted (0x479480) to 0x6ed92c, a black clip rectangle ("BLACK") over the
    whole screen shown for one message round (0x5309a0 (0, 0x1c6)), the strip 0x623840 shown (0x4756b0) and the background copied back */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void sv_SetScreenCenter(unsigned fl);
 /* tl:0x5121e0, the TL's form: the screen is cleared and the city panel drawn, one frame is pumped through
    sv_SetScreenCenter(0x140) and the bar window placed; no panel picture, back surface copy or fade. */
@@ -2182,7 +2182,7 @@ void sv_UpdateMemberList(AIBLD *g) {
     sv_SelectedChrPtr = 0;
 }
 
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 extern OPTIONBYTES ai_GfxResolution; /* 0x6f2f94, the player bar variant */
 #endif
 /* ai_MapRefs: view of d3_Scenes_afa5 (tools/data_views.py) */
@@ -2212,7 +2212,7 @@ void sv_OpenPlayerBar(AIBLD *a, char k) {
   if (sv_PlayerBarForm != -1)
     return;
   sv_PlayerBarKind = k;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   if (ai_GfxResolution == 0)
 #else
   if (ai_GfxResolution.byte[0] == 0)
@@ -5617,7 +5617,7 @@ void sv_DrawBubbles(void) {
     else
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[sv_BubblesArray[i].text], 0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
   }
@@ -5680,7 +5680,7 @@ found:
     y = box.top;
     x = (box.right - box.left) / 2 - 0x50 + box.left;
     d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf, buf, 0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
   }
@@ -5703,7 +5703,7 @@ void sv_DrawNamePlates(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf, sv_NameLabelsData[i].text,
                      0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
     }
@@ -5741,7 +5741,7 @@ void sv_DrawItemNames(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
     }
@@ -5758,7 +5758,7 @@ void sv_DrawItemNames(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
     }
@@ -6113,7 +6113,7 @@ void sv_DrawHint(void) {
     d2_SetFont(0x54);
     d2_DrawTextBox(d2_iMouseX - 0x36, gfx_MouseY_val + 0x34, 0xa0, 0x60,
                    d2_ScreenSurf, d2_TitleCopyArr, 0xa8);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(d2_TextLeft, d2_TextTop, d2_TextDrawnW, d2_TextDrawnH);
 #endif
   }
@@ -6134,7 +6134,7 @@ void sv_DrawStatusText(void) {
       y = (int)(d2_ScreenScale * 575.0f);
     }
     d2_DrawTextBox(x, y, 600, 0x18, d2_ScreenSurf, sv_StatusTextArr, 0x28);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
+#ifndef REGUILD_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
 #endif
     if (d3_Time >= sv_StatusTime + 0x15e)
@@ -6515,7 +6515,7 @@ void sv_EndBand(void) { sv_BandActive = 0; }
    - the equal-valued `?:` on the object pointer against c keep that pointer (eax) live past the handle load,
      so the handle takes ecx, and give c the references that keep it in esi against sx. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* <d3dx8math.h>'s D3DXVec3Project (the SDK header does not compile beside the exe's <d3d.h>) and the TL's projection
    (src/tl/d3_d3d.c) */
 D3VECTOR *__stdcall D3DXVec3Project(D3VECTOR *out, const D3VECTOR *v, const void *viewport, const D3MATRIX *proj,
@@ -6638,7 +6638,7 @@ void sv_UpdateBand(void) {
 /* 0x52f0d0, sv_UpdateBand for the 0x8000 mode of sv_RunFrame: the same band and projection, but a character is
    selectable when ai_LedSelectBits gives 0x800 (led by the player's character) instead of gm_PermissionBits. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x51d190: sv_UpdateBand with ai_LedSelectBits */
 void sv_UpdateBandLed(void) {
   int left, right, top, bottom;
@@ -6754,14 +6754,14 @@ void sv_UpdateBandLed(void) {
    sv_BandActive is set */
 void sv_DrawRubberBand(void) {
   if (sv_BandActive != 0) {
-#ifdef DCP_TARGET_tl /* tl:0x51d489: one batch of lines */
+#ifdef REGUILD_TARGET_tl /* tl:0x51d489: one batch of lines */
     dd_BeginLines();
 #endif
     dd_Line(sv_StripEntries.x0, sv_StripEntries.y0, sv_StripEntries.x1, sv_StripEntries.y0, -1);
     dd_Line(sv_StripEntries.x1, sv_StripEntries.y0, sv_StripEntries.x1, sv_StripEntries.y1 + 1, -1);
     dd_Line(sv_StripEntries.x1, sv_StripEntries.y1, sv_StripEntries.x0, sv_StripEntries.y1, -1);
     dd_Line(sv_StripEntries.x0, sv_StripEntries.y1, sv_StripEntries.x0, sv_StripEntries.y0, -1);
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
     dd_EndLines();
 #endif
   }
@@ -6782,7 +6782,7 @@ void sv_BookKeys(SVBOOK *bk) {
    first pair disabled; the w-buffer is switched off while the book is open; plays "Aufklappen_s". Returns the
    record, 0 when the model or a view is missing. */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x51d530: the book's surface shows the pages' views: each of its textures named as a page's top / bottom
    texture gets the view's Direct3D texture (viewSurf / texSurf), the one it had kept in the view (pageTex) for the
    close; no relighting; as in the exe, the page views after the third have their objects disabled (`i > 2`: the
@@ -6871,7 +6871,7 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   } else {
     bk->hidden = 0;
   }
-#ifndef DCP_TARGET_tl /* the TL has no normals bit (include/d3.h D3OBJBITS); sv_OpenBook tl:0x51d530 differs here */
+#ifndef REGUILD_TARGET_tl /* the TL has no normals bit (include/d3.h D3OBJBITS); sv_OpenBook tl:0x51d530 differs here */
   bk->obj->state &= ~D3OF_NORMALS;
 #endif
   d3_RelightObject(bk->obj);
@@ -6908,7 +6908,7 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
 
 void sv_CloseBook(SVBOOK *bk) {
   int i, *p;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   int j;
 #endif
 
@@ -6916,7 +6916,7 @@ void sv_CloseBook(SVBOOK *bk) {
     d3t_ReleaseObjectTextures(bk->obj);
     if (bk->hidden != 0) {
       d3if_Show(bk->hidden, 1);
-#ifdef DCP_TARGET_tl /* tl:0x51d852: before the copy is deleted each texture of its surface that shows a page's view
+#ifdef REGUILD_TARGET_tl /* tl:0x51d852: before the copy is deleted each texture of its surface that shows a page's view
                         gets back the one it had (sv_OpenBook, D2VIEW pageTex) */
       for (j = 0; j < bk->obj->info->mesh->ntex; j++) {
         for (i = 0; i < bk->npages; i++) {
@@ -7485,7 +7485,7 @@ void sv_SetScreenCenter(unsigned fl) {
    mask of the parts to run (param_2: 1 input, 4 resize, 0x10 objects, 0x20 speech, 0x40 world, 0x100 left click, 0x1000 names, 0x2000 main buttons, 0x4000 weather, 0x10000 paused, 0x100000 modal, ..); returns 1
    while the caller's screen is the top screen, 0 when it must end. The Esc key (mask 0x2000) opens the options menu with the music / sfx volumes lowered to a third
    and restores them after it. */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 extern void (*sv_FrameCb)();
 extern int d2_HintAllowed; /* tl:0x628090, gfx.c */
 #endif
@@ -7495,7 +7495,7 @@ int sv_RunFrame(void (*cb)(), unsigned mask) {
   G28REC *party;
   float master;
   unsigned u5;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   unsigned names;
 #endif
   char name[0x104], tmp[0x104];
@@ -7517,7 +7517,7 @@ int sv_RunFrame(void (*cb)(), unsigned mask) {
       }
     }
   }
-#ifdef DCP_TARGET_tl /* tl:0x51ee30: an inactive window still runs the frame, without drawing */
+#ifdef REGUILD_TARGET_tl /* tl:0x51ee30: an inactive window still runs the frame, without drawing */
   if ((mask & 4) != 0)
     d2_MouseUpdate();
   if (main_Inactive != 0)
@@ -7610,7 +7610,7 @@ l64:
     sv_UpdateMemberList(c);
     ch_CurrentGroup = c->id;
   }
-#ifdef DCP_TARGET_tl /* tl:0x51f0ab: the characters before the wind */
+#ifdef REGUILD_TARGET_tl /* tl:0x51f0ab: the characters before the wind */
   if (sv_CharsOn != 0) {
     ch_UpdatePositions();
     ch_Update();
@@ -7684,7 +7684,7 @@ l64:
 l2:
   if ((mask & 0x400) != 0)
     ai_HandleItemDrag();
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* tl:0x51f257: the frame is drawn as one Direct3D scene: the objects, the texts and the pointer go into the
      quad queue, which is flushed before the viewport is set back and the frame ended */
   if (ai_FrameWait == 0 && (mask & 0x80) != 0) {
@@ -7830,7 +7830,7 @@ l2:
         ai_InventoryPanel();
       else if (d2_PointerObj == sv_ButtonPlayerStats)
         ai_PlayerStatsPanel();
-#ifdef DCP_TARGET_tl /* tl:0x51f6b7 */
+#ifdef REGUILD_TARGET_tl /* tl:0x51f6b7 */
       else if (d2_PointerObj == sv_ButtonMessages)
         ai_MessageFilterScreen();
       else if (d2_PointerObj == sv_ButtonCityStats)
@@ -8104,7 +8104,7 @@ int sv_UnreadBss3 =
     0; /* 0x6f22b8, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 int ai_FrameWait = 0;           /* 0x6f22bc */
 struct D2SHP *sv_ViewShape = 0; /* 0x6f22c0 (tl:0x71d790, the panel's right strip) */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 struct D2SHP *sv_CornerShape = 0; /* tl:0x71d794, the panel's bottom right corner (sv_BuildScreenLayout) */
 struct D2SHP *sv_BarShape = 0;    /* tl:0x71d798, the player bar's background */
 #endif

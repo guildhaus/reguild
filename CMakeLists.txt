@@ -117,7 +117,7 @@ foreach(d IN LISTS VC6_LIBPATH)
 endforeach()
 
 # =================================================================================================== GildeGold.exe
-# The exe : the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
+# The exe : the original's sha256, cflags /O2 /Gy, REGUILD_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
 # The object order is the link order dcp derived from the image's addresses (no units were declared for
 # the exe; this list is build/link/exe/link.rsp's, mapped to its units).
 set(EXE_SHA256 d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074)
@@ -178,10 +178,10 @@ add_executable(exe WIN32 ${EXE_UNITS} "${exe_res_dir}/exe.res" "${exe_lib_dir}/m
 set_target_properties(exe PROPERTIES OUTPUT_NAME GildeGold
   C_LINKER_LAUNCHER "${vc6_env};LNKCRT_TIME=0x3f7a867a")
 target_compile_options(exe PRIVATE /O2 /Gy)
-target_compile_definitions(exe PRIVATE DCP_TARGET_exe)
+target_compile_definitions(exe PRIVATE REGUILD_TARGET_exe)
 target_include_directories(exe PRIVATE include)
 target_compile_options(exe_mss32lib PRIVATE /O2 /Gy)
-target_compile_definitions(exe_mss32lib PRIVATE DCP_TARGET_exe)
+target_compile_definitions(exe_mss32lib PRIVATE REGUILD_TARGET_exe)
 target_include_directories(exe_mss32lib PRIVATE include)
 target_link_options(exe PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold.map")
 # after the objects the .res (LINK runs CVTRES on it; dcp put it last of the objects: as an EXTERNAL_OBJECT source
@@ -193,7 +193,7 @@ target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
   "${L}/LIBC.LIB")
 
 # ====================================================================================================== server.dll
-# The server : cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
+# The server : cflags /O2 /Gy /MT, REGUILD_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
 # units = the object order.
 set(SERVER_UNITS
   src/adler32.c src/srv/udp.c src/srv/compress.c src/crc32.c src/deflate.c src/err.c src/gzio.c src/infblock.c
@@ -206,7 +206,7 @@ set_target_properties(server PROPERTIES OUTPUT_NAME server DEFINE_SYMBOL ""   # 
   C_LINKER_LAUNCHER "${vc6_env};LNKCRT_TIME=0x3f7a8411"
   LINK_DEPENDS "${CMAKE_SOURCE_DIR}/src/server.def")
 target_compile_options(server PRIVATE /O2 /Gy /MT)
-target_compile_definitions(server PRIVATE DCP_TARGET_server)
+target_compile_definitions(server PRIVATE REGUILD_TARGET_server)
 target_include_directories(server PRIVATE include)
 file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/src/server.def" n_def)
 target_link_options(server PRIVATE ${link_common} "/DEF:${n_def}" "/MAP:server.map")
@@ -216,7 +216,7 @@ target_link_libraries(server PRIVATE
 
 # =============================================================================================== GildeGold_TL.exe
 # The TL, the Direct3D 8 build of the game: cflags /O2 /Gy /MT,
-# DCP_TARGET_tl, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a87ac, the exe's resources, the libraries of the image's
+# REGUILD_TARGET_tl, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a87ac, the exe's resources, the libraries of the image's
 # Rich header and import directory. The units are the exe's in the exe's order, but for dd_vesa, which the TL
 # replaces by d8_vesa (src/tl/d8_vesa.c, the image's own name for it); the TL lacks d3_shade, dd_color, surf and
 # shp_asm, and its shp is two objects (Rich Utc12_C 9044 x154 against the exe's x157).
@@ -312,7 +312,7 @@ set_target_properties(tl PROPERTIES OUTPUT_NAME GildeGold_TL
 set_target_properties(tl_mss32lib PROPERTIES C_COMPILER_LAUNCHER "${tl_launcher}")
 foreach(t tl tl_mss32lib)
   target_compile_options(${t} PRIVATE /O2 /Gy /MT)
-  target_compile_definitions(${t} PRIVATE DCP_TARGET_tl)
+  target_compile_definitions(${t} PRIVATE REGUILD_TARGET_tl)
   target_include_directories(${t} PRIVATE include)
 endforeach()
 target_link_options(tl PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold_TL.map")

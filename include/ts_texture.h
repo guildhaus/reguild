@@ -3,7 +3,7 @@
 #ifndef TS_TEXTURE_H
 #define TS_TEXTURE_H
 #include <windows.h> /* Win32 types */
-#if !defined(DCP_TARGET_tl) || !defined(_D3D8_H_) /* tl: a unit on <d3d8.h> takes only the texture slot */
+#if !defined(REGUILD_TARGET_tl) || !defined(_D3D8_H_) /* tl: a unit on <d3d8.h> takes only the texture slot */
 #include <d3d.h>     /* Direct3D / DirectDraw types */
 #endif
 
@@ -12,7 +12,7 @@ typedef D3TEXFLAGS
     TSFLAGS; /* tex_Load flags, passed by value: b[0] 0xff: slot from the front; b[2] 1: from
                 the back, 4: animation frame */
 
-#if !defined(DCP_TARGET_tl) || !defined(_D3D8_H_)
+#if !defined(REGUILD_TARGET_tl) || !defined(_D3D8_H_)
 /* Hardware surface cache entry: surfaces of released textures are kept for reuse. */
 typedef struct TSCACHE { /* 0x14 bytes, ts_CacheSize of them at ts_Cache */
   IDirectDrawSurface4 *surf;
@@ -25,7 +25,7 @@ typedef struct TSCACHE { /* 0x14 bytes, ts_CacheSize of them at ts_Cache */
 } TSCACHE;
 #endif
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* One texture slot of the TL (the Direct3D 8 build): 0x70 bytes (tex_Init tl:0x450f90 allocates count * 0x70,
    ts_AllocSlot tl:0x451240 and tex_Find step 0x70). No software pixels, colour table, DirectDraw surface, stamp or
    cache: the slot holds the D3D8 texture (tex_Free tl:0x451030 releases tl:0x50) and the format it was loaded in
@@ -166,7 +166,7 @@ void tex_SetPalette(void *pal); /* 0x45fb30 */
 
 /* declared in other units' headers before (moved to the owner) */
 void tex_Exit(void); /* 0x45fd00 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 void tex_Init(int count, int mips);            /* tl:0x450f90 */
 void tex_ReloadAll(void (*cb)(int, int, int)); /* tl:0x451f50 */
 /* the TL's: tex_SetHiColor's place (d2_FillViewTextures), tex_Create's (d3s_CacheBind) */

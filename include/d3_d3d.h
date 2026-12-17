@@ -6,7 +6,7 @@
 #include "d3.h"       /* D3RECT and the D3 records */
 #include "d3_types.h" /* D3COLOR */
 #include <windows.h>  /* Win32 types */
-#if defined(DCP_TARGET_tl) && defined(_D3D8_H_)
+#if defined(REGUILD_TARGET_tl) && defined(_D3D8_H_)
 /* a TL unit on <d3d8.h> (src/tl/d3_d3d.c, src/tl/d3_engine.c): the TL's render options only */
 
 typedef struct D3DCONFIG { /* 8 bytes (d3d_SetConfig copies 8 into d3d_Cfg) */
@@ -207,7 +207,7 @@ void d3d_DrawTriangles(int vbh, D3DTLVERTEX *buf, DWORD num); /* 0x436510 */
 void d3d_Exit(void);                                          /* 0x4370e0 */
 int d3d_GetVertexBuffer(D3DTLVERTEX **buf, int *n);           /* 0x4364f0 */
 char d3d_Init(int bitplanes, HWND wnd, int unk);              /* 0x435d70 */
-#ifdef DCP_TARGET_tl /* the TL's sets the projection too (d3_engine.h) */
+#ifdef REGUILD_TARGET_tl /* the TL's sets the projection too (d3_engine.h) */
 void d3d_SetViewport(float fov, float aspect, float w, float h, float x, float y, float zn,
                      float zf); /* tl:0x430310 */
 #else
@@ -218,6 +218,6 @@ void d3d_SetWBuffer(char w);    /* 0x437060 */
 void d3d_BuildMipmaps(LPDIRECTDRAWSURFACE4 tex,
                       DDSURFACEDESC2 *ddsd);    /* 0x4371d0 */
 void d3d_PrecacheTexture(LPDIRECT3DTEXTURE2 t); /* 0x4360e0 */
-#endif /* DCP_TARGET_tl && _D3D8_H_ */
+#endif /* REGUILD_TARGET_tl && _D3D8_H_ */
 
 #endif

@@ -469,13 +469,13 @@ int ai_ShowBuildingRows(AICHAR *ch, int max, int *ctrls) {
     memset(ctrls, -1, max * 4);
   }
   n = 0;
-#ifdef DCP_TARGET_tl /* the TL steps the row's y by 0x40 (tl:0x5ab3dc), not n << 6 */
+#ifdef REGUILD_TARGET_tl /* the TL steps the row's y by 0x40 (tl:0x5ab3dc), not n << 6 */
   y = 0;
 #endif
   for (bld = gm_BuildQuery(1, 4, ch->id); bld != 0; bld = gm_BuildNext()) {
     if ((bld->flags5a & 1) == 0) {
       value = gm_EquipmentValue(bld, bld->level);
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
       y = n << 6;
 #endif
       pic = d2_WinOpenPic(0x20, y, bld->type + 0x427, d2_LastWindow);
@@ -490,7 +490,7 @@ int ai_ShowBuildingRows(AICHAR *ch, int max, int *ctrls) {
         ctrls[n] = pic;
       }
       n++;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
       y += 0x40;
 #endif
     }
@@ -4392,7 +4392,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     row++;
     y += 0x18;
     txt_Format(text, TXT_TALENTE + i);
-#ifdef DCP_TARGET_tl /* tl:0x5b3472: from y (lea ecx, [ebx - 1]) */
+#ifdef REGUILD_TARGET_tl /* tl:0x5b3472: from y (lea ecx, [ebx - 1]) */
     d2_CreateWinText(10, y - 1, text, d2_LastWindow);
 #else
     d2_CreateWinText(10, row * 0x18 + 1, text, d2_LastWindow);
@@ -7734,7 +7734,7 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
   int obj;
   int cost;
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* OURS (round 40): a dead store, not the original's text; it leaves no code. Without it the TL loads the
      parameter m one instruction early (tl:0x5bb135 `mov ebx, [esp + 0x630]` after
      `mov edi, [esp + 0x24]` in the image): a tie the TL's declaration set decides; group or obj do the same.

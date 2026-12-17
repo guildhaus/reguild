@@ -230,7 +230,7 @@ typedef struct
   int picR; /* +0xd8 */
   int maxSel; /* +0xdc, the highest selectable object: gv_BuildingCannon's balls (0 .. 2) */
   int kind; /* +0xe0, the cannon kind (gv_BuildingCannon, 0 .. 4): the top of kindSlider */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   /* the TL's frame has bmin below bmax (tl:0x56cbc2 / 0x56cbca: bmin at esp+0x13c, bmax at esp+0x14c) */
   D3VECTOR bmin; /* +0xe4, not part of the cleared 0xe4 bytes: the bounds of the cannon object (d3t_GetObjectBounds) */
   float padf0;
@@ -280,7 +280,7 @@ void ai_CannonScene(AIBLD *rec) {
   int n;
   int m;
   struct {
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
     int scene; /* the TL's frame has the scene below the rectangle (tl:0x56c9fa) */
     int rect[4];
 #else

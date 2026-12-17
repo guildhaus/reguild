@@ -64,7 +64,7 @@ typedef struct
   int idx;     /* first point */
   int y;
   int x0, x1;
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   unsigned char flag; /* 0x10, the region (0xff: none yet); tl: unsigned (d3fl_WaterPoint's cmp with the -1 in al,
                          tl:0x434d71) */
 #else
@@ -73,7 +73,7 @@ typedef struct
   char pad11[0x3];
 } D3FLWREG;
 
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   D3VECTOR4 center;       /* 0x00, of the world bounding box */
   int npoints; /* 0x10, points of this tile used by d3fl_Draw (nwpoints: water) */
@@ -214,7 +214,7 @@ typedef struct D3FLMAP {
   void *lightofs;        /* 0x20, "d3_fl:LightOffset", 4 bytes per map point (tl: "d3fl:TexUVs", the texture
                             coordinates, 8 bytes per map point) */
   unsigned char *divide[3]; /* 0x24 */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   D3FLSRC src[3];           /* 0x30 */
 #else
   struct TSTEXTURE *tex[8]; /* tl:0x30, the tile types' textures (d3fl_LoadTexture, d3fl_DrawTiles); every later
@@ -250,14 +250,14 @@ typedef struct D3FLMAP {
   char typenames[8][0x40]; /* 0x1a64, texture names of the tile types */
   float lodDist2; /* 0x1c64, 20: distance above which a tile gets level 2 */
   float lodDist4; /* 0x1c68, 40: distance above which a tile gets level 4 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   float jitter;  /* tl:0x802c, 0.05 (d3fl_MakeDivide): the texture coordinates' random offset inside a tile */
   float uvScale; /* tl:0x8030, 0.25: texture coordinates per map point */
 #endif
   unsigned char
       watertype; /* 0x1c6c (tl: 0x8034), tile type of water ("WASSER"), 0xff = none */
   unsigned char nregions; /* 0x1c6d */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   char pad1c6e[0x2];
 #endif
   unsigned char dirty : 1; /* 0x1c70 */
@@ -266,7 +266,7 @@ typedef struct D3FLMAP {
   unsigned char : 3;
   unsigned char shift : 4; /* 0x1c71 (tl: 0x8037) */
   unsigned char : 4;
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
   char pad1c72[0x6];
 #endif
   /* tl: 0x8038 bytes (the TL's d3fl_LoadMap allocates 0x8038, tl:0x438591): the flag bytes tl:0x8036 / 0x8037
@@ -487,7 +487,7 @@ typedef struct
   float uv[6];
 } D3FLTRIUV;
 extern D3VECTOR4 d3_AmbientColor; /* 0x5fcc78, ambient light color */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 extern D3VECTOR4 d3_SunColor; /* tl:0x6619e4 (16 bytes before d3_Busy, as the TL's other engine vectors) */
 #else
 extern D3VECTOR

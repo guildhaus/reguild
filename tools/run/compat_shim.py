@@ -1,7 +1,7 @@
 """dcp run step: the Windows compatibility layer the game needs (DWM8And16BitMitigation), for the staged exe.
 
 HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers, value name = the exe's full path
-(DCP_EXE). Written only when missing or different; --check only reports (exit 1 when it would write).
+(REGUILD_EXE). Written only when missing or different; --check only reports (exit 1 when it would write).
 """
 import os
 import sys
@@ -12,7 +12,7 @@ LAYERS = "DWM8And16BitMitigation HIGHDPIAWARE"
 
 
 def main() -> int:
-    exe = os.environ["DCP_EXE"]
+    exe = os.environ["REGUILD_EXE"]
     check = "--check" in sys.argv
     access = winreg.KEY_READ if check else winreg.KEY_READ | winreg.KEY_WRITE
     try:

@@ -35,12 +35,12 @@ __declspec(dllimport) int __stdcall AIL_service_stream(HSTREAM stream, int fillu
 /* The TL (GildeGold_TL.exe) links this unit too, its surviving functions equal the exe's (tools/tl/exetldiff.py:
    all 40 equal modulo addresses, same sizes and order), but the exe's arrangement of the removed functions gives
    the TL's mss32 import order only 12 of 31 (LINK sorts the TL's own .idata$5 array, so the same pull order lands
-   otherwise). The places under DCP_TARGET_tl are one of the 2700 placements that give both images' mss32 order at
+   otherwise). The places under REGUILD_TARGET_tl are one of the 2700 placements that give both images' mss32 order at
    once (tools/iat/mss32joint.py; the nearest to the exe's, 8 functions moved: sfx_SetRedistDir / sfx_MsCount,
    sfx_ActiveSamples, sfx_GetSampleVolume, sfx_SetSampleRate, sfx_SetSampleOffset / sfx_GetSampleOffset,
    sfx_GetSampleLoopCount), chosen among those that keep the TL's /OPT:ICF survivors (60 of 64). The exe keeps its
    own places: they are part of the exe's /OPT:ICF fit, which no joint placement keeps (notes/vc6-data.md, "IAT / INT order is a qsort"). Both arrangements are ours; the original had one. */
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
 /* unlinked, removed by /OPT:REF: IAT order */
@@ -226,7 +226,7 @@ int sfx_SetNumSamples(int n) {
     ret = -1;
   return ret;
 }
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order; its size class (raw 96 or 112) belongs to the /OPT:ICF survivor fit
    (notes/vc6-data.md, s28) */
 int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
@@ -277,7 +277,7 @@ int sfx_AllocSample(SFXDRIVER *d, HSAMPLE *out) {
     ret = -1;
   return ret;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
 int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
   int ret = 0;
@@ -311,7 +311,7 @@ int sfx_SetSampleFile(HSAMPLE s, char *type, void *image, int size) {
     ret = -1;
   return ret;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
 void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
@@ -412,7 +412,7 @@ int sfx_StopSample(HSAMPLE s) {
     ret = -1;
   return ret;
 }
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_SetSampleRate(HSAMPLE s, int rate) {
   int ret = 0;
@@ -462,7 +462,7 @@ int sfx_GetSamplePos(HSAMPLE s, int *ms, int *total) {
     ret = -1;
   return ret;
 }
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_SetSampleOffset(HSAMPLE s, unsigned int pos) {
   int ret = 0;
@@ -506,7 +506,7 @@ int sfx_SetSamplePan(HSAMPLE s, int pan) {
     ret = -1;
   return ret;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
 int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
   int ret = 0;
@@ -529,7 +529,7 @@ int sfx_SetSampleLoopCount(HSAMPLE s, int count) {
     ret = -1;
   return ret;
 }
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
   int ret = 0;
@@ -551,7 +551,7 @@ int sfx_GetSamplePan(HSAMPLE s, int *pan) {
     ret = -1;
   return ret;
 }
-#ifndef DCP_TARGET_tl
+#ifndef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSampleLoopCount(HSAMPLE s, int *count) {
   int ret = 0;
@@ -572,7 +572,7 @@ int sfx_SampleStatus(HSAMPLE s) {
     ret = AIL_sample_status(s);
   return ret;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
 int sfx_SetSampleRate(HSAMPLE s, int rate) {
   int ret = 0;
@@ -738,7 +738,7 @@ int sfx_GetStreamLoopCount(HSTREAM s, int *count) {
     ret = -1;
   return ret;
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
 int sfx_SetSampleOffset(HSAMPLE s, unsigned int pos) {
   int ret = 0;
@@ -899,7 +899,7 @@ int sfx_StreamDriver(HSTREAM s) {
 }
 /* 0x42c380 */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+#ifdef REGUILD_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
    (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,

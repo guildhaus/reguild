@@ -1822,7 +1822,7 @@ void cm_SendUpdateSmoke(int a) {
 /* 0x4c5870, queues the message 0x43 with a character's netId (sent after its skills were raised: he_RunTraining,
    the trial step picks of lc; reasoned, the receiver not read) */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+#ifdef REGUILD_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
    (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
@@ -4900,7 +4900,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
         if (d3_QuadTree != 0)
           d3q_RemoveObject(b->object, d3_QuadTree);
         d3if_Delete(b->object);
-#ifndef DCP_TARGET_tl /* no deflated objects in the TL */
+#ifndef REGUILD_TARGET_tl /* no deflated objects in the TL */
         if (o->info == 0)
           d3_InflateObject(o);
 #endif

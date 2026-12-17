@@ -323,7 +323,7 @@ int lobby_Screen(void) {
   WritePrivateProfileStringA("Network", "Glauben", text, ai_OptionsFileArray);
   sprintf(text, "%d", init_PlayerProfileData.job);
   WritePrivateProfileStringA("Network", "Beruf", text, ai_OptionsFileArray);
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
   d2_HidePicture(); /* tl:0x578da9, the background picture (d2.c) */
 #else
   lobby_Nothing();
@@ -754,7 +754,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
   WritePrivateProfileStringA("Network", "Glauben", num, ai_OptionsFileArray);
   return ret;
 }
-#ifndef DCP_TARGET_tl /* the TL defines it in main.c (tl:0x524540, before main_ChoosePlayer) */
+#ifndef REGUILD_TARGET_tl /* the TL defines it in main.c (tl:0x524540, before main_ChoosePlayer) */
 /* 0x58b880, the choose-profession window (496 B): opens "Menu\CHOOSEPROFESSION" with its text and a radio
    group of eleven profession buttons (the kinds 1 .. 7, 0xb, 0xd .. 0xf) at (i % 3) * 0x60 + 100,
    ((i / 3) * 5 + 5) * 0x10, each the picture kind + 0x5a1 captioned with the profession name, interactive,

@@ -1914,7 +1914,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
     break;
   }
 }
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* tl:0x5615d0, he_c.c's he_AllocDueIsStart (exe 0x55e3a0) at this place in the TL: the due clock is the start clock */
 void he_AllocDueIsStart(AIJOB *ev) { ev->end = ev->start; }
 #endif

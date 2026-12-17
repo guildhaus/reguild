@@ -131,7 +131,7 @@ int d3t_GetQuadRange(
 float d3t_GetMeanHeight(
     struct D3VECTOR
         *pos); /* 0x412550, mean terrain height over the 8x8 cells around pos */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d3t_InTriBox(struct D3VECTOR *p0, struct D3VECTOR *p1, struct D3VECTOR *p2, struct D3VECTOR *a,
                  struct D3VECTOR *b); /* tl:0x4123b0, the TL's takes the three points (d3t_QueryHeight) */
 #else
@@ -245,7 +245,7 @@ void d3t_RemoveSunRays(
 void d3t_FreeSnowMipmaps(
     void); /* 0x4175c0, frees the surfaces of the four software snow mipmap chains */
 
-#ifdef DCP_TARGET_tl /* the weather's Direct3D 8 buffers (main.c's device reset path; moved here in round 24) */
+#ifdef REGUILD_TARGET_tl /* the weather's Direct3D 8 buffers (main.c's device reset path; moved here in round 24) */
 void d3t_ReleaseWeatherBuffers(void); /* tl:0x416440 */
 void d3t_CreateWeatherBuffers(void);  /* tl:0x416480 */
 #endif

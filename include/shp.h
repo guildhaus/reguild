@@ -9,7 +9,7 @@ struct D2SURF;
 #include "d3.h"       /* the D3 records and typedefs this header names */
 struct D2RGB;
 
-#ifdef DCP_TARGET_tl /* the TL keeps these two as the records of a shape file (D2FILESHP / D2FILEBANK, d2_LoadBank
+#ifdef REGUILD_TARGET_tl /* the TL keeps these two as the records of a shape file (D2FILESHP / D2FILEBANK, d2_LoadBank
                         tl:0x469ce0 reads them); its own D2SHP / D2BANK follow below */
 #define D2SHP D2FILESHP
 #define D2BANK D2FILEBANK
@@ -90,7 +90,7 @@ typedef struct
   };
 } D2COLKEY; /* 0x03 */
 
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 #undef D2SHP
 #undef D2BANK
 typedef struct D2SHP { /* tl: a shape as textures, 0x38 bytes ("shape", d2_NewShape tl:0x469bc0) */
@@ -160,7 +160,7 @@ D2SHP *d2_GrabShape16NoRuns(int x, int y, int w, int h, unsigned short *src,
                             unsigned char mode, unsigned short pitch);
 D2SHP *d2_GrabShape8Runs(int x, int y, int w, int h, unsigned char *src,
                          unsigned char mode, unsigned short pitch);
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 D2SHP *d2_GrabShape(int x, int y, int w, int h, D2SURF *surf, int tile); /* tl:0x46a630 */
 #else
 struct D2SHP *d2_GrabShape(int x, int y, int w, int h, struct D2SURF *surf,
@@ -201,7 +201,7 @@ void d2_SetMode5Colour(unsigned char r, unsigned char g,
                        unsigned char b); /* 0x47ca10 */
 int d2_StartAnim(short x, short y, D2BANK *data,
                  unsigned char z); /* 0x47cd20 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_DrawShape(int x, int y, D2SURF *surf, D2BANK *pic, int i); /* tl:0x46bb70 */
 #else
 int d2_DrawShape(int x, int y, D2SURF *surf, D2BANK *pic,
@@ -210,7 +210,7 @@ int d2_DrawShape(int x, int y, D2SURF *surf, D2BANK *pic,
 void d2_SetClipRect(int x0, int y0, int x1, int y1); /* 0x47cb40 */
 void *d2_BankConvertTo16(D2BANK *pic, int a, int b); /* 0x47c410 */
 void d2_DrawAnim(int n, D2SURF *surf);               /* 0x47cdb0 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 int d2_DrawShapeMode2(int x, int y, D2SURF *surf, D2BANK *pic, int i); /* tl:0x46bbc0 */
 int d2_DrawShapeMode3(int x, int y, D2SURF *surf, D2BANK *pic, int i); /* tl:0x46bca0 */
 int d2_DrawShapeMode5(int x, int y, D2SURF *surf, D2BANK *pic, int i); /* tl:0x46bcf0 */
@@ -231,7 +231,7 @@ int d2_DrawShapeScaled(int x, int y, D2SURF *surf, D2BANK *pic, char i,
 void d2_FillRect(int x, int y, int w, int h, D2SURF *surf); /* 0x47ce60 */
 void d2_FreeAnim(int n);                                    /* 0x47ce30 */
 void d2_FreeLightTable(void);                               /* 0x479ee0 */
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 D2SHP *d2_GetFrame(D2BANK *pic, int i); /* tl:0x46a610 */
 D2BANK *d2_LoadBank(D2FILEBANK *f);     /* tl:0x469ce0 */
 void d2_FreeShape(D2SHP *s, D2BANK *bank); /* tl:0x469c50 */
@@ -245,7 +245,7 @@ extern int d2_QuadZ;                    /* tl:0x71b928 */
 #else
 D2SHP *d2_GetFrame(D2BANK *pic, short i);                   /* 0x47cb70 */
 #endif
-#ifdef DCP_TARGET_tl
+#ifdef REGUILD_TARGET_tl
 /* the TL's shape functions d2.c and sv.c call (round 24, the TL's final headers: moved here from their callers,
    notes/vc6-matching.md, "Declaration set, headers, unit order") */
 struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex,

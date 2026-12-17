@@ -30,6 +30,6 @@ sfx's removed wrappers under those placements for the exe's 7 /OPT:ICF survivors
     build/iat/sfxfit.exe build/icf/exe_strict.txt tools/iat/sfx_imports.txt build/iat/mss32joint.txt 2000000 1 32
 
 Round 37: the TL takes one of the joint placements (the nearest to the exe's, 8 wrappers moved, under
-DCP_TARGET_tl in src/sfx.c); the exe keeps its own (its /OPT:ICF fit). mss32.lib's code member loads after
+REGUILD_TARGET_tl in src/sfx.c); the exe keeps its own (its /OPT:ICF fit). mss32.lib's code member loads after
 AIL_startup's thunk, so the placement's gap before AIL_last_error also moves it in the TL's /OPT:ICF array
 (notes/tl-layout-deferred.md, round 37).
