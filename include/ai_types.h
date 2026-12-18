@@ -2562,7 +2562,10 @@ typedef struct
       enabled; /* 0x06, nonzero once the owner paid for the sermons (reasoned name) */
 } AISERMON;
 
-typedef char ai_AssertAISERMON[sizeof(AISERMON) == 7 ? 1 : -1];
+/* declpad_*: declarations not from the original, the prefix marks them. They keep VC6's declaration count
+   (notes/vc6/declarations.md, period 64) where the byte match needs it; the declpad_size* ones also check a
+   record's size and count 2 each. Removing or adding one moves unrelated functions: rebalance when you do. */
+typedef char declpad_sizeAISERMON[sizeof(AISERMON) == 7 ? 1 : -1];
 
 typedef struct
     HESPYREPORT { /* 0x1c bytes, the words 0x1c .. 0x37 of a spy report (AIOBJ kind 0xca, AIOBJ.report) that message
@@ -2576,7 +2579,7 @@ typedef struct
       know; /* 0x1b (0x37, AIOBJ.report.know), how much it knows, 2 .. 100 percent */
 } HESPYREPORT;
 
-typedef char ai_AssertHESPYREPORT[sizeof(HESPYREPORT) == 0x1c ? 1 : -1];
+typedef char declpad_sizeHESPYREPORT[sizeof(HESPYREPORT) == 0x1c ? 1 : -1];
 typedef struct
     AIOBJ { /* 0x43 bytes, an object (table behind ai_Objects): carts, stores, the
                goods in a store, a workshop's level object; what gm_Query finds */
@@ -2708,7 +2711,7 @@ typedef struct
 } AIOBJ;
 #pragma pack(pop)
 
-typedef char ai_AssertAIOBJ[sizeof(AIOBJ) == 0x43 ? 1 : -1];
+typedef char declpad_sizeAIOBJ[sizeof(AIOBJ) == 0x43 ? 1 : -1];
 
 /* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
    period 64) of every unit that includes this header as before: the overlay unions of AIOBJ (21) and AIGOOD (3) were
@@ -3058,6 +3061,6 @@ typedef struct AIGOOD { /* 0x41 bytes, ai_Goods[] */
 } AIGOOD;
 #pragma pack(pop)
 
-typedef char ai_AssertAIGOOD[sizeof(AIGOOD) == 0x41 ? 1 : -1];
+typedef char declpad_sizeAIGOOD[sizeof(AIGOOD) == 0x41 ? 1 : -1];
 
 #endif
