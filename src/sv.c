@@ -3983,7 +3983,7 @@ void sv_RefreshPanel(void) {
       j = he_FindEvent(2, 0, HE_GEB_RENOVIEREN, 3, sv_PickedObject->id);
       if (j == 0)
         return;
-      total = (float)gm_MinutesBetween(&j->start, &j->end8f);
+      total = (float)gm_MinutesBetween(&j->start, &j->repairUntil);
       d2_Objs_ptr[sv_PanelBldPic].fillFraction =
           (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
@@ -4073,11 +4073,11 @@ void sv_RefreshPanel(void) {
         return;
       kind = j->kind;
       if (kind == HE_FRIEDHOF_TRAINIEREN) {
-        total = (float)gm_MinutesBetween(&j->start, &j->end8f);
+        total = (float)gm_MinutesBetween(&j->start, &j->graveTrainingUntil);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       } else if (kind == HE_SPIELER_TRAINIEREN) {
-        total = (float)gm_MinutesBetween(&j->start, &j->end8f);
+        total = (float)gm_MinutesBetween(&j->start, &j->studyUntil);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       } else if (kind == HE_GEB_SPIONAGE) {
@@ -4089,7 +4089,7 @@ void sv_RefreshPanel(void) {
             prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
       } else if (kind == HE_TASCHENDIEB) {
-        from = &j->start61;
+        from = &j->gangStart;
         t = *from;
         gm_AddTime(&t, 8, 0, 0);
         total = (float)gm_MinutesBetween(from, &t);
@@ -4128,7 +4128,7 @@ void sv_RefreshPanel(void) {
         if (j->stage < 1)
           prog = 0.01f;
         else if (j->stage == 1) {
-          total = (float)gm_MinutesBetween(&j->start, &j->end48);
+          total = (float)gm_MinutesBetween(&j->start, &j->ambushUntil);
           if (total != 0.0f)
             prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }

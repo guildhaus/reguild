@@ -1242,18 +1242,6 @@ typedef struct
             int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
             struct {
-              char padt8f[4];
-              AITIME end8f;
-            }; /* 0xb8, of the kinds 0x8f / 0x16 and the building job 0x1c: the end time */
-            struct {
-              char padt61[0x10];
-              AITIME start61;
-            }; /* 0xc4, of a job kind 0x61: the start of its eight hours */
-            struct {
-              char padt48[0x18];
-              AITIME end48;
-            }; /* 0xcc, of a job kind 0x48 (stage 1): the end time */
-            struct {
               char padeff[0xe];
               unsigned short effectGood;
             }; /* 0xc2, of an effect event 0x76 the Domizil table id
@@ -1965,7 +1953,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       int gangTargets
           [6]; /* 0xac, the buildings the members are sent to, -1 at the start */
       AITIME
-      gangStart; /* 0xc4, the start (AIJOB.start61): after 0x1e0 minutes the gang is collected */
+      gangStart; /* 0xc4, the start (sv_RefreshPanel's eight hours): after 0x1e0 minutes the gang is collected */
       unsigned char
           gangNext; /* 0xd2, the member the run handler handles next */
       char gangPadd3;
@@ -2466,6 +2454,16 @@ extern int declpad_aijob_05;
 extern int declpad_aijob_06;
 extern int declpad_aijob_07;
 extern int declpad_aijob_08;
+extern int declpad_aijob_09;
+extern int declpad_aijob_10;
+extern int declpad_aijob_11;
+extern int declpad_aijob_12;
+extern int declpad_aijob_13;
+extern int declpad_aijob_14;
+extern int declpad_aijob_15;
+extern int declpad_aijob_16;
+extern int declpad_aijob_17;
+
 
 
 
