@@ -557,7 +557,7 @@ void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
                   d2_LastWindow);
     d2_WinOpenPic(0x50, i * 0x78, ai_BldCarts[i]->id + 0x4b1, d2_LastWindow);
     if (ai_BldCarts[i]->cart.job24 != 0) {
-      dest = gm_BuildQuery(1, 1, ai_BldCarts[i]->cart.job24->cartBld);
+      dest = gm_BuildQuery(1, 1, ai_BldCarts[i]->cart.job24->transportGoal);
       if (dest != 0)
         txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 1, dest);
     } else {
@@ -606,7 +606,7 @@ void ai_UpdateBldCarts(SVBOOK *book, AIBLD *bld) {
 
   for (i = 0; i < ai_BldCartCount; i++) {
     if (ai_BldCarts[i]->cart.job24 != 0) {
-      dest = gm_BuildQuery(1, 1, ai_BldCarts[i]->cart.job24->cartBld);
+      dest = gm_BuildQuery(1, 1, ai_BldCarts[i]->cart.job24->transportGoal);
       if (dest != 0)
         txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 1, dest);
     } else {

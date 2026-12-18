@@ -3468,7 +3468,7 @@ int cm_FightStartDialog(G28REC *a) {
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
     if (job != 0) {
-      bld = gm_FindBuildingById(job->cartBld);
+      bld = gm_FindBuildingById(job->transportGoal);
       k = 0;
       for (i = 0; i < 16; i++) {
         if (a->fight.attackers[i] != -1)
@@ -3682,7 +3682,7 @@ void cm_FightEndDialog(G28REC *a) {
                  cm_FightAttacker->id);
     if (a->fight.flags & 1) {
       p = gm_Query(0, 2, 7, 1, a->fight.carts[0]);
-      if (p->cart.job24 != 0 && gm_FindBuildingById(p->cart.job24->cartBld) != 0)
+      if (p->cart.job24 != 0 && gm_FindBuildingById(p->cart.job24->transportGoal) != 0)
         io_PrintText(TXT_K_D1_VERTEIDIGER_NIEDERLAGE_TRANSPORT);
     }
   } else

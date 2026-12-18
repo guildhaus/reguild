@@ -1228,8 +1228,6 @@ typedef struct
               unsigned short out[3]; /* 0xd6 */
               int amount[3];         /* 0xdc */
             };
-            int research; /* 0xb4, of a research job (event kind 0xc): the goods researched (gm_UpdateTechTree) */
-            int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
             unsigned char
                 graveEntry; /* 0xb4, of the graveyard order events 0x92 / 0x93 (the master exam at a
@@ -1582,7 +1580,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
          the order made */
       int researchBuyer; /* 0xac, the id of the building the good is ordered to (the message's buyer) */
       char researchPadb0[4];
-      int researchGood; /* 0xb4, the goods prototype researched (AIJOB.research) */
+      int researchGood; /* 0xb4, the goods prototype researched (gm_UpdateTechTree) */
       int researchObjId; /* 0xb8, the objId of the object the order made (the reply's AIOBJ.objId) */
       void *researchAlwin; /* 0xbc, the 0x58-byte "f3_alwin_t:d" record ls_ReadEventTables allocates
                               at it, 0 at the allocation */
@@ -2462,6 +2460,12 @@ extern int declpad_aijob_22;
 extern int declpad_aijob_23;
 extern int declpad_aijob_24;
 extern int declpad_aijob_25;
+extern int declpad_aijob_26;
+extern int declpad_aijob_27;
+
+
+
+
 
 
 
