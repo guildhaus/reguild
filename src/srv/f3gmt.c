@@ -3047,7 +3047,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   c->money = 0;
   c->level = 1;
   if (c->kind == AICHAR_CITIZEN || c->kind == AICHAR_NEW_AVATAR || c->kind == AICHAR_NEW_APPLICANT) {
-    c->flags1e8 = 1;
+    c->flags1e8 = AI_CHF3_ROLLED;
     c->level = 2;
   }
   if (c->kind == AICHAR_NEW_AVATAR) {

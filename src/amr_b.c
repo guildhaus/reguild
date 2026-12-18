@@ -140,13 +140,13 @@ void ai_RollCharFlags(void) {
   unsigned int f;
   int i;
 
-  f = 1;
+  f = AI_CHF3_ROLLED;
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
     if (c->kind == AICHAR_CITIZEN) {
-      f |= util_Random(2) ? 2 : 0;
-      f |= util_Random(3) ? 4 : 0;
-      f |= util_Random(3) ? 8 : 0;
+      f |= util_Random(2) ? AI_CHF3_MAY_FOUL : 0;
+      f |= util_Random(3) ? AI_CHF3_MAY_DEFAME : 0;
+      f |= util_Random(3) ? AI_CHF3_MAY_TRAIN3 : 0;
       f |= util_Random(2) ? 0x10 : 0;
       cm_BeginFieldBlock(c, c->netId);
       cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, flags1e8), &f);
@@ -320,12 +320,12 @@ int ai_DecideTrainSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     k = (k + 1) % 5;
   if (p->kind == AICHAR_CITIZEN) {
     if (k == 4) {
-      if (!(p->flags1e8 & 4))
+      if (!(p->flags1e8 & AI_CHF3_MAY_DEFAME))
         return 0;
     } else if (k == 3) {
-      if (!(p->flags1e8 & 8))
+      if (!(p->flags1e8 & AI_CHF3_MAY_TRAIN3))
         return 0;
-    } else if (k == 2 && !(p->flags1e8 & 2))
+    } else if (k == 2 && !(p->flags1e8 & AI_CHF3_MAY_FOUL))
       return 0;
   } else if (k > 1) {
     if (k == 4)
@@ -496,12 +496,12 @@ int ai_DecideTrainJobSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     k = kb;
   if (p->kind == AICHAR_CITIZEN) {
     if (k == 4) {
-      if (!(p->flags1e8 & 4))
+      if (!(p->flags1e8 & AI_CHF3_MAY_DEFAME))
         return 0;
     } else if (k == 3) {
-      if (!(p->flags1e8 & 8))
+      if (!(p->flags1e8 & AI_CHF3_MAY_TRAIN3))
         return 0;
-    } else if (k == 2 && !(p->flags1e8 & 2))
+    } else if (k == 2 && !(p->flags1e8 & AI_CHF3_MAY_FOUL))
       return 0;
   } else if (k > 1) {
     if (k == 4)
@@ -649,10 +649,10 @@ int ai_DecideBribe(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     }
     return r;
   }
-  if ((p->flags1e8 & 0x400) && util_Random(8))
+  if ((p->flags1e8 & AI_CHF3_BRIBED) && util_Random(8))
     return 0;
   if (p->kind == AICHAR_CITIZEN) {
-    if (!(p->flags1e8 & 2))
+    if (!(p->flags1e8 & AI_CHF3_MAY_FOUL))
       return 0;
   } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
     AIARG s1, s2;
@@ -754,7 +754,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
   else
     k = 4.0f;
   cm_SendRelations(p->netId, c->netId, (int)((s2->arg2 + 1) * k), 1);
-  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x400, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, AI_CHF3_BRIBED, 0);
   if (AICHAR_IS_HUMAN(c->kind)) {
     txt_Format(buf, TXT_MN_BESTECHEN_MB_OPFER, p->id, s2->arg);
     he_ShowNews(c->netId, -1, buf, 0, 0x5fb, "_NACHRICHTEN_HS_22");
@@ -1801,7 +1801,7 @@ int ai_DecideSabotage(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
       return r;
     }
     if (p->kind == AICHAR_CITIZEN) {
-      if (!(p->flags1e8 & 2))
+      if (!(p->flags1e8 & AI_CHF3_MAY_FOUL))
         return 0;
     } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
       s1.kind = 2;
@@ -1954,7 +1954,7 @@ int ai_DecideBeatUp(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
         return r;
       }
       if (p->kind == AICHAR_CITIZEN) {
-        if (!(p->flags1e8 & 2))
+        if (!(p->flags1e8 & AI_CHF3_MAY_FOUL))
           return 0;
       } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
         s1.kind = 2;
@@ -3516,7 +3516,7 @@ int ai_DecideThreaten(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       return r;
     }
     if (p->kind == AICHAR_CITIZEN) {
-      if (!(p->flags1e8 & 4))
+      if (!(p->flags1e8 & AI_CHF3_MAY_DEFAME))
         return 0;
     } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_BIBLIOTHEK)) {
       s1.kind = 2;
@@ -3593,7 +3593,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   AIARG t2;
   int r;
 
-  if (f == 0 && (!(p->flags1e8 & 0x100) || util_Random(4) == 0)) {
+  if (f == 0 && (!(p->flags1e8 & AI_CHF3_PAMPHLETS) || util_Random(4) == 0)) {
     if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       /* no house: get one first */
       s1.arg = 1;
@@ -3611,7 +3611,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     } else {
       if (p->kind == AICHAR_CITIZEN) {
         /* kind 3 only with flag 4 */
-        if (!(p->flags1e8 & 4))
+        if (!(p->flags1e8 & AI_CHF3_MAY_DEFAME))
           return 0;
       } else if (gm_Query(p->bld2->objList, 2, 6, 0, ob_BIBLIOTHEK) == 0) {
         /* a house without the good 0x15: buy it for the house */
@@ -3644,7 +3644,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 
 int ai_ExecutePamphlets(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (aip_ExecPamphlet(p, s1, s2) != 0) {
-    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x100, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, AI_CHF3_PAMPHLETS, 0);
     return 0x29;
   }
   return 0;
@@ -3657,7 +3657,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   AIARG s2;
   int r;
 
-  if (f == 0 && (!(p->flags1e8 & 0x200) || util_Random(8) == 0)) {
+  if (f == 0 && (!(p->flags1e8 & AI_CHF3_DENOUNCED) || util_Random(8) == 0)) {
     if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       /* no house: get one first */
       s1.arg = 1;
@@ -3675,7 +3675,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     } else {
       if (p->kind == AICHAR_CITIZEN) {
         /* kind 3 only with flag 4 */
-        if (!(p->flags1e8 & 4))
+        if (!(p->flags1e8 & AI_CHF3_MAY_DEFAME))
           return 0;
       } else if (gm_Query(p->bld2->objList, 2, 6, 0, ob_BIBLIOTHEK) == 0) {
         /* a house without the good 0x15: buy it for the house */
@@ -3708,7 +3708,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 
 int ai_ExecuteDenounce(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (aip_ExecAnschwaerzen(p, s1, s2) != 0) {
-    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x200, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, AI_CHF3_DENOUNCED, 0);
     return 0x2a;
   }
   return 0;

@@ -104,6 +104,17 @@ typedef struct
 #define AI_CHF2_DARK_CORNER 0x2000000   /* bought the dark corner (ai_ExecuteDarkCorner) */
 #define AI_CHF2_ALCHEMY_USED 0x40000000 /* used the alchemy items (ai_ExecUseAlchemyItems) */
 
+/* AICHAR.flags1e8 bits. ai_RollCharFlags draws 2 / 4 / 8 / 0x10 every day for the citizens (kind 3): a citizen
+   without the bit leaves the actions it gates alone */
+#define AI_CHF3_ROLLED 1               /* always set by the roll (and at creation for the kinds 3 / 0x10 / 0x13) */
+#define AI_CHF3_MAY_FOUL 2             /* the bribe, sabotage, beat-up and the training of skill 2 */
+#define AI_CHF3_MAY_DEFAME 4           /* the threat, pamphlets, denunciation and the training of skill 4 */
+#define AI_CHF3_MAY_TRAIN3 8           /* the training of skill 3 */
+#define AI_CHF3_PAMPHLETS 0x100        /* spread pamphlets (ai_ExecutePamphlets): ai_DecidePamphlets 1 in 4 */
+#define AI_CHF3_DENOUNCED 0x200        /* denounced somebody (ai_ExecuteDenounce): ai_DecideDenounce 1 in 8 */
+#define AI_CHF3_BRIBED 0x400           /* bribed somebody (ai_ExecuteBribe): ai_DecideBribe 1 in 8 */
+#define AI_CHF3_EFFECT_ASKED 0x80000000 /* asked for the cannon tower's effect (ai_DecideCannonTower) */
+
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */
   unsigned char kind;   /* 0x002, AICHAR_* */
@@ -307,7 +318,7 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   float
       mood3Rate; /* 0x1e4, scales the base growth of mood need 3; message 0x1a keeps it in sync */
   unsigned int
-      flags1e8; /* 0x1e8, flags (am.h); 1 at creation for the kinds 3 / 0x10 / 0x13 (gm_CreateCharacter) */
+      flags1e8; /* 0x1e8, AI_CHF3_*; 1 at creation for the kinds 3 / 0x10 / 0x13 (gm_CreateCharacter) */
   unsigned int
       goodsMask; /* 0x1ec, the classes of the Domizil goods in use (am.h / lc.c goodsMask: ai_UseGood sets them), cleared for every character at the round start (main_BeginPlayerRound) */
   int v1f0;      /* 0x1f0, 0 at creation */
