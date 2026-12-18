@@ -2121,7 +2121,7 @@ void ai_GraveSeance(AIBLD *rec) {
     picked = ai_SeancePick(rec, &w, &out);
     d2_CloseView(w.win);
     if (picked != 0) {
-      cm_SendSetField(ai_Chars[ai_PlayerId].netId, 0x1cc, 4, SEANCE_HELD, 0);
+      cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, SEANCE_HELD, 0);
       if (out.cost != 0)
         gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -out.cost);
       switch (out.kind) {

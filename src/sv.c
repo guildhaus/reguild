@@ -1863,7 +1863,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     newkind = 0;
   if ((ch->job != 0 && g == 0) || newkind != 0) {
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldValue(1, 1, 0x180, &newkind);
+    cm_AddFieldValue(1, 1, AI_FIELD(AICHAR, jobKind), &newkind);
     cm_SendFieldValues();
     ch->job = g;
   }

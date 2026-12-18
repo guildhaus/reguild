@@ -2697,7 +2697,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
     gm_AddTime(&j->end, 0, 0, 1);
     j->exSlot = cm_SendExSetHE(-1, job);
   }
-  cm_SendSetField(bl->id, 0x5a, 2, 0, 2);
+  cm_SendSetField(bl->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 2);
   cm_EndGroup("buy_building");
 }
 /* 0x5031b0, "gm_AllocRaum": creates the room object n of the building b with its sub-objects: the object list of the building kind (the words at +0x23, 0x40 of them) after n, up to the next room (goods kind 2 / 6) or the 0 end, the words with the top bit set; the room's first object 0x2a gets the count 2, the building as owner and the capacities +0x23d / +0x23e of the kind (at least 2; the kind's +0x23f alone when only it is set), its object 0x116 (kind 6) the same with the room as owner and at least 6; a market stall (0x92 .. 0x97, 0x2db) also makes its store room ob_LAGERFLAECHE_ALLGEMEIN (capacity 0xc, count 3) and an object 0xff holding up to 0x10 goods of the template gm_DefaultStock that the own player's stock records give to this stall kind. Returns the room, 0 without tables or room for 0x40 more objects */
@@ -3577,11 +3577,11 @@ int gm_DropRank(AICHAR *c) {
   else
     v = (unsigned char)c->title - 1;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldValue(1, 1, 0x165, &v);
+  cm_AddFieldValue(1, 1, AI_FIELD(AICHAR, title), &v);
   cm_SendFieldValues();
   v = 0;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldValue(4, 1, 0x174, &v);
+  cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, jobDays), &v);
   cm_SendFieldValues();
   return -1;
 }
@@ -4065,7 +4065,7 @@ int gm_CatchDisease(AICHAR *c, int *kind, float *health) {
     old ^= ((v << 25) ^ old) & (0xf << 25);
   sent = old;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   h = gm_AddHealth(c->id, -cost);
   if (health != 0)
@@ -4092,7 +4092,7 @@ float gm_CatchPlague(AICHAR *c) {
     return 0.0f;
   nw = ((v ^ w) & 0xf) ^ w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &nw); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &nw); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   return gm_AddHealth(c->id, -(int)(v * rec.cost));
 }
@@ -4156,7 +4156,7 @@ int gm_CatchMinorDisease(AICHAR *c) {
     w ^= ((v << 14) ^ w) & (7 << 14);
   sent = w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   gm_AddHealth(c->id, -cost);
   return disease;
@@ -4221,7 +4221,7 @@ int gm_CatchUpperDisease(AICHAR *c) {
     w ^= ((v << 23) ^ w) & (3 << 23);
   sent = w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   gm_AddHealth(c->id, -cost);
   return disease;
@@ -4301,7 +4301,7 @@ int gm_CureDisease(AICHAR *c) {
   }
   sent = w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   return disease;
 }
@@ -4356,7 +4356,7 @@ int gm_CureMinorDisease(AICHAR *c) {
   }
   sent = w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   return disease;
 }
@@ -4412,7 +4412,7 @@ int gm_CureUpperDisease(AICHAR *c) {
   }
   sent = w;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(4, 1, 0x2c, &sent); /* 0x2c: v02c */
+  cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &sent); /* 0x2c: v02c */
   cm_SendFieldDeltas();
   return disease;
 }
@@ -5073,7 +5073,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
     cm_AddFieldDelta(4, 1, (char *)&c->v1a8 - cm_FieldObject, &v1a8);
     cm_AddFieldDelta(1, 1, (char *)&c->b1b0 - cm_FieldObject, &b1b0);
     cm_AddFieldDelta(1, 1, (char *)&c->heldRounds - cm_FieldObject, &b1b1);
-    cm_SendSetField(c->netId, 0x1c8, 4, ORD_F1C8_ANEW, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, ORD_F1C8_ANEW, 0);
     cm_SendFieldDeltas();
     cm_BeginFieldBlock(c, c->netId);
     for (i = 0; i < 8; i++)
@@ -7713,7 +7713,7 @@ void gm_ChangeObjektZustand(int id, int d) {
   if (o->fill + d < 0)
     v = 0;
   cm_BeginFieldBlock(o, id);
-  cm_AddFieldValues(1, 1, 0x12, &v);
+  cm_AddFieldValues(1, 1, AI_FIELD(AIOBJ, fill), &v);
   cm_SendFieldDeltas();
 }
 /* 0x50cad0, changes the state (AIBLD.level, kept in 0 .. 100) of the building b by d and sends it; when the
@@ -7736,7 +7736,7 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
   if (d + k > 100)
     v = 100 - k;
   cm_BeginFieldBlock(bld, bld->id);
-  cm_AddFieldValues(1, 1, 0x5c, &v);
+  cm_AddFieldValues(1, 1, AI_FIELD(AIBLD, level), &v);
   cm_SendFieldDeltas();
   if (bld->type != 0 && v + bld->level <= 0 &&
       (bt = &ai_BTypesPtr[bld->type])->kind != gt_RATHAUS && bt->kind != gt_KONTOR &&

@@ -733,7 +733,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       }
     }
   }
-  cm_SendSetField(me->netId, 0x1cc, 4, 0x80000, 0);
+  cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x80000, 0);
 }
 
 /* 0x5ce610, the interrogation order's ask (ord.c, the callers push (c, m)): the AI (not kind 6) interrogates the
@@ -893,7 +893,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
     amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                           0xff);
     gm_SendMoneyDelta(me->netId, -8);
-    cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
+    cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000, 0);
     if (AICHAR_IS_HUMAN(ch->kind)) {
       txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                  ch->sex == 0 ? TXT_AEMTER_MAENNLICH
@@ -931,7 +931,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
         amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
         gm_SendMoneyDelta(me->netId, -8);
-        slot = cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
+        slot = cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000, 0);
         while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;
@@ -1235,7 +1235,7 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
             msg.study.level = offers[i].level;
             msg.study.child = offers[i].price;
             cm_SendLongMessage(&msg);
-            cm_SendSetField(child->netId, 0x1c8, 4, 0x10000, 0);
+            cm_SendSetField(child->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000, 0);
             ret = 1;
             sv_PopRequest = 1;
             break;

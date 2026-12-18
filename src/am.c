@@ -574,7 +574,7 @@ int ai_DecideCannonTower(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
     return r;
   }
   if (!gv_FindEffect(bld->id) && !(p->flags1cc & 0x80000000)) {
-    cm_SendSetField(p->netId, 0x1e8, 4, 0x80000000, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x80000000, 0);
     gv_RequestEffectLoad(bld);
     return 0;
   }
@@ -829,7 +829,7 @@ int ai_ExecUseAlchemyItems(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s1->kind == 2) {
     if (s1->arg2 == 1) {
       cm_SendExSellObject(p->netId, -1, s1->ref, 1, ai_OwnPlayer, 0);
-      cm_SendSetField(p->netId, 0x1cc, 4, 0x40000000, 0);
+      cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000000, 0);
       return 0x48;
     }
     if (s1->arg2 == 2 && s2->kind == 4) {

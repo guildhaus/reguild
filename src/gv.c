@@ -734,7 +734,7 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
       } else if (arg->recs[i].mode == 2) {
         dmg = (char)(int)-arg->recs[i].value;
         cm_BeginFieldBlock(hit, hit->id);
-        cm_AddFieldValues(1, 1, 0x5c, &dmg);
+        cm_AddFieldValues(1, 1, AI_FIELD(AIBLD, level), &dmg);
         cm_SendFieldDeltas();
       }
     }

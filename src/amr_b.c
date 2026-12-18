@@ -105,7 +105,7 @@ int ai_ExecuteAction(int i) {
       if (ai_Partner != 0 && ai_Partner->netId == (unsigned int)p->partner) {
         msg = 2;
         cm_BeginFieldBlock(p, p->netId);
-        cm_AddFieldValues(1, 1, 0x215, &msg);
+        cm_AddFieldValues(1, 1, AI_FIELD(AICHAR, b215), &msg);
         cm_SendFieldDeltas();
       }
     } else {
@@ -113,7 +113,7 @@ int ai_ExecuteAction(int i) {
       if (ai_Partner != 0 && ai_Partner->netId == (unsigned int)p->partner) {
         msg = 1;
         cm_BeginFieldBlock(p, p->netId);
-        cm_AddFieldValues(1, 1, 0x215, &msg);
+        cm_AddFieldValues(1, 1, AI_FIELD(AICHAR, b215), &msg);
         cm_SendFieldDeltas();
       }
     }
@@ -124,7 +124,7 @@ int ai_ExecuteAction(int i) {
   if (ai_Partner != 0 && ai_Partner->netId == (unsigned int)p->partner) {
     msg = 3;
     cm_BeginFieldBlock(p, p->netId);
-    cm_AddFieldValues(1, 1, 0x215, &msg);
+    cm_AddFieldValues(1, 1, AI_FIELD(AICHAR, b215), &msg);
     cm_SendFieldDeltas();
   }
   return 0;
@@ -149,7 +149,7 @@ void ai_RollCharFlags(void) {
       f |= util_Random(3) ? 8 : 0;
       f |= util_Random(2) ? 0x10 : 0;
       cm_BeginFieldBlock(c, c->netId);
-      cm_AddFieldDelta(4, 1, 0x1e8, &f);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, flags1e8), &f);
       cm_SendFieldDeltas();
     }
   }
@@ -754,7 +754,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
   else
     k = 4.0f;
   cm_SendRelations(p->netId, c->netId, (int)((s2->arg2 + 1) * k), 1);
-  cm_SendSetField(p->netId, 0x1e8, 4, 0x400, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x400, 0);
   if (AICHAR_IS_HUMAN(c->kind)) {
     txt_Format(buf, TXT_MN_BESTECHEN_MB_OPFER, p->id, s2->arg);
     he_ShowNews(c->netId, -1, buf, 0, 0x5fb, "_NACHRICHTEN_HS_22");
@@ -1684,7 +1684,7 @@ int ai_ExecuteBuildBusiness(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0x13;
   }
   if (ai_ExecBuildBuilding(p, s1, s2)) {
-    cm_SendSetField(p->netId, 0x1c8, 4, AI_CHF_BUILT, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_BUILT, 0);
     return 0x13;
   }
   return 0;
@@ -2092,9 +2092,9 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0;
   cm_SendMoveGoodsUnchecked(o->objId, p->netId, 0, 16000);
   cm_BeginFieldBlock(p, p->netId);
-  cm_AddFieldDelta(1, 1, 0xd, &rank);
+  cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &rank);
   cm_SendFieldDeltas();
-  cm_SendSetField(p->netId, 0x1c8, 4, 0, 0x4000);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x4000);
   t = ai_Time_rec;
   gm_AddTime(&t, util_Random(4) + 1, util_Random(8) * 7, 0);
   if (p->kind == AICHAR_COMPUTER) {
@@ -3644,7 +3644,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 
 int ai_ExecutePamphlets(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (aip_ExecPamphlet(p, s1, s2) != 0) {
-    cm_SendSetField(p->netId, 0x1e8, 4, 0x100, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x100, 0);
     return 0x29;
   }
   return 0;
@@ -3708,7 +3708,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 
 int ai_ExecuteDenounce(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (aip_ExecAnschwaerzen(p, s1, s2) != 0) {
-    cm_SendSetField(p->netId, 0x1e8, 4, 0x200, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1e8), 4, 0x200, 0);
     return 0x2a;
   }
   return 0;
@@ -4507,11 +4507,11 @@ int ai_ExecuteDarkCorner(AICHAR *p, AIARG *s1, AIARG *s2) {
     if (ai_ExecMessage74(p, s1, s2) != 0)
       return 0x32;
   } else if (s1->kind == 0x13 && s2->kind == 4) {
-    cm_SendSetField(p->netId, 0x1cc, 4, 0x2000000, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x2000000, 0);
     if (ai_ExecBuyDunkleEcke(p, s1, s2) != 0)
       return 0x32;
   } else if (s1->kind == 0) {
-    cm_SendSetField(p->netId, 0x1cc, 4, 0x2000000, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x2000000, 0);
     return 0x32;
   }
   return 0;
@@ -4785,7 +4785,7 @@ int ai_DecideChangeProfession(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 
 int ai_ExecuteChangeProfession(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (ai_ExecBuildBuilding(p, s1, s2) != 0) {
-    cm_SendSetField(p->netId, 0x1c8, 4, AI_CHF_BUILT, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_BUILT, 0);
     cm_SendSetJob(p->netId, s1->arg2);
     gm_SendMoneyDelta(p->netId, 8);
     return 0x34;
@@ -4916,7 +4916,7 @@ int ai_ExecuteStammtisch(AICHAR *p, AIARG *s1, AIARG *s2) {
     r.bldId = s1->ref;
     cm_BeginGroup("stammtisch join AI-Plr");
     cm_SendTableRequest(&r);
-    cm_SendSetField(p->netId, 0x1c8, 4, AI_CHF_STAMMTISCH, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_STAMMTISCH, 0);
     cm_EndGroup("stammtisch join AI-Plr");
     return 0x35;
   }
@@ -4926,12 +4926,12 @@ int ai_ExecuteStammtisch(AICHAR *p, AIARG *s1, AIARG *s2) {
     r.bldId = s1->ref;
     cm_BeginGroup("stammtisch leave AI-Plr");
     cm_SendTableRequest(&r);
-    cm_SendSetField(p->netId, 0x1c8, 4, AI_CHF_STAMMTISCH, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_STAMMTISCH, 0);
     cm_EndGroup("stammtisch leave AI-Plr");
     return 0x35;
   }
   if (s1->arg == 'noop') {
-    cm_SendSetField(p->netId, 0x1c8, 4, AI_CHF_STAMMTISCH, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_STAMMTISCH, 0);
     return 0x35;
   }
   return 0;
@@ -5746,7 +5746,7 @@ int ai_ExecuteStudy(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.study.level = (unsigned char)s2->arg2;
   m.study.child = s1->arg2;
   cm_SendLongMessage(&m);
-  cm_SendSetField(c->netId, 0x1c8, 4, 0x10000, 0);
+  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000, 0);
   return 0x3b;
 }
 /* 0x4a16f0, registers the actions 0x01..0x3b (eval / decide / execute callbacks of this run and of am.c) */

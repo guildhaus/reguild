@@ -5434,7 +5434,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
           for (i = 0; i < 6; i++) {
             if (d2_PointerObj == ctl[i]) {
               cm_BeginFieldBlock(table, table->objId);
-              cm_AddFieldDelta(1, 1, 0x2c, &i);
+              cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, festEssen), &i);
               cm_SendFieldDeltas();
               sv_PopRequest = 1;
               done = 1;
@@ -5467,7 +5467,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
             for (i = 0; i < 6; i++) {
               if (d2_PointerObj == ctl[i]) {
                 cm_BeginFieldBlock(table, table->objId);
-                cm_AddFieldDelta(1, 1, 0x2d, &i);
+                cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, festMusik), &i);
                 cm_SendFieldDeltas();
                 sv_PopRequest = 1;
                 done = 1;
@@ -5480,7 +5480,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
       } else {
         noMusik = (unsigned char)musik;
         cm_BeginFieldBlock(table, table->objId);
-        cm_AddFieldDelta(1, 1, 0x2d, &noMusik);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, festMusik), &noMusik);
         cm_SendFieldDeltas();
       }
     }
@@ -5852,7 +5852,7 @@ void ai_WithdrawSaleWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == withdraw) {
-        cm_SendSetField(bld->id, 0x5a, 2, 0, 2);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 2);
         he_FreeEvent(ev);
         sv_PopRequest = 1;
       }
@@ -6211,7 +6211,7 @@ void ai_BuyBuildingOfferWindow(AIBLD *bld) {
         msg.arg[1] = gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer);
         msg.arg[2] = ai_Chars[ai_PlayerId].netId;
         cm_SendLongMessage(&msg);
-        cm_SendSetField(bld->id, 0x5a, 2, 0x200, 0);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x200, 0);
       }
       sv_PopRequest = 1;
     } else if (d2_ClickId == 1) {
@@ -7499,7 +7499,7 @@ void lc_UpdateGoodsReserves(void) {
           if (o->id == ob_UNKENDUNK) {
             bld = gm_BuildQuery(1, 1, o->placeBldId);
             if (bld != 0)
-              cm_SendSetField(bld->id, 0x5a, 2, 0, 0x20);
+              cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 0x20);
           }
           if (ai_CanAct(&ai_Chars[i]) && ai_Chars[i].kind != AICHAR_NETPLAYER)
             cm_SendExSellObject(-1, o->ownerId, o->id, 1, ai_OwnPlayer, 0);

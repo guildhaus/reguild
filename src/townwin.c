@@ -502,7 +502,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
           }
         }
         cm_SendMoveGoodsUnchecked(cash->objId, me->netId, 0, 16000);
-        cm_SendSetField(me->netId, 0x1c8, 4, 0, 0x4000);
+        cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x4000);
         txt_Format(text, TXT_MN_RATHAUS_BUERGERRECHT_OK);
         ai_CampaignStep(0x2e, 0, 0, 0);
         bought = 1;
@@ -1515,14 +1515,14 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
             faith = 1 - me->faith;
             cm_SendMoveGoodsUnchecked(-1, me->netId, 0, price);
             cm_BeginFieldBlock(me, me->netId);
-            cm_AddFieldDelta(1, 1, 0xc, &faith);
+            cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &faith);
             cm_SendFieldDeltas();
             for (i = 3; i <= 7; i++) {
               if (ai_Chars[ai_PlayerId].relatives[i] != -1 &&
                   (rel = gm_FindChar(ai_Chars[ai_PlayerId].relatives[i])) !=
                       0) {
                 cm_BeginFieldBlock(rel, rel->netId);
-                cm_AddFieldDelta(1, 1, 0xc, &faith);
+                cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &faith);
                 cm_SendFieldDeltas();
               }
             }
@@ -1582,7 +1582,7 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
           faith = owner->faith;
           cm_SendMoveGoodsUnchecked(owner->netId, me->netId, 0, price);
           cm_BeginFieldBlock(me, me->netId);
-          cm_AddFieldDelta(1, 1, 0xc, &faith);
+          cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &faith);
           cm_SendFieldDeltas();
           if (AICHAR_IS_HUMAN(owner->kind)) {
             txt_Format(buf, TXT_MN_TAUFE_EVENT_KIRCHENBESITZER, me->id, price);
@@ -1959,7 +1959,7 @@ void ai_SermonWindow(AIBLD *bld) {
           cm_AddFieldDelta(1, 1, 0x1c, &text1);
           cm_SendFieldDeltas();
           cm_BeginFieldBlock(sermon, sermon->objId);
-          cm_AddFieldDelta(1, 1, 0x1d, &text2);
+          cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &text2);
           slot = cm_SendFieldDeltas();
           state = 2;
           changed = 1;
@@ -1981,7 +1981,7 @@ void ai_SermonWindow(AIBLD *bld) {
         cm_AddFieldDelta(1, 1, 0x1c, &noText1);
         cm_SendFieldDeltas();
         cm_BeginFieldBlock(sermon, sermon->objId);
-        cm_AddFieldDelta(1, 1, 0x1d, &noText2);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &noText2);
         slot = cm_SendFieldDeltas();
         changed = 1;
         state = 1;

@@ -547,7 +547,7 @@ void he_RunChurchService(AIJOB *e) {
       cm_BeginFieldBlock(t, t->objId);
       cm_AddFieldDelta(1, 1, 0x22, &no);
       cm_AddFieldDelta(1, 1, 0x1c, &none);
-      cm_AddFieldDelta(1, 1, 0x1d, &none);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &none);
       cm_AddFieldDelta(4, 1, 0x1e, &noId);
       cm_SendFieldDeltas();
       if (gm_HandOutMoney(bld, &out) != 0) {
@@ -1317,14 +1317,14 @@ void he_AllocCourtship(AIJOB *e) {
     int none = -1;
 
     cm_BeginFieldBlock(a, a->netId);
-    cm_AddFieldDelta(4, 1, 0x5c, &none); /* a->relatives[0] = -1 */
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &none); /* a->relatives[0] = -1 */
     cm_SendFieldDeltas();
   }
   if (b->relatives[0] != -1) {
     int none = -1;
 
     cm_BeginFieldBlock(b, b->netId);
-    cm_AddFieldDelta(4, 1, 0x5c, &none); /* b->relatives[0] = -1 */
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &none); /* b->relatives[0] = -1 */
     cm_SendFieldDeltas();
   }
   for (r = he_FindEvent(1, 0, HE_WERBUNG); r != 0; r = he_NextEvent()) {
@@ -1375,9 +1375,9 @@ void he_RunCourtship(AIJOB *e) {
   if (e->stage == -1 || e->stage == -2) {
     if (e->opts & 2) {
       if (b != 0 && (b->flags1c8 & 0x40000) && a == 0)
-        cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x40000);
+        cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
       else if (a != 0 && (a->flags1c8 & 0x40000) && b == 0)
-        cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x40000);
+        cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
     }
     he_FreeEvent(e);
   } else {
@@ -1511,14 +1511,14 @@ void he_RunCourtship(AIJOB *e) {
     case 1:
       cm_BeginGroup("werbung");
       cm_BeginFieldBlock(b, b->netId);
-      cm_AddFieldDelta(4, 1, 0x5c, &a->netId); /* b->relatives[0] = a->netId */
-      cm_AddFieldDelta(2, 1, 0x50, &a->w050);  /* b->w050 = a->w050 */
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &a->netId); /* b->relatives[0] = a->netId */
+      cm_AddFieldDelta(2, 1, AI_FIELD(AICHAR, w050), &a->w050);  /* b->w050 = a->w050 */
       cm_SendFieldDeltas();
       cm_BeginFieldBlock(a, a->netId);
-      cm_AddFieldDelta(4, 1, 0x5c, &b->netId); /* a->relatives[0] = b->netId */
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &b->netId); /* a->relatives[0] = b->netId */
       cm_SendFieldDeltas();
-      cm_SendSetField(b->netId, 0x1c8, 4, 0x40000, 0);
-      cm_SendSetField(a->netId, 0x1c8, 4, 0x40000, 0);
+      cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40000, 0);
+      cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40000, 0);
       cm_EndGroup("werbung");
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 1, 0);
@@ -2196,8 +2196,8 @@ void he_AllocBlackmail(AIJOB *e) {
     if (a->kind == AICHAR_PLAYER)
       ai_CountMissionEvent(a, 0xb);
   }
-  cm_SendSetField(a->netId, 0x1c8, 4, 0x100, 0);
-  cm_SendSetField(b->netId, 0x1c8, 4, 0x200, 0);
+  cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x100, 0);
+  cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x200, 0);
   cm_SendMoneyDelta(a->netId, code);
 }
 /* 0x546ef0, a Ghidra miss (disassembled): the run handler of the fight event 0x45 (he_AllocBlackmail): at stage 2
@@ -2215,10 +2215,10 @@ void he_RunBlackmail(AIJOB *e) {
       return;
     a = gm_FindChar(e->partner1);
     if (a != 0)
-      cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x100);
+      cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x100);
     b = gm_FindChar(e->partner2);
     if (b != 0)
-      cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x200);
+      cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x200);
     if (a != 0 && b != 0) {
       if (e->id3 == 1) {
         if (AICHAR_IS_HUMAN(b->kind)) {
@@ -2253,10 +2253,10 @@ void he_RunBlackmail(AIJOB *e) {
     if (e->opts & 2) {
       a = gm_FindChar(e->partner1);
       if (a != 0)
-        cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x100);
+        cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x100);
       b = gm_FindChar(e->partner2);
       if (b != 0)
-        cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x200);
+        cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x200);
     }
     he_FreeEvent(e);
     return;
@@ -2276,8 +2276,8 @@ void he_AllocDuelChallenge(AIJOB *e) {
 void he_DuelAccepted(AIJOB *e, AICHAR *p2, AICHAR *p3) {
   char buf[1024];
 
-  cm_SendSetField(p2->netId, 0x1c8, 4, 0x400, 0);
-  cm_SendSetField(p3->netId, 0x1c8, 4, 0x400, 0);
+  cm_SendSetField(p2->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
+  cm_SendSetField(p3->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
   if (AICHAR_IS_HUMAN(p2->kind)) {
     txt_Format(buf, TXT_PA_BELEIDIGUNG_EVENT_TAETER_JA, p3->id, &e->end,
                p3->id);
@@ -2311,8 +2311,8 @@ void he_DuelDeclined(AIJOB *ev, AICHAR *p, AICHAR *q) {
       txt = TXT_PA_BELEIDIGUNG_MENU_SEINENIHREN;
     txt_Format(text, TXT_PA_BELEIDIGUNG_EVENT_TAETER_NEIN, q->id, q->id, txt);
     he_ShowNews(p->netId, p->netId, text, 0, 0x5fb, (char *)0);
-    cm_SendSetField(p->netId, 0x1c8, 4, 0, 0x400);
-    cm_SendSetField(q->netId, 0x1c8, 4, 0, 0x400);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
+    cm_SendSetField(q->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
   }
   if (q->officeKind != 0) {
     if (amt_FindOffice(q, &office, &seat) != 0)
@@ -2455,13 +2455,13 @@ void he_AllocInsult(AIJOB *e) {
     e->end.hour = 6;
     e->end.min = 0x1e;
     e->exSlot = cm_SendExSetHE(1, e);
-    cm_SendSetField(a->netId, 0x1c8, 4, 0x400, 0);
-    cm_SendSetField(b->netId, 0x1c8, 4, 0x400, 0);
+    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
+    cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
     return;
   }
   if (util_RandomF() + gm_Mix(b, a, 3) >= 1.0f) {
-    cm_SendSetField(a->netId, 0x1c8, 4, 0x400, 0);
-    cm_SendSetField(b->netId, 0x1c8, 4, 0x400, 0);
+    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
+    cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x400, 0);
     e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0x18, 0, 0);
     e->end.hour = 6;
@@ -2538,10 +2538,10 @@ void he_RunInsult(AIJOB *e) {
         gm_AddTime(&party.time, 0, 0x1e, 0);
         cm_SendNewParty(&party);
       }
-      cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x400);
+      cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
     }
     if (b != 0)
-      cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x400);
+      cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
     e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 2, 0);
     e->exSlot = cm_SendExSetHE(-1, e);
@@ -2552,9 +2552,9 @@ void he_RunInsult(AIJOB *e) {
     a = gm_FindChar(e->partner1);
     b = gm_FindChar(e->partner2);
     if (a != 0)
-      cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x400);
+      cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
     if (b != 0)
-      cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x400);
+      cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
     e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 2, 0);
     e->exSlot = cm_SendExSetHE(-1, e);
@@ -2565,9 +2565,9 @@ void he_RunInsult(AIJOB *e) {
       a = gm_FindChar(e->partner1);
       b = gm_FindChar(e->partner2);
       if (a != 0)
-        cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x400);
+        cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
       if (b != 0)
-        cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x400);
+        cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x400);
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 2, 0);
       e->exSlot = cm_SendExSetHE(-1, e);
@@ -4093,7 +4093,7 @@ void he_RunProtectionAsk(AIJOB *e) {
       q->protectionAnswer = 1;
       p->end = now;
       cm_SendExSetHE(3, p);
-      cm_SendSetField(b->id, 0x5a, 2, 0x100, 0);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x100, 0);
       cm_SendMoveGoodsUnchecked(ai_Chars[p->chr].netId,
                                 ai_Chars[b->owner].netId, 0,
                                 q->protectionAmount);
@@ -4150,7 +4150,7 @@ void he_RunProtection(AIJOB *e) {
   c = gm_FindChar(e->protectionCollector);
   if (e->stage == -1 || e->stage == -2) {
     if (b != 0 && (e->opts & 2) != 0)
-      cm_SendSetField(b->id, 0x5a, 2, 0, 0x100);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 0x100);
     he_FreeEvent(e);
     return;
   }
@@ -4218,7 +4218,7 @@ void he_RunProtection(AIJOB *e) {
     return;
   case 3:
     if (e->protectionAnswer == 1) {
-      cm_SendSetField(b->id, 0x5a, 2, 0x100, 0);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x100, 0);
       cm_SendMoveGoodsUnchecked(ai_Chars[e->chr].netId,
                                 ai_Chars[b->owner].netId, 0,
                                 e->protectionAmount);
@@ -4285,7 +4285,7 @@ void he_StartAudit(AIJOB *e) {
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 2, 0);
   if (b != 0)
-    cm_SendSetField(b->id, 0x5a, 2, 0x800, 0);
+    cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x800, 0);
 }
 /* 0x54ba20, a Ghidra miss: the run handler of the audit event 0x64 ("BetriebsPr\xfc" "fung", AIJOB.audit*: the
    inspector +0xac checks the building +0xb0 for the character AIJOB.chr). A freed event, a gone inspector or
@@ -4843,7 +4843,7 @@ void he_RunTitleCeremony(AIJOB *e) {
     if (c == own) {
       if (t->titleSent == 0) {
         cm_BeginFieldBlock(c, c->netId);
-        cm_AddFieldDelta(1, 1, 0xd, &t->titleTitle);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &t->titleTitle);
         cm_SendFieldDeltas();
         t->titleSent = 1;
       }
@@ -5280,7 +5280,7 @@ void he_RunBard(AIJOB *e) {
     if ((e->opts & 2) != 0) {
       for (i = 0; i < 768; i++) {
         if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & 0x20000) != 0)
-          cm_SendSetField(ai_Chars[i].netId, 0x1c8, 4, 0, 0x20000);
+          cm_SendSetField(ai_Chars[i].netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x20000);
       }
     }
     e->end = ai_Time_rec;
@@ -5426,8 +5426,8 @@ void he_RunPopulation(AIJOB *e) {
     cm_SendMoveGoodsUnchecked(c->netId, -1, ai_OwnPlayer,
                               (util_Random(0x32) + 0x33) << 5);
     cm_BeginFieldBlock(c, c->netId);
-    cm_AddFieldDelta(1, 1, 2, &zero);
-    cm_AddFieldDelta(1, 1, 0xc, &id);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, kind), &zero);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &id);
     cm_SendFieldDeltas();
     e->end = ai_Time_rec;
     gm_AddTime(&e->end, 1, 0, 0);
@@ -5540,7 +5540,7 @@ void he_StartLover(AIJOB *e) {
     return;
   }
   cm_BeginGroup("Alloc_Geliebte");
-  cm_SendSetField(lover->netId, 0x1c8, 4, HE_LOVER_FLAG, 0);
+  cm_SendSetField(lover->netId, AI_FIELD(AICHAR, flags1c8), 4, HE_LOVER_FLAG, 0);
   cm_SendRelations(keeper->netId, lover->netId, 0x32, 1);
   cm_EndGroup("Alloc_Geliebte AI");
   l->loverRounds = 0;
@@ -5572,7 +5572,7 @@ void he_RunLover(AIJOB *e) {
       return;
     }
     if (lover != 0) {
-      cm_SendSetField(lover->netId, 0x1c8, 4, 0, HE_LOVER_FLAG);
+      cm_SendSetField(lover->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, HE_LOVER_FLAG);
       if (keeper != 0)
         cm_SendRelations(keeper->netId, lover->netId, (-8 - l->loverRounds) * 5,
                          1);
@@ -5604,7 +5604,7 @@ void he_RunLover(AIJOB *e) {
   }
   if (keeper != 0 && keeper->health != 0) {
     if (e->stage == 1) {
-      cm_SendSetField(lover->netId, 0x1c8, 4, 0, HE_LOVER_FLAG);
+      cm_SendSetField(lover->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, HE_LOVER_FLAG);
       cm_SendRelations(keeper->netId, lover->netId, (-2 - l->loverRounds) * 5,
                        1);
       gm_AddTime(&e->end, 0, 2, 0);
@@ -5626,7 +5626,7 @@ void he_RunLover(AIJOB *e) {
     e->exSlot = cm_SendExSetHE(0, e);
     return;
   }
-  cm_SendSetField(lover->netId, 0x1c8, 4, 0, HE_LOVER_FLAG);
+  cm_SendSetField(lover->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, HE_LOVER_FLAG);
   gm_AddTime(&e->end, 0, 2, 0);
   e->exSlot = cm_SendExSetHE(-1, e);
 }
@@ -6748,7 +6748,7 @@ int he_StepWalkSlot(HEWALKSLOT *s) {
   if (bld == 0) {
     if (c->scene != 0) {
       cm_SendChrDelete(s->chr);
-      cm_SendSetField(c->netId, 0x1c8, 4, 0, 0x40000000);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000000);
     }
     s->chr = -1;
     s->target = -1;
@@ -6770,7 +6770,7 @@ int he_StepWalkSlot(HEWALKSLOT *s) {
   s->state = 0;
   s->step = 0;
   s->bldIndex = 0;
-  cm_SendSetField(c->netId, 0x1c8, 4, 0, 0x40000000);
+  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000000);
   return 0;
 }
 
@@ -6823,7 +6823,7 @@ int he_FillWalkSlot(HEWALKSLOT *slot, int n, int m) {
     if (bld == 0)
       return -1;
     idx = bld - ai_lpBuildings;
-    cm_SendSetField(ch->netId, 0x1c8, 4, 0x40000000, 0);
+    cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40000000, 0);
     slot->chr = ch->netId;
     slot->target = tgt;
     slot->stage = 1;
@@ -6909,13 +6909,13 @@ void he_StepWalk(HEWALKSLOT *s) {
       held = 1;
       if (hour == 0xff) {
         s->holdHour = (signed char)ai_Time_rec.hour;
-        cm_SendSetField(c->netId, 0x1c8, 4, 0, 0x1000);
+        cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x1000);
         return;
       }
       if (ai_Time_rec.hour <= hour + 1)
         return;
       s->state &= ~0x40;
-      cm_SendSetField(c->netId, 0x1c8, 4, 0x1000, 0);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x1000, 0);
       cm_SendCharHalt(c->netId);
       s->holdHour = 0xff;
     }
@@ -7320,7 +7320,7 @@ void he_RunConversion(AIJOB *e) {
         ai_Chars[ring].faith == cv->convertFrom) {
       c = &ai_Chars[ring];
       cm_BeginFieldBlock(c, c->netId);
-      cm_AddFieldDelta(1, 1, 0xc, &to);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &to);
       cm_SendFieldDeltas();
       cnt++;
     }

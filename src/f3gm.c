@@ -1474,7 +1474,7 @@ void gm_ShiftLoyalty(void) {
         cm_SendFloatDelta(c->netId, 0x1d0, util_RandomF() * 0.5f + 0.25f);
         gm_NetMsgCount++;
         cm_BeginFieldBlock(c, c->netId);
-        cm_AddFieldDelta(1, 1, 0xc, &flip);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &flip);
         cm_SendFieldDeltas();
         gm_NetMsgCount++;
         if (gm_NetMsgCount > 0x40) {
@@ -2066,13 +2066,13 @@ float gm_DailyCharacterStep(AICHAR *id) {
       else
         f = (f & 0xe1ffffff) | ((f >> 1) & 0xe000000);
     }
-    cm_SendSetField(c->netId, 0x2c, 4, f, -1);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, ailments), 4, f, -1);
     gm_NetMsgCount++;
   }
   if (c->flags1cc & 2) {
     t = c->f01c - (util_Random(0x10) + 0x11);
     cm_BeginFieldBlock(c, c->netId);
-    cm_AddFieldDelta(4, 1, 0x1c, &t);
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, f01c), &t);
     cm_SendFieldDeltas();
     gm_NetMsgCount++;
     if (t <= 0.0f) {
@@ -2110,7 +2110,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     t = lo / c->f01c;
     t += c->f01c - lo;
     cm_BeginFieldBlock(c, c->netId);
-    cm_AddFieldDelta(4, 1, 0x1c, &t);
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, f01c), &t);
     cm_SendFieldDeltas();
     gm_NetMsgCount++;
   }
@@ -2122,11 +2122,11 @@ float gm_DailyCharacterStep(AICHAR *id) {
 
       t = 100.0f;
       cm_BeginFieldBlock(c, c->netId);
-      cm_AddFieldDelta(4, 1, 0x1c, &t);
-      cm_AddFieldDelta(4, 1, 0x24, &zero);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, f01c), &t);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, v024), &zero);
       cm_SendFieldDeltas();
       gm_NetMsgCount++;
-      cm_SendSetField(c->netId, 0x1cc, 4, 2, 0);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1cc), 4, 2, 0);
       gm_NetMsgCount++;
       return t;
     }
@@ -2160,7 +2160,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     d = 0.0;
   age = c->age + 1;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(2, 1, 10, &age);
+  cm_AddFieldDelta(2, 1, AI_FIELD(AICHAR, age), &age);
   cm_SendFieldDeltas();
   gm_NetMsgCount++;
   return (float)d;
@@ -2196,7 +2196,7 @@ void gm_AgeCharacter(AICHAR *c, unsigned short age) {
       cm_SendFloatDelta(ch->netId, 0x1c, v - ch->f01c);
     }
     cm_BeginFieldBlock(c, ch->netId);
-    cm_AddFieldDelta(2, 1, 10, &age);
+    cm_AddFieldDelta(2, 1, AI_FIELD(AICHAR, age), &age);
     cm_SendFieldDeltas();
     gm_NetMsgCount++;
   }
@@ -2289,7 +2289,7 @@ void gm_DailyCharacters(void) {
     if (ai_Chars[i].kind == 0x12) { /* c->kind, read through the record */
       v = 8;
       cm_BeginFieldBlock(&ai_Chars[i], c->netId);
-      cm_AddFieldDelta(1, 1, 2, &v);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, kind), &v);
       cm_SendFieldDeltas();
       gm_NetMsgCount++;
     }
@@ -2346,7 +2346,7 @@ float gm_AddHealth(unsigned short id, int d) {
       return 0.0f;
     }
     cm_BeginFieldBlock(c, c->netId);
-    cm_AddFieldValues(4, 1, 0x24, &d);
+    cm_AddFieldValues(4, 1, AI_FIELD(AICHAR, v024), &d);
     cm_SendFieldDeltas();
     return f;
   }
@@ -2469,7 +2469,7 @@ void gm_PartnerStep(AICHAR *c) {
       party.members[1] = child->netId;
       party.time = clk;
       cm_BeginFieldBlock(child, party.members[1]);
-      cm_AddFieldDelta(1, 1, 2, &newKind);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, kind), &newKind);
       cm_SendFieldDeltas();
       cm_SendNewParty(&party);
       gm_NetMsgCount++;

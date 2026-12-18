@@ -1262,7 +1262,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   case 7:
     b = (c->level > 2) + 1;
     cm_BeginFieldBlock(c, c->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &b);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &b);
     cm_SendFieldDeltas();
     break;
   case 8:
@@ -1348,7 +1348,7 @@ void gv_CheckRankUp(unsigned i) {
     item = gm_Query(bld->objList, 2, 6, 0, ob_RATHAUS_SEKRETARIAT);
     if (item == 0)
       return;
-    cm_SendSetField(c->netId, 0x1c8, 4, 0x4000, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x4000, 0);
     if (AICHAR_IS_HUMAN(c->kind)) {
       txt_Format(text, TXT_VERLEIHUNG_TITEL_BUERGERRECHT_KAUFEN, c->id);
       he_MessageBoxQuickjump(c->netId, -1, text, 0, 0x5fd, bld->id, item->objId,
@@ -1371,7 +1371,7 @@ void gv_CheckRankUp(unsigned i) {
       cm_SendLongMessage(&m);
     } else {
       cm_BeginFieldBlock(c, c->netId);
-      cm_AddFieldDelta(1, 1, 0xd, &nb);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &nb);
       cm_SendFieldDeltas();
     }
     if (c->kind != AICHAR_COMPUTER && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER)

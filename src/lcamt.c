@@ -4611,7 +4611,7 @@ int ai_GiftWindow(AICHAR *giver, AICHAR *chr) {
           cm_BeginGroup("gift");
           cm_SendMoveGoods(chr->netId, giver->netId, ai_OwnPlayer, amount);
           cm_BeginFieldBlock(giver, giver->netId);
-          cm_AddFieldDelta(4, 1, 0x1c8, &flags);
+          cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, flags1c8), &flags);
           cm_SendFieldDeltas();
           cm_EndGroup("gift");
         }
@@ -5657,7 +5657,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
     heal = abs(ch->v024) / 2;
     price = (int)(gm_GetWorth(ch->id) * 0.02f);
     cm_SendMoneyDelta(ch->netId, -2);
-    cm_SendSetField(ch->netId, 0x1c8, 4, 0x40, 0);
+    cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40, 0);
     if ((short)util_Random(2) != 0) {
       cm_SendMoveGoods(-1, ch->netId, ai_OwnPlayer, price);
       gm_AddHealth(ch->id, heal);
@@ -5693,7 +5693,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
           yes = -1;
           no = -1;
           ret = 0x81;
-          slot = cm_SendSetField(ch->netId, 0x1c8, 4, 0x40, 0);
+          slot = cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40, 0);
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           sv_MessageBox((intptr_t)text, 0);
@@ -5737,11 +5737,11 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
     spouse = gm_FindChar(ch->relatives[0]);
     cm_SendMoneyDelta(ch->netId, -8);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldValue(4, 1, 0x5c, &none);
+    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
     cm_SendFieldDeltas();
     cm_BeginFieldBlock(spouse, spouse->netId);
-    cm_AddFieldValue(4, 1, 0x5c, &none);
-    cm_AddFieldValue(2, 1, 0x50, &none);
+    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+    cm_AddFieldValue(2, 1, AI_FIELD(AICHAR, w050), &none);
     cm_SendFieldDeltas();
     slot = cm_SendMoveGoods(spouse->netId, ch->netId, ai_OwnPlayer,
                             (int)(worth * 0.08));
@@ -5769,13 +5769,13 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
             sv_CheckGoodAmount(ch, price, ai_OwnPlayer) != 0) {
           cm_SendMoneyDelta(ch->netId, -8);
           cm_BeginFieldBlock(ch, ch->netId);
-          cm_AddFieldValue(4, 1, 0x5c, &none);
+          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
           slot = cm_SendFieldValues();
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_BeginFieldBlock(spouse, spouse->netId);
-          cm_AddFieldValue(4, 1, 0x5c, &none);
-          cm_AddFieldValue(2, 1, 0x50, &none);
+          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+          cm_AddFieldValue(2, 1, AI_FIELD(AICHAR, w050), &none);
           slot = cm_SendFieldValues();
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
@@ -6263,7 +6263,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
       return 0x60;
     gv_SetTableRecord(me, rec.id, m->value);
     cm_SendMoneyDelta(me->netId, -2);
-    cm_SendSetField(owner->netId, 0x1c8, 4, flag, 0);
+    cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, flag, 0);
   }
   if (me->kind == AICHAR_PLAYER) {
     int base = 0;
@@ -6344,7 +6344,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
               while (cm_GetSlotState(h) == CM_SLOT_PENDING)
                 sv_PumpNet();
               cm_SendMoneyDelta(me->netId, -2);
-              cm_SendSetField(owner->netId, 0x1c8, 4, flag, 0);
+              cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, flag, 0);
             }
             sv_PopRequest = 1;
           }
@@ -6402,7 +6402,7 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
       return 0x60;
     cm_BeginGroup("absetzen");
     amt_SendOfficeCandidates(ch, owner);
-    cm_SendSetField(owner->netId, 0x1c8, 4, 0x200000, 0);
+    cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x200000, 0);
     cm_SendRelations(me->netId, ch->netId, -40, 1);
     cm_EndGroup("absetzen");
     return 0x10;
@@ -6434,7 +6434,7 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
         goto refused;
       cm_BeginGroup("absetzen");
       amt_SendOfficeCandidates(ch, owner);
-      flagSlot = cm_SendSetField(owner->netId, 0x1c8, 4, 0x200000, 0);
+      flagSlot = cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x200000, 0);
       cm_SendRelations(me->netId, ch->netId, -20, 1);
       slot = cm_EndGroup("absetzen");
       while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
@@ -6488,7 +6488,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
       return 0x20;
     cm_SendMoveGoodsUnchecked(me->netId, -1, 0, sum);
     cm_SendMoneyDelta(me->netId, -4);
-    cm_SendSetField(owner->netId, 0x1c8, 4, LC_POWER_EMBEZZLED, 0);
+    cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_EMBEZZLED, 0);
   } else {
     win = d2_OpenForm(0, 0, "privillegien\\unterschlagung");
     d2_SetPointerSprite(0, 0);
@@ -6502,7 +6502,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
           if (sv_CheckMoney(me, 4) != 0) {
             cm_SendMoveGoodsUnchecked(me->netId, -1, 0, sum);
             cm_SendMoneyDelta(me->netId, -4);
-            h = cm_SendSetField(owner->netId, 0x1c8, 4, LC_POWER_EMBEZZLED, 0);
+            h = cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_EMBEZZLED, 0);
             while (cm_GetSlotState(h) == CM_SLOT_PENDING)
               sv_PumpNet();
             txt_Format(text, TXT_PA_UNIQUE_UNTERSCHLAGUNG_FEEDBACK, sum);
@@ -6985,7 +6985,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
       return 0x60;
     cm_SendMoneyDelta(me->netId, -2);
     cm_SendMoneyDelta(target->netId, -3);
-    cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
+    cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_HEARING, 0);
     if (AICHAR_IS_HUMAN(target->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id, 3);
       he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
@@ -7023,7 +7023,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
         if (sv_CheckMoney(me, 2) != 0) {
           cm_SendMoneyDelta(me->netId, -2);
           cm_SendMoneyDelta(target->netId, -3);
-          h = cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
+          h = cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_HEARING, 0);
           while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_JA, target->id,
@@ -7101,7 +7101,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
     if (bld == 0)
       return 0x60;
     cm_SendMoneyDelta(me->netId, -5);
-    cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
+    cm_SendSetField(holder->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_EXPEL, 0);
     if (AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind)) {
       txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
                  me->id, bld, target->id);
@@ -7150,7 +7150,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
       if (d2_PointerObj == ok) {
         if (sv_CheckMoney(me, 5) != 0) {
           cm_SendMoneyDelta(me->netId, -5);
-          h = cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
+          h = cm_SendSetField(holder->netId, AI_FIELD(AICHAR, flags1c8), 4, LC_POWER_EXPEL, 0);
           while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_JA);
@@ -7332,7 +7332,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
           c->faith != me->faith &&
           skill > (int)(util_Random(0x7e) + c->skills[4])) {
         cm_BeginFieldBlock(c, c->netId);
-        cm_AddFieldDelta(1, 1, 0xc, &faith);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &faith);
         cm_SendFieldDeltas();
       }
     }
@@ -7371,7 +7371,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
                 skill > (int)(util_Random(0x7e) + c->skills[4])) {
               n++;
               cm_BeginFieldBlock(c, c->netId);
-              cm_AddFieldDelta(1, 1, 0xc, &faith);
+              cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, faith), &faith);
               cm_SendFieldDeltas();
             }
           }
@@ -7516,7 +7516,7 @@ void ai_Miracle(AICHAR *me, int which) {
         if (util_Random(2) != 0) {
           v = abs(c->v024 / 2);
           cm_BeginFieldBlock(c, c->netId);
-          cm_AddFieldDelta(4, 1, 0x24, &v);
+          cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, v024), &v);
           cm_SendFieldDeltas();
           if (AICHAR_IS_HUMAN(c->kind))
             he_ShowNews(c->netId, -1, healed, 1, 0x601, 0);
@@ -7542,7 +7542,7 @@ void ai_Miracle(AICHAR *me, int which) {
     if (level <= 0)
       return;
     cm_BeginFieldBlock(bld, bld->id);
-    cm_AddFieldDelta(1, 1, 0x5c, &level);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AIBLD, level), &level);
     cm_SendFieldDeltas();
     txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_BLITZSCHLAG, c->id,
                bld);

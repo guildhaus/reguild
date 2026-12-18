@@ -8463,7 +8463,7 @@ void ai_ExchangeFeesWindow(AIBLD *bank) {
       int exchange = d2_GetObjValue(exchangeCtl);
       cm_BeginFieldBlock(bank, bank->id);
       cm_AddFieldDelta(4, 1, 0x69, &fee);
-      cm_AddFieldDelta(4, 1, 0x6d, &exchange);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AIBLD, exchangeFee), &exchange);
       cm_SendFieldDeltas();
       sv_PopRequest = 1;
     } else if (d2_ClickId == 1) {

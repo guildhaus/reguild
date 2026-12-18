@@ -2898,10 +2898,10 @@ int cm_CheckWedding(G28REC *m) {
       if (AICHAR_IS_HUMAN(a->kind))
         return 1;
     }
-    cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x40000);
+    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
   }
   if (b != 0)
-    cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x40000);
+    cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
   return 0;
 }
 typedef struct
@@ -2981,8 +2981,8 @@ int cm_RunWedding(G28REC *m) {
     ai_CountMissionEvent(b, 0x28);
   cm_DialogFrameFlags = 0x702c6;
   d2_CutsceneActive = 1;
-  cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x40000);
-  cm_SendSetField(b->netId, 0x1c8, 4, 0, 0x40000);
+  cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
+  cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
   ha = gm_CharNameRecord(a->id);
   hb = gm_CharNameRecord(b->id);
   if (a->sex == 0)
@@ -3117,7 +3117,7 @@ void cm_RunBirth(G28REC *m) {
 
     kind = 8;
     cm_BeginFieldBlock(b, b->netId);
-    cm_AddFieldDelta(1, 1, 2, &kind);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, kind), &kind);
     cm_SendFieldDeltas();
   }
   cm_DialogFrameFlags = 0x702c6;
@@ -3165,7 +3165,7 @@ void cm_RunBirth(G28REC *m) {
     }
   } while (sv_RunFrame(0, cm_DialogFrameFlags) != 0 && cm_TutorialActive == 0);
   cm_BeginFieldBlock(b, b->netId);
-  cm_AddFieldDelta(1, 0x10, 0x30, name);
+  cm_AddFieldDelta(1, 0x10, AI_FIELD(AICHAR, first), name);
   cm_SendFieldDeltas();
   d2_CloseView(view);
   cm_FadeToBlack();
@@ -3265,10 +3265,10 @@ void cm_RunDeath(G28REC *m) {
       zero = 0;
       life = 100.0f;
       cm_BeginFieldBlock(a, a->netId);
-      cm_AddFieldDelta(4, 1, 0x1c, &life);
-      cm_AddFieldDelta(4, 1, 0x24, &zero);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, f01c), &life);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, v024), &zero);
       cm_SendFieldDeltas();
-      cm_SendSetField(a->netId, 0x1cc, 4, 2, 0);
+      cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1cc), 4, 2, 0);
     }
   } else if ((a->flags1cc & 1) != 0 && (a->flags1cc & 2) == 0) {
     int zero;
@@ -3280,10 +3280,10 @@ void cm_RunDeath(G28REC *m) {
                TXT_MN_VERSICHERUNG_UEBERSCHRIFT, a->id);
     cm_MessageBox((intptr_t)buf, 0x10);
     cm_BeginFieldBlock(a, a->netId);
-    cm_AddFieldDelta(4, 1, 0x1c, &life);
-    cm_AddFieldDelta(4, 1, 0x24, &zero);
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, f01c), &life);
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, v024), &zero);
     cm_SendFieldDeltas();
-    cm_SendSetField(a->netId, 0x1cc, 4, 2, 0);
+    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1cc), 4, 2, 0);
   } else if ((ai_GameFlags & GAME_SINGLE) != 0) {
     a->health = 0;
     ai_GameOver = 1;
@@ -3607,7 +3607,7 @@ void cm_RunAuction(G28REC *m) {
       }
       cm_BeginFieldBlock(b, b->id);
       cm_AddFieldDelta(4, 1, 0x69, &price);
-      cm_AddFieldDelta(4, 1, 0x6d, &year);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AIBLD, exchangeFee), &year);
       cm_SendFieldDeltas();
       cm_SendOwnership(b->id, ai_PlayerChar->netId, w->netId);
       first = gm_FirstBuilding(1);

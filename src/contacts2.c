@@ -247,7 +247,7 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
           cm_SendProofExecuted(ids[i], ai_Chars[ai_PlayerId].netId);
         cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -1);
         cm_SendMoneyDelta(req->netId, -1);
-        cm_SendSetField(rec->netId, 0x1cc, 4, 0x20000, 0);
+        cm_SendSetField(rec->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x20000, 0);
         txt_Format(buf, TXT_MN_PLAUSCH_HALTEN_EVENT_SPIELER, req->id);
         he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, buf, 0, 0x5ec, 0);
         if (AICHAR_IS_HUMAN(req->kind)) {
@@ -476,7 +476,7 @@ void ai_BloodRevengeWindow(AIBLD *building) {
             }
           }
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -total);
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, 0x1cc, 4, 8, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 8, 0);
           ai_GypsyDeliveryText(av, k, chosen);
           txt_Format(msg, TXT_MN_BLUTRACHE_EVENT,
                      TXT_MN_BLUTRACHE_UEBERSCHRIFT);
@@ -610,7 +610,7 @@ void ai_CurseWindow(AIBLD *building) {
           char name[100];
           AIMSG msg;
 
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, 0x1cc, 4, 0x10, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 0x10, 0);
           if (ai_PlayerId != building->owner)
             cm_SendMoveGoodsUnchecked(-1, ai_Chars[ai_PlayerId].netId,
                                       ai_OwnPlayer, (v > 1 ? v : 1) * 32000);
@@ -814,7 +814,7 @@ void ai_HomageWindow(AIBLD *building) {
     } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], value) == 1) {
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, 0x1cc, 4, 0x20, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 0x20, 0);
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -value);
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, target->netId,
                            value * 5, 1);

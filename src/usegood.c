@@ -413,7 +413,7 @@ int ai_UseGood(AICHAR *ch, G8USE *use) {
   if (ret != 0) {
     ai_CampaignStep(0x2d, 0, 0, use->obj->id);
     if (entry->mask != 0)
-      cm_SendSetField(ch->netId, 0x1ec, 4, entry->mask, 0);
+      cm_SendSetField(ch->netId, AI_FIELD(AICHAR, goodsMask), 4, entry->mask, 0);
     if (entry->minutes != 0) {
       int one;
 
@@ -850,7 +850,7 @@ int ai_UseGoodCureAilment(AICHAR *ch, G8USE *use) {
       mask = 8 << 20;
     else if (f & 0x1e000000)
       mask = 0x6000000;
-    cm_SendSetField(ch->netId, 0x2c, 4, 0, mask);
+    cm_SendSetField(ch->netId, AI_FIELD(AICHAR, ailments), 4, 0, mask);
   }
   return 1;
 }
@@ -1424,7 +1424,7 @@ int ai_UseGoodDrainActionPoints(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  cm_SendSetField(target->netId, 0x1cc, 4, 0x100000, 0);
+  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x100000, 0);
   return 1;
 }
 /* 0x5d1990, the use callback of the Domizil good 0x2bb (the +0x14 pointer of the table entry 0x62c9ec): picks the
@@ -1727,7 +1727,7 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  cm_SendSetField(target->netId, 0x1cc, 4, 0x200000, 0);
+  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x200000, 0);
   use->handled = 1;
   if (ch->kind == AICHAR_PLAYER) {
     txt_Format(text, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT_SPIELER_ERFOLG,
@@ -2070,7 +2070,7 @@ int ai_UseGoodHeatBuilding(AICHAR *ch, G8USE *use) {
   }
   if (bld == 0)
     return 0;
-  cm_SendSetField(bld->id, 0x5a, 2, 0x2000, 0);
+  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x2000, 0);
   return 1;
 }
 /* 0x5d2f20, the use callback of the Domizil record 49 (0x62c97c, the text id 0x2b7, the value 0x10e0):
@@ -2115,7 +2115,7 @@ int ai_UseGoodStaffBonus(AICHAR *ch, G8USE *use) {
     if (bld == 0)
       return 0;
   }
-  cm_SendSetField(bld->id, 0x5a, 2, 0x1000, 0);
+  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x1000, 0);
   return 1;
 }
 /* 0x5d3030, the use callback of the Domizil record 43 (0x62c8d4, the text id 0x29c): picks the target character,
@@ -2242,7 +2242,7 @@ int ai_UseGoodDistrust(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  cm_SendSetField(target->netId, 0x1cc, 4, LC_F1CC_DISTRUST, 0);
+  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, LC_F1CC_DISTRUST, 0);
   if (ch->kind == AICHAR_PLAYER) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
     txt_Format(line, found->rank + 1, target->id);

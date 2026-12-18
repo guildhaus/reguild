@@ -850,7 +850,7 @@ void he_PlunderTakePrice(int *a, AICHAR *c) {
   char text[0x400];
 
   cm_SendMoveGoodsUnchecked(a[0], c->netId, ai_OwnPlayer, a[3]);
-  cm_SendSetField(c->netId, 0x1cc, 4, 1, 0);
+  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1cc), 4, 1, 0);
   txt_Format(text, TXT_MN_EVT_VERSICHERUNG, c->id, a[3]);
   he_ShowNews(a[0], -1, text, 1, 0x5f4, 0);
 }
@@ -1480,7 +1480,7 @@ int he_CatchMeetingDisease(AICHAR *ch, float chance, int kind, float *health) {
       bits ^= ((sev << 0x19) ^ bits) & 0x1e000000;
     delta = bits;
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(4, 1, 0x2c, &delta);
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, ailments), &delta);
     cm_SendFieldDeltas();
     res = gm_AddHealth(ch->id, -cost);
     if (health != 0)

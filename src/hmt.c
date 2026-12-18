@@ -111,7 +111,7 @@ void hmt_ApplyRecord(AICHAR *p, int d, unsigned short k) {
   unsigned char v;
 
   cm_SendMoveGoods(-1, p->netId, ai_OwnPlayer, d);
-  cm_SendSetField(p->netId, 0x1c8, 4, 0x20000, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x20000, 0);
   e = hmt_GetRecord(k);
   if (e != 0) {
     if (e->kind == 0 && e->id <= 4) {
@@ -509,7 +509,7 @@ void hmt_Election(void) {
           c = best[i].c;
           if (c == 0)
             return;
-          cm_SendSetField(c->netId, 0x1cc, 4, office, 0);
+          cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1cc), 4, office, 0);
           if (AICHAR_IS_HUMAN(c->kind)) {
             txt_Format(text, TXT_NEW_AMT_ANNOUNCE,
                        (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) + type);
@@ -713,13 +713,13 @@ void hmt_FillCouncils(void) {
       p = cm_GetSlotValue(h);
       cm_SendMoveGoods(p->netId, -1, ai_OwnPlayer, money);
       cm_BeginFieldBlock(p, p->netId);
-      cm_AddFieldDelta(1, 1, 0xd, &rank);
-      cm_AddFieldDelta(1, 1, 0x167, &title);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &rank);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, prevOffice), &title);
       cm_SendFieldDeltas();
       bits = hmt_ElectionGroupBits[i];
       if (i == 2)
         bits |= hmt_ElectionGroupBits[util_Random(i)];
-      cm_SendSetField(p->netId, 0x1cc, 4, bits, 0);
+      cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, bits, 0);
     }
   }
 }

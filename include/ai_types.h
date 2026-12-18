@@ -2,6 +2,11 @@
    and the offer row (f3gm.c's gm_Offers_xx7), the goods list AIRECIPE f3gm.c fills: types only. ai.h includes it. */
 #ifndef AI_TYPES_H
 #define AI_TYPES_H
+
+/* the offset of member m in record T, as the network field messages (cm_SendSetField, cm_AddFieldDelta...) name a
+   field: <stddef.h>'s offsetof. Using it changes the code VC6 makes for some unrelated functions (like an enum
+   would), so ai.c, main.c and lcdom.c before ai_TransportWindow keep the plain offsets */
+#define AI_FIELD(T, m) ((unsigned int)&((T *)0)->m)
 #include "d3_types.h" /* D3VECTOR */
 /* the object prototypes (the goods, rooms, carts, devices ..: an AIOBJ.id / ai_Goods index), one define per record
    of Data/A_Obj.dat (0x2dc records of 0x41 bytes, gm_LoadTables; the record's index is the id). The names are the

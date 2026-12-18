@@ -583,7 +583,7 @@ int ai_ChooseObjectTarget(AICHAR *p, AIOBJ *o) {
     v = (signed char)util_Random(8);
     cm_AddFieldDelta(1, 1, 0x1c, &v);
     v = (signed char)util_Random(8);
-    cm_AddFieldDelta(1, 1, 0x1d, &v);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &v);
     cm_SendFieldDeltas();
     return 1;
   }
@@ -600,7 +600,7 @@ release:
     cm_AddFieldDelta(1, 1, 0x22, &v);
     v = -1;
     cm_AddFieldDelta(1, 1, 0x1c, &v);
-    cm_AddFieldDelta(1, 1, 0x1d, &v);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &v);
     cm_SendFieldDeltas();
   }
   return 1;
@@ -640,7 +640,7 @@ AICHAR *ai_FindSuccessor(AICHAR *p) {
       neg = -1;
       if (q != 0) {
         cm_BeginFieldBlock(q, q->netId);
-        cm_AddFieldDelta(4, 1, 0x5c, &neg);
+        cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &neg);
         cm_SendFieldDeltas();
       }
       for (i = 0; i < 5; i++) {

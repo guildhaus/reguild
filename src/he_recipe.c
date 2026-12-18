@@ -737,7 +737,7 @@ void he_LabIncident(AICHAR *c, AIJOB *ev, AIBLD *b, int state) {
       else
         drop = -8 - util_Random(3);
       cm_BeginFieldBlock(b, b->id);
-      cm_AddFieldValues(1, 1, 0x5c, &drop);
+      cm_AddFieldValues(1, 1, AI_FIELD(AIBLD, level), &drop);
       cm_SendFieldDeltas();
       ai_DomizilMessage04(&ai_Chars[b->owner], c, b);
       break;

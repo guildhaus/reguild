@@ -1963,13 +1963,13 @@ void he_RunConstruction(AIJOB *e) {
       }
       rd_BuildRoad(bld->object, bld->type);
       if (e->opts & 2) {
-        cm_SendSetField(bld->id, 0x5a, 2, 0, 1);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 1);
         if (bld->type >= 4 && bld->type <= 7) {
           AITIME now;
 
           now = ai_Time_rec;
           cm_BeginFieldBlock(bld, bld->id);
-          cm_AddFieldDelta(1, 0xe, 0x69, &now);
+          cm_AddFieldDelta(1, 0xe, AI_FIELD(AIBLD, created), &now);
           cm_SendFieldDeltas();
         }
         if (ai_Chars[bld->owner].kind == AICHAR_PLAYER) {

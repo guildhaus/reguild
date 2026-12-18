@@ -1101,9 +1101,9 @@ int init_CreateStartCharacters(int unused) {
     ch = f0[k];
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer, msg3);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &lvl);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &lvl);
     if (ch->kind == AICHAR_CITIZEN) {
-      cm_AddFieldDelta(1, 1, 0x84, &msg5);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, sk84), &msg5);
       if (util_Random(2) != 0) {
         unsigned cash;
         float fl;
@@ -1120,9 +1120,9 @@ int init_CreateStartCharacters(int unused) {
       sv_PumpNet();
     c = ch->officeKind;
     if (c == 0x18 || c == 0x1a || c == 0x1b) {
-      j = cm_SendSetField(ch->netId, 0x1cc, 4, 0x80, 0);
+      j = cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x80, 0);
     } else if (c == 0x16 || c == 0x17 || c == 0x19) {
-      j = cm_SendSetField(ch->netId, 0x1cc, 4, 0x40, 0);
+      j = cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40, 0);
     } else {
       j = -1;
     }
@@ -1156,10 +1156,10 @@ int init_CreateStartCharacters(int unused) {
     if (u != 0 && v != 0) {
       n = v->age - 0x12;
       cm_BeginFieldBlock(u, u->netId);
-      cm_AddFieldDelta(4, 1, 0x5c, &v->netId);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &v->netId);
       cm_SendFieldDeltas();
       cm_BeginFieldBlock(v, v->netId);
-      cm_AddFieldDelta(4, 1, 0x5c, &u->netId);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &u->netId);
       cm_SendFieldDeltas();
       if (n > 5) {
         unsigned lvl;
@@ -1174,7 +1174,7 @@ int init_CreateStartCharacters(int unused) {
         cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                          (util_Random(0x400) + 0x200) * 0x20);
         cm_BeginFieldBlock(ch, ch->netId);
-        cm_AddFieldDelta(1, 1, 0xd, &lvl);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &lvl);
         cm_SendFieldDeltas();
       }
       cm_SendRelations(u->netId, v->netId, util_Random(0x20) + 0x60, 0);
@@ -1197,8 +1197,8 @@ int init_CreateStartCharacters(int unused) {
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                      (util_Random(0x400) + 0x200) * 0x20);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &lvl);
-    cm_AddFieldDelta(1, 1, 0x167, &num);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &lvl);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, prevOffice), &num);
     cm_SendFieldDeltas();
     h = cm_SendCreateCharacter(
         3, -1, -1, util_Random(4) + 0xe, -1,
@@ -1209,8 +1209,8 @@ int init_CreateStartCharacters(int unused) {
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                      (util_Random(0x400) + 0x200) * 0x20);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &lvl);
-    cm_AddFieldDelta(1, 1, 0x167, &num);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &lvl);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, prevOffice), &num);
     cm_SendFieldDeltas();
   }
   hmt_Begin();

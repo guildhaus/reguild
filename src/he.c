@@ -2310,7 +2310,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     sv_MoveToGroup(0, 0, c->id, 0);
     if (c->scene->scriptId != -1)
       evt_Stop(evt_FindById(c->scene->scriptId));
-    cm_SendSetField(c->netId, 0x1c8, 4, 0x800, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x800, 0);
     if (obj == -1)
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else

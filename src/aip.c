@@ -1522,7 +1522,7 @@ int ai_ExecBlutrache(AICHAR *p, AIARG *m, AIARG *m2) {
   if ((who[n] = gm_FindChar(m2->arg)) == 0)
     n++;
   gm_SendMoneyDelta(p->netId, -cost);
-  cm_SendSetField(p->netId, 0x1cc, 4, 8, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 8, 0);
   for (i = 0; i < n; i++) {
     d = 50 - (int)(gm_Mix(p, who[i], 4) * -50.0f);
     cm_SendRelations(o->id, who[i]->id, -d, 1);
@@ -1596,7 +1596,7 @@ int ai_DecideVerfluchen(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
 int ai_ExecVerfluchen(AICHAR *p, AIARG *m, AIARG *s2) {
   AIMSG msg;
 
-  cm_SendSetField(p->netId, 0x1cc, 4, 0x10, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x10, 0);
   cm_SendMoveGoodsUnchecked(-1, p->netId, ai_OwnPlayer, -m->arg2);
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
@@ -1733,7 +1733,7 @@ int ai_ExecEhrerbietung(AICHAR *p, AIARG *m, AIARG *s2) {
   o = gm_FindChar(m->ref);
   if (o == 0)
     return 0;
-  cm_SendSetField(p->netId, 0x1cc, 4, 0x20, 0);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x20, 0);
   gm_SendMoneyDelta(p->netId, -m->arg2);
   cm_SendRelations(p->id, o->id, m->arg2 * 5, 1);
   return 0x47;

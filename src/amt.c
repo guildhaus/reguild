@@ -1379,9 +1379,9 @@ int amt_InitApplicant(AICHAR *c, int k) {
   x = util_Random(r.i5 - r.i4 + 1);
   b = x + r.i4;
   cm_BeginFieldBlock(c, c->netId);
-  cm_AddFieldDelta(1, 1, 0xd, &b);
-  cm_AddFieldDelta(1, 1, 2, &three);
-  cm_AddFieldDelta(1, 1, 0x167, &k);
+  cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &b);
+  cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, kind), &three);
+  cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, prevOffice), &k);
   cm_SendFieldDeltas();
   amt_ApplyForOffice(c, k);
   return 1;
@@ -1795,7 +1795,7 @@ void amt_UpdateOffices(void) {
       if (c != 0 && c->officeKind != 0) {
         int v = 0;
         cm_BeginFieldBlock(c, c->netId);
-        cm_AddFieldDelta(1, 1, 0x166, &v);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, officeKind), &v);
         cm_SendFieldDeltas();
       }
     } else if (amt_Table_tbl[i].state != 1)
@@ -1809,7 +1809,7 @@ void amt_UpdateOffices(void) {
     if (c->appliedOffice != 0) {
       int v = 0;
       cm_BeginFieldBlock(c, c->netId);
-      cm_AddFieldDelta(1, 1, 0x168, &v);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, appliedOffice), &v);
       cm_SendFieldDeltas();
     }
   }
@@ -2525,7 +2525,7 @@ int amt_ExecutePriceMessage(AICHAR *c, G8REQ *m) {
                   cm_SendGoodsDelta(&rec, ai_OwnPlayer);
                   m->good2 = id2;
                 }
-                cm_SendSetField(c->netId, 0x1c8, 4, 0x4000000, 0);
+                cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x4000000, 0);
                 gm_SendMoneyDelta(c->netId, -3);
                 r = util_Random(3);
                 if (m->b == 1) {
@@ -2598,7 +2598,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
           }
         }
         gm_SendMoneyDelta(c->netId, -5);
-        cm_SendSetField(c->netId, 0x1c8, 4, 0x8000000, 0);
+        cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x8000000, 0);
         if (ai_Chars[o->owner].kind == AICHAR_NETPLAYER || ai_Chars[o->owner].kind == AICHAR_PLAYER) {
           txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_OPFER, o);
           he_MessageBoxQuickjump(ai_Chars[o->owner].netId, -1, msg, 0, 0x5fb,
@@ -2653,7 +2653,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       if (rf > 0.3f)
         amt_SendOfficeMessage((char)o.idx, 0, 0, 4, 0xff);
       gm_SendMoneyDelta(c->netId, -8);
-      cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000000, 0);
       if (rf > 0.3f) {
         if (t->kind == AICHAR_NETPLAYER || t->kind == AICHAR_PLAYER) {
           txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_OPFER_FUNKTIONIERT);
@@ -2706,7 +2706,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         }
       }
       gm_SendMoneyDelta(c->netId, -8);
-      cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000000, 0);
       if (rf > 0.3f) {
         txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_NEUTRAL_FUNKTIONIERT,
                    m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
@@ -2757,7 +2757,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         n = amt_GetColumnOffices(m->a, 6, list);
       }
       gm_SendMoneyDelta(c->netId, -8);
-      cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
+      cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000000, 0);
       if (rf > 0.3f) {
         txt_Format(msg,
                    TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_OPFER_FUNKTIONIERT,

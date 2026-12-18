@@ -1353,7 +1353,7 @@ int ai_CommandPrison(G12ROW *row, int k, char *fmt) {
     v = (char)atoi(fmt + 1);
     if (row != 0 && k < 8 && (c = gm_FindChar(row->e[k].id)) != 0) {
       cm_BeginFieldBlock((void *)c, c->netId);
-      cm_AddFieldValues(1, 1, 0x1b1, &v);
+      cm_AddFieldValues(1, 1, AI_FIELD(AICHAR, heldRounds), &v);
       cm_SendFieldDeltas();
       return 1;
     }
