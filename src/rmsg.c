@@ -1450,7 +1450,7 @@ int ai_MsgWorkerAddSkillType2f(G14MSG *m) {
   }
   if (b == 0 || p == 0)
     return 0x400;
-  s = 0xfc - p->sk81;
+  s = 0xfc - p->skills[1];
   if (s <= 0)
     return 0x400;
   cm_SendAddSkill(p->netId, 1, (signed char)min(s, util_Random(10) + 5));
@@ -1489,7 +1489,7 @@ int ai_MsgWorkerLoseSkillType30(G14MSG *m) {
   }
   if (b == 0 || p == 0)
     return 0x400;
-  s = p->sk81;
+  s = p->skills[1];
   if (s <= 0)
     return 0x400;
   cm_SendAddSkill(p->netId, 1, -(signed char)min(s, util_Random(10) + 5));
@@ -1686,7 +1686,7 @@ int ai_MsgLoseGood(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (util_Random(0x100) < (unsigned short)c->sk82)
+  if (util_Random(0x100) < (unsigned short)c->skills[2])
     return 0x400;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
@@ -1713,7 +1713,7 @@ int ai_MsgRewardPct1to3Skill82Type39(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (util_Random(0x100) > (unsigned short)c->sk82)
+  if (util_Random(0x100) > (unsigned short)c->skills[2])
     return 0x400;
   k = util_Random(3) + 1.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);

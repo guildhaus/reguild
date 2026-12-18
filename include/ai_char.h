@@ -150,62 +150,35 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
       ailments; /* 0x02c, the ailment counters, 0 at creation: the fields at bits 0, 4, 8, 12, 14, 17,
                    20, 23, 25 (4, 4, 4, 2, 3, 3, 3, 2, 4 bits), the daily step 0x4fbe90 halves each,
                    the diseases 2 .. 9 sit in the field pairs (f3gm.c gm_CatchDisease) */
-  union {
-    char name[0x58]; /* 0x030 */
-    unsigned int
-        nameKey; /* 0x030, the first four bytes of the name as one number: gm_BirthDate's seed for the birthday */
-    struct {
-      char first
-          [0x10]; /* 0x030, the first name (gv: copied to the grave, GVGRAVE.first) */
-      char family[0x10]; /* 0x040, the family name (GVGRAVE.family) */
-      unsigned short
-          w050; /* 0x050, must equal the grave entry's GVENTRY.w08 to be buried there (gv_BuryCharacter);
-                   a running number (ai_NextCharNumber: main_ReplaceFigure; the start couple get the
-                   player's, main_CreateStartCouple) */
-    };
-    struct {
-      char padname80[0x50];
-      unsigned char skills
-          [5]; /* 0x080, five values (gv: copied to the grave, GVGRAVE.traits) */
-    };
-    struct {
-      char padname[0x51];
-      unsigned char sk81; /* 0x081, skills */
-      unsigned char sk82; /* 0x082 */
-      unsigned char sk83; /* 0x083 */
-      unsigned char sk84; /* 0x084 */
-    };
-    struct {
-      char padname54[0x24];
-      int ref54; /* 0x054, a reference word (the save adds the base 0x59a back,
-                    ls_ReadCharacters); its low byte picks a cart's texture set
-                    ('g' + it, ls_ReadSceneRecords) */
-      unsigned char
-          generation; /* 0x058, 1 for a character created without parents, else the parent's + 1
-                         (gm_CreateCharacter; reasoned guess: the generation); 0 at creation by hmt_Create */
-    };
-    struct {
-      char padname5c[0x2c];
-      int relatives
-          [8]; /* 0x05c, the netIds of the character's relatives (gm_KillSpieler clears
-                  them when one dies, ai_DecideUseDynastyObject walks [3..7]); relatives[0] is never
-                  picked as a partner (ai_DecideOfficePartner) */
-    };
-    struct {
-      char padname5c2[0x2c];
-      int spouse; /* 0x05c, relatives[0]: the husband / wife (the start couple point at each other) */
-      int parent1; /* 0x060, relatives[1] / [2]: the parents (the player gets the start couple) */
-      int parent2; /* 0x064 */
-      int child; /* 0x068, relatives[3]: a child (the start couple get the player) */
-    };
-    struct {
-      char padname7c[0x4c];
-      float
-          pregnancy; /* 0x07c, above 1.0 the mother gives birth (gm_PartnerStep), set from the birth
-                        chance, reset below 0 after the birth; set to 1.1 for the partner of sex 1 when
-                        a courtship ends in the party (he.c 0x544840, a float delta of 1.1 - it) */
-    };
-  };
+  char first
+      [0x10]; /* 0x030, the first name (gv: copied to the grave, GVGRAVE.first); its first four bytes
+                 read as one number (*(unsigned int *)first) are gm_BirthDate's seed for the birthday */
+  char family[0x10]; /* 0x040, the family name (GVGRAVE.family) */
+  unsigned short
+      w050; /* 0x050, must equal the grave entry's GVENTRY.w08 to be buried there (gv_BuryCharacter);
+               a running number (ai_NextCharNumber: main_ReplaceFigure; the start couple get the
+               player's, main_CreateStartCouple) */
+  char pad052[2];
+  int ref54; /* 0x054, a reference word (the save adds the base 0x59a back,
+                ls_ReadCharacters); its low byte picks a cart's texture set
+                ('g' + it, ls_ReadSceneRecords) */
+  unsigned char
+      generation; /* 0x058, 1 for a character created without parents, else the parent's + 1
+                     (gm_CreateCharacter; reasoned guess: the generation); 0 at creation by hmt_Create */
+  char pad059[3];
+  int relatives
+      [8]; /* 0x05c, the netIds of the character's relatives (gm_KillSpieler clears
+              them when one dies, ai_DecideUseDynastyObject walks [3..7]): [0] the husband / wife (the
+              start couple point at each other; never picked as a partner, ai_DecideOfficePartner),
+              [1] / [2] the parents (the player gets the start couple), [3] a child (the start couple
+              get the player) */
+  float
+      pregnancy; /* 0x07c, above 1.0 the mother gives birth (gm_PartnerStep), set from the birth
+                    chance, reset below 0 after the birth; set to 1.1 for the partner of sex 1 when
+                    a courtship ends in the party (he.c 0x544840, a float delta of 1.1 - it) */
+  unsigned char skills
+      [5]; /* 0x080, five values (gv: copied to the grave, GVGRAVE.traits) */
+  char pad085[3];
   float mood[14]
             [3]; /* 0x088, 13 triples (a, b, value), the current one at 0x124 */
   unsigned char sel;  /* 0x130 */
@@ -322,16 +295,11 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned int
       goodsMask; /* 0x1ec, the classes of the Domizil goods in use (am.h / lc.c goodsMask: ai_UseGood sets them), cleared for every character at the round start (main_BeginPlayerRound) */
   int v1f0;      /* 0x1f0, 0 at creation */
-  union {
-    char ownName
-        [0x1c]; /* 0x1f4, the character's own name, empty: the job's name record
-                   (gm_CharNameRecord) */
-    struct {
-      char padOwnName[0x18];
-      int partyId; /* 0x20c, the scene party the character belongs to (sv_RunFrame passes it to
-                      cm_PartyById); reasoned: it overlays the last 4 bytes of ownName */
-    };
-  };
+  char ownName
+      [0x18]; /* 0x1f4, the character's own name, empty: the job's name record
+                 (gm_CharNameRecord) */
+  int partyId; /* 0x20c, the scene party the character belongs to (sv_RunFrame passes it to
+                  cm_PartyById) */
   int partner; /* 0x210 */
   signed char
       relationBias; /* 0x214, added to the partner's relation memory of the character when the partner search advances (ai_FindPartner 0x47ddf0: the search advances while the sum is > 0); reasoned name */
@@ -346,5 +314,34 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
 } AICHAR;
 
 typedef char ai_AssertAICHAR[sizeof(AICHAR) == 0x21c ? 1 : -1];
+
+/* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
+   period 64) of every unit that includes this header as before: the overlay unions at 0x030 and 0x1f4 (the views
+   name / nameKey / sk81 .. sk84 / spouse .. child / padname*, padOwnName and their anonymous structs) were 24
+   declarations more than the sequential fields. Never defined nor used. */
+extern int declpad_aichar_00;
+extern int declpad_aichar_01;
+extern int declpad_aichar_02;
+extern int declpad_aichar_03;
+extern int declpad_aichar_04;
+extern int declpad_aichar_05;
+extern int declpad_aichar_06;
+extern int declpad_aichar_07;
+extern int declpad_aichar_08;
+extern int declpad_aichar_09;
+extern int declpad_aichar_10;
+extern int declpad_aichar_11;
+extern int declpad_aichar_12;
+extern int declpad_aichar_13;
+extern int declpad_aichar_14;
+extern int declpad_aichar_15;
+extern int declpad_aichar_16;
+extern int declpad_aichar_17;
+extern int declpad_aichar_18;
+extern int declpad_aichar_19;
+extern int declpad_aichar_20;
+extern int declpad_aichar_21;
+extern int declpad_aichar_22;
+extern int declpad_aichar_23;
 
 #endif

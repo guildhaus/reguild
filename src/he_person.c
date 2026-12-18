@@ -1317,14 +1317,14 @@ void he_AllocCourtship(AIJOB *e) {
     int none = -1;
 
     cm_BeginFieldBlock(a, a->netId);
-    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &none); /* a->relatives[0] = -1 */
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &none); /* a->relatives[0] = -1 */
     cm_SendFieldDeltas();
   }
   if (b->relatives[0] != -1) {
     int none = -1;
 
     cm_BeginFieldBlock(b, b->netId);
-    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &none); /* b->relatives[0] = -1 */
+    cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &none); /* b->relatives[0] = -1 */
     cm_SendFieldDeltas();
   }
   for (r = he_FindEvent(1, 0, HE_WERBUNG); r != 0; r = he_NextEvent()) {
@@ -1511,11 +1511,11 @@ void he_RunCourtship(AIJOB *e) {
     case 1:
       cm_BeginGroup("werbung");
       cm_BeginFieldBlock(b, b->netId);
-      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &a->netId); /* b->relatives[0] = a->netId */
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &a->netId); /* b->relatives[0] = a->netId */
       cm_AddFieldDelta(2, 1, AI_FIELD(AICHAR, w050), &a->w050);  /* b->w050 = a->w050 */
       cm_SendFieldDeltas();
       cm_BeginFieldBlock(a, a->netId);
-      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &b->netId); /* a->relatives[0] = b->netId */
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &b->netId); /* a->relatives[0] = b->netId */
       cm_SendFieldDeltas();
       cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_COURTING, 0);
       cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_COURTING, 0);
@@ -1694,7 +1694,7 @@ void he_AllocPatrol(AIJOB *e) {
    to the next way point (patrolStep) with a random gesture ("gestik/..." once or twice; "GOTO_NEXT: %i") -> 2, past
    the last one counts patrolRound and starts at the target again -> 0, and 8 hours (0x1e0 minutes) after the start
    turns home -> 1; stage 1 sends them to the start building's object 0x146 and pays the event's character for
-   each guard 3 .. 6 rolls of random(v * (v + 1)) + 2v, v = sk82 / 42 + 1 (gm_PlayerFactor of the sum: the news
+   each guard 3 .. 6 rolls of random(v * (v + 1)) + 2v, v = skills[2] / 42 + 1 (gm_PlayerFactor of the sum: the news
    0x1a6a and cm_SendMoveGoods; "GOTO_START: %i") -> -1, the end; a building not found ends it as well */
 void he_RunPatrol(AIJOB *e) {
   AIBLD *b;
@@ -1772,7 +1772,7 @@ void he_RunPatrol(AIJOB *e) {
         continue;
       c = gm_FindChar(e->patrolGuards[i]);
       if (c != 0 && c->scene != 0) {
-        v = (int)((float)c->sk82 * 0.023809524f + 1.0f);
+        v = (int)((float)c->skills[2] * 0.023809524f + 1.0f);
         for (k = util_Random(4) + 3; k > 0; k--)
           sum += util_Random((v + 1) * v) + v * 2;
         paid++;
@@ -6669,7 +6669,7 @@ void he_RunRanking(AIJOB *e) {
       else
         line.player = 2;
       memcpy(line.skills, c->skills, sizeof(line.skills));
-      strncpy(line.name, c->name, sizeof(line.name));
+      strncpy(line.name, c->first, sizeof(line.name));
       line.name[0x17] = 0;
       txt_Format(tmp, (intptr_t)"%s",
                  (c->sex != 0 ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +

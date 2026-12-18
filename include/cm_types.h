@@ -1219,7 +1219,7 @@ typedef struct
     AIWEAPON { /* 0x5c bytes, the 10 weapon records ai_WeaponRecords (ai_FindWeaponRecord) */
   int id; /* 0x00, the goods item */
   unsigned char
-      accuracy; /* 0x04, the hit chance in percent of the fighter's skill sk83 (cm_Attack) */
+      accuracy; /* 0x04, the hit chance in percent of the fighter's skills[3] (cm_Attack) */
   unsigned char
       dmgMin; /* 0x05, the least damage (the bomb adds a random part below dmgMax - dmgMin) */
   unsigned char dmgMax; /* 0x06, the most damage */

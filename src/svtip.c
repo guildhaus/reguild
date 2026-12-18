@@ -534,7 +534,7 @@ int ai_OpenItemTooltip(int idx) {
       c = &ai_Chars[bld->owner];
     io_PrintText(
         TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 3,
-        (int)(item->workTime / ((float)(c->sk81 * (1.0 / 1008)) + factor)),
+        (int)(item->workTime / ((float)(c->skills[1] * (1.0 / 1008)) + factor)),
         item->workTime);
   }
   d2_SetForm(0, 4);

@@ -125,10 +125,10 @@ unsigned int ai_MakeDuelOpponent(unsigned int k) {
   memset(&ai_DuelOpponent, 0, sizeof(ai_DuelOpponent));
   ai_DuelOpponent.sex = (unsigned char)util_Random(2);
   if (ai_DuelOpponent.sex == 0)
-    strncpy(ai_DuelOpponent.name,
+    strncpy(ai_DuelOpponent.first,
             txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)], 15);
   else
-    strncpy(ai_DuelOpponent.name,
+    strncpy(ai_DuelOpponent.first,
             txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)], 15);
   switch (cls) {
   case 1:
@@ -640,7 +640,7 @@ AICHAR *ai_FindSuccessor(AICHAR *p) {
       neg = -1;
       if (q != 0) {
         cm_BeginFieldBlock(q, q->netId);
-        cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &neg);
+        cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &neg);
         cm_SendFieldDeltas();
       }
       for (i = 0; i < 5; i++) {

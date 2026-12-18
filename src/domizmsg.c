@@ -255,7 +255,7 @@ void ai_DomizilMessageResearch(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   if (!AICHAR_IS_HUMAN(to->kind))
     return;
   c = cRec;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ATTR_VERBESSERT, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ATTR_VERBESSERT, c->first,
              c->family, kind + TXT_AHM_ATTRIBNAME);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_03");
@@ -273,7 +273,7 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   if (!AICHAR_IS_HUMAN(to->kind))
     return;
   c = cRec;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_REZ_VERBESSERT, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_REZ_VERBESSERT, c->first,
              c->family, kind * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_03");
@@ -286,7 +286,7 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
 void ai_DomizilMessage(AICHAR *to, AICHAR *c, AIOBJ *obj, int level) {
   if (!AICHAR_IS_HUMAN(to->kind))
     return;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ERFUNDEN, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ERFUNDEN, c->first,
              c->family, level * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_01");
@@ -319,7 +319,7 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
     return;
   c = cRec;
   bld = bldRec;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_VERLETZUNG, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_VERLETZUNG, c->first,
              c->family);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_04");
@@ -333,7 +333,7 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
 void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
   if (!AICHAR_IS_HUMAN(to->kind))
     return;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE, c->first,
              c->family, bld, obj->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_04");
@@ -346,7 +346,7 @@ void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
 void ai_DomizilMessagePlace(AICHAR *to, AICHAR *c, AIBLD *bld, int placeId) {
   if (!AICHAR_IS_HUMAN(to->kind))
     return;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->name,
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->first,
              c->family, placeId * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_04");

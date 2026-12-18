@@ -180,7 +180,7 @@ void he_AllocNone(AIJOB *e) {
   char buf[256];
 
   sprintf(buf, "he_AllocNone(): Invalid HE-Type : %i, von Spieler %s", e->kind,
-          ai_Chars[e->chr].name);
+          ai_Chars[e->chr].first);
 }
 /* 0x53d470, the run handler of an event of an unknown type (debug text only) */
 
@@ -188,7 +188,7 @@ void he_RunNone(AIJOB *e) {
   char buf[256];
 
   sprintf(buf, "he_RunNone(): Invalid HE-Type : %i, von Spieler %s", e->kind,
-          ai_Chars[e->chr].name);
+          ai_Chars[e->chr].first);
 }
 /* 0x53d4b0, the init of the event module: registers the alloc / run handlers of the types 0 and 1, runs the init of the other event modules (0x553060 .. 0x573260; non 0 = failed) and clears the tables */
 

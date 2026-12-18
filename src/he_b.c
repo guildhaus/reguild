@@ -454,7 +454,7 @@ int he_HasEvent9f(AICHAR *a);
    store holds the good and has no room for it (0x1bb3, "_NACHRICHTEN_HS_04"), no room at all (0x1bb4, "_HS_05") or
    the inputs were missing (0x1bb2, the shortage news of the building type, cm_TxStates_tbl kind 8); the smoke stops.
    Without a pending message the work runs: the factor is 1 + 0.01 * the building's skill, plus the master's skill
-   sk81 / 1008 for an owner of kind 6 / 7, halved with flag 0x20 and the item 0x178; every 60 minutes the owner sends
+   skills[1] / 1008 for an owner of kind 6 / 7, halved with flag 0x20 and the item 0x178; every 60 minutes the owner sends
    his relations to the workers ids[], their mean factor (health, skill for the titles 0x1b / 0x1c, the place factor,
    x 1.25 with the item 0x2ba; x 0.9 with an event 0x9f) and the liking rate are taken anew. While the due clock is
    past and the store (kind 0x2a / 0x116) has the inputs (AIGOOD.in / need) and room, the work minutes times
@@ -596,7 +596,7 @@ void he_RunProduktion(AIJOB *ev) {
     if (master == 0)
       master = &ai_Chars[bld->owner];
     f += master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER
-             ? (float)(master->sk81 * 0.000992063492063492)
+             ? (float)(master->skills[1] * 0.000992063492063492)
              : 0.0f;
     if ((bld->flags5a & 0x20) && ai_BuildingHasItem(bld, 0x178))
       f = f * 0.5;
@@ -1180,7 +1180,7 @@ void he_RunTrade(AIJOB *ev) {
             sprintf(buf,
                     "Meister %s (%s) kauft f\xfcr %li Credits (hat %li) %li "
                     "Einheiten %s",
-                    chr->name, chr->bld->name, price * n, left, n,
+                    chr->first, chr->bld->name, price * n, left, n,
                     (&ai_Goods[g->id])->name);
           left -= price * n;
           if (chr != 0)

@@ -113,7 +113,7 @@ void ai_DumpPersonHead(AICHAR *c, char *buf) {
   else
     name = ai_CharKindNames[p->kind];
   sprintf(buf, "%i\t%i\t%i\t%s\t%s\t%i\t%s\t%i\t%s\t%s\t%s\t%s\t", ai_Time_rec.year,
-          p->netId, p->id, name, p->name, p->health,
+          p->netId, p->id, name, p->first, p->health,
           txt_Ptrs[TXT_GESCHLECHT + p->sex], p->age,
           txt_Ptrs[TXT_RELIGION + p->faith],
           txt_Ptrs[TXT_TITEL_MAENNLICH + p->level],
@@ -178,7 +178,7 @@ void ai_DumpPersonRelatives(AICHAR *c, char *buf) {
   for (i = 8; i != 0; i--) {
     o = gm_FindChar(*p);
     if (o != 0)
-      sprintf(tmp, "%i\t%s", o->netId, o->name);
+      sprintf(tmp, "%i\t%s", o->netId, o->first);
     else
       sprintf(tmp, "%i\t%s", -1, txt_Ptrs[TXT_NIEMAND]);
     strcat(buf, tmp);

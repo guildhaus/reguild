@@ -5737,10 +5737,10 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
     spouse = gm_FindChar(ch->relatives[0]);
     cm_SendMoneyDelta(ch->netId, -8);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, relatives[0]), &none);
     cm_SendFieldDeltas();
     cm_BeginFieldBlock(spouse, spouse->netId);
-    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+    cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, relatives[0]), &none);
     cm_AddFieldValue(2, 1, AI_FIELD(AICHAR, w050), &none);
     cm_SendFieldDeltas();
     slot = cm_SendMoveGoods(spouse->netId, ch->netId, ai_OwnPlayer,
@@ -5769,12 +5769,12 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
             sv_CheckGoodAmount(ch, price, ai_OwnPlayer) != 0) {
           cm_SendMoneyDelta(ch->netId, -8);
           cm_BeginFieldBlock(ch, ch->netId);
-          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, relatives[0]), &none);
           slot = cm_SendFieldValues();
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_BeginFieldBlock(spouse, spouse->netId);
-          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, spouse), &none);
+          cm_AddFieldValue(4, 1, AI_FIELD(AICHAR, relatives[0]), &none);
           cm_AddFieldValue(2, 1, AI_FIELD(AICHAR, w050), &none);
           slot = cm_SendFieldValues();
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)

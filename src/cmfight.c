@@ -1761,7 +1761,7 @@ int cm_FreeNetIdSlot(int *a) {
 }
 
 /* arms the next guard: takes the first free slot i of rec, the character ai_KindBChars[i] gives up its weapons and
-   gets the item ITEM, loses its v024 health and its skill sk83 is set to SKILL (a field delta of the character).
+   gets the item ITEM, loses its v024 health and its skills[3] is set to SKILL (a field delta of the character).
    The original repeats this code inline (the four copies of 0x4d0cf0 reload ai_KindBChars[i] each time) */
 #define CM_ARM_GUARD(ITEM, SKILL)                                              \
   i = cm_FreeNetIdSlot(rec->fight.defenders);                                  \
@@ -1773,12 +1773,12 @@ int cm_FreeNetIdSlot(int *a) {
   cm_BeginFieldBlock(ai_KindBChars[i], ai_KindBChars[i]->netId);               \
   cm_AddFieldDelta(                                                            \
       1, 1,                                                                    \
-      (unsigned short)((char *)&ai_KindBChars[i]->sk83 - cm_FieldObject),      \
+      (unsigned short)((char *)&ai_KindBChars[i]->skills[3] - cm_FieldObject),      \
       &skill);                                                                 \
   cm_SendFieldDeltas()
 
-/* 0x4d0cf0, arms the guards of the town gate event: kind 1 two guards with the item 0x156 (sk83 = 0xa8), kinds 2 / 3
-   one with 0x158 and one with 0x160 (sk83 = 0xd2); a nonzero kind is kept in rec->fight.escort (the fight party of the ambush,
+/* 0x4d0cf0, arms the guards of the town gate event: kind 1 two guards with the item 0x156 (skills[3] = 0xa8), kinds 2 / 3
+   one with 0x158 and one with 0x160 (skills[3] = 0xd2); a nonzero kind is kept in rec->fight.escort (the fight party of the ambush,
    he_RunAmbush; reasoned: the items replace
    the weapons cm_DiscardWeapons sends away, the characters are the kind 0xb ones of ai_KindBChars) */
 void ai_ArmGateGuards(G28REC *rec, unsigned char kind) {
@@ -3867,10 +3867,10 @@ void cm_FightEndDialog(G28REC *a) {
           py = row * 100;
           d2_WinOpenPic(px, py, 0x5db, d2_LastWindow);
           d2_WinOpenPic(px + 2, py, c->picture, d2_LastWindow);
-          sv_ValueBar(px, py + 0x3c, c->sk83, 0x4eb);
+          sv_ValueBar(px, py + 0x3c, c->skills[3], 0x4eb);
           h = 0;
           if (c->health == 0) {
-            h = (int)(c->sk83 * 0.023809524f + 1.0f);
+            h = (int)(c->skills[3] * 0.023809524f + 1.0f);
             d2_WinOpenPic(px + 6, py + 6, 0x3b, d2_LastWindow);
             h = gm_PlayerFactor(h * 40, ai_OwnPlayer);
           }
@@ -4499,7 +4499,7 @@ void cm_PlantEscapeFlag(CMCUTENTRY *f) {
 }
 /* 0x4d7360, the attack of the fighter c on the fighter g (rec: c's cutscene record): -1 when c cannot attack (a used-up
    weapon of the kinds 1 / 2, c's actions busy). In range (or with a weapon that is not one of the melee kinds) the hit
-   is rolled (random 255 against the weapon's accuracy percent of c's skill sk83) with the damage (dmgMin .. dmgMax
+   is rolled (random 255 against the weapon's accuracy percent of c's skills[3]) with the damage (dmgMin .. dmgMax
    percent of g's life value, * 1.25 when c's side leader has the item 0x2b9); in the player's own fight a melee attack
    also orders the other side's AI to strike back (cm_OrderAttack, unless an order is pending); the fight command 2 goes
    out (cm_SendFightCommand). Out of range c walks to the free cell near g (cm_SendObjCell), unless c holds its place.
@@ -4535,7 +4535,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
       return -1;
     r = util_Random(0xff);
     side = c->side; /* in a fight: the leader of the fighter's side */
-    if (r > 0xff - (int)((k->accuracy * 0.01) * c->sk83))
+    if (r > 0xff - (int)((k->accuracy * 0.01) * c->skills[3]))
       hit = 1;
     else
       hit = 0;

@@ -1103,7 +1103,7 @@ int init_CreateStartCharacters(int unused) {
     cm_BeginFieldBlock(ch, ch->netId);
     cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &lvl);
     if (ch->kind == AICHAR_CITIZEN) {
-      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, sk84), &msg5);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, skills[4]), &msg5);
       if (util_Random(2) != 0) {
         unsigned cash;
         float fl;
@@ -1156,10 +1156,10 @@ int init_CreateStartCharacters(int unused) {
     if (u != 0 && v != 0) {
       n = v->age - 0x12;
       cm_BeginFieldBlock(u, u->netId);
-      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &v->netId);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &v->netId);
       cm_SendFieldDeltas();
       cm_BeginFieldBlock(v, v->netId);
-      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, spouse), &u->netId);
+      cm_AddFieldDelta(4, 1, AI_FIELD(AICHAR, relatives[0]), &u->netId);
       cm_SendFieldDeltas();
       if (n > 5) {
         unsigned lvl;
@@ -2734,7 +2734,7 @@ int init_InitTown(char *city) {
   cm_BeginSendGroup();
   ch = (AICHAR *)cm_GetSlotValue(bank);
   ai_PlayerChar = ch;
-  strcpy(ch->name, "STADT");
+  strcpy(ch->first, "STADT");
   cm_SendMoveGoods(ai_PlayerChar->netId, -1, ai_OwnPlayer, 200000000);
   i = cm_SendGroupState();
   while (i == 0) {

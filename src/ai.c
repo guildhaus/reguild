@@ -353,7 +353,7 @@ void ai_MasterUpdate(AICHAR *c) {
             sprintf(buf,
                     "%li:%02li - %s stellt Meister f\xfc"
                     "r '%s' ein",
-                    ai_Time_rec.hour, ai_Time_rec.min, c->name, b->name);
+                    ai_Time_rec.hour, ai_Time_rec.min, c->first, b->name);
           }
         }
       }
@@ -511,7 +511,7 @@ void ai_RunMasterEvaluation(AICHAR *c) {
       ai_IsLocalJob(c) && (c->flags1b4 & 1)) {
     if (c == ai_MasterLogged) {
       sprintf(buf, "Evaluation von Meister %s in %s beginnt...",
-              ai_MasterLogged->name, ai_MasterLogged->bld->name);
+              ai_MasterLogged->first, ai_MasterLogged->bld->name);
       sprintf(buf, "Aktuelles Budget: %li", ai_MasterLogged->budget);
       sprintf(buf,
               "Tats\xe4"
@@ -1431,7 +1431,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
   half = min(total >> 1, total - (total >> 1));
   if (idle < half) {
     sprintf(buf, "ai_CalcMeisterWache(): Meister %s hat gerade keine Leute...",
-            ch->name);
+            ch->first);
     return;
   }
   kind = ai_Chars[ch->bld->owner].kind;
@@ -1457,7 +1457,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     sprintf(buf,
             "ai_CalcMeisterWache(): Meister %s m\xf6"
             "chte in der Stadt patroullieren",
-            ch->name);
+            ch->first);
     best = &ai_Grid[0][0];
     gx = 8;
     /* @original the column walk through cell, as in the check below: copied between the two stores (the
@@ -1487,7 +1487,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     }
     if (sel) {
       sprintf(buf, "ai_CalcMeisterWache(): Meister %s patroulliert bei '%s'",
-              ch->name, sel->name);
+              ch->first, sel->name);
       memset(&msg, 0, sizeof(msg));
       msg.type = HE_STREIFE;
       msg.to = ai_Chars[ch->bld->owner].netId;
@@ -1515,7 +1515,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
   }
   if (r == 1) {
     /* a check of a workshop: as the town patrol, but the building he likes least (one not flagged 1) */
-    name = ch->name;
+    name = ch->first;
     sprintf(buf,
             "ai_CalcMeisterWache(): Meister %s m\xf6"
             "chte Betrieb pr\xfc"
@@ -1588,7 +1588,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     return;
   /* a patrol of the surroundings: one of the eight ambush spots, up to six guards (at least two) */
   sprintf(buf, "ai_CalcMeisterWache(): Meister %s patroulliert im Umland",
-          ch->name);
+          ch->first);
   memset(&msg, 0, sizeof(msg));
   msg.type = HE_UMLAND_PATROL;
   msg.to = ai_Chars[ch->bld->owner].netId;
@@ -1702,7 +1702,7 @@ int ai_CalcAngriff(AICHAR *ch, int n) {
   AIMSG msg;
   char buf[1024];
 
-  name = ch->name;
+  name = ch->first;
   sprintf(buf,
           "ai_CalcAngriff(): Meister %s m\xf6"
           "chte angreifen",
@@ -1945,7 +1945,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
   half = min(all >> 1, all - (all >> 1));
   if (n < half) {
     sprintf(buf, "ai_CalcMeisterDiebe(): Meister %s hat gerade keine Leute...",
-            ch->name);
+            ch->first);
     return;
   }
   if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
@@ -1962,7 +1962,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
   if (r == 1 && util_RandomF() < 0.95)
     r = 2;
   if (r == 0) {
-    name = ch->name;
+    name = ch->first;
     sprintf(buf,
             "ai_CalcMeisterDiebe(): Meister %s m\xf6"
             "chte einbrechen",
@@ -2096,7 +2096,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
             "ai_CalcMeisterDiebe(): Meister %s m\xf6"
             "chte entf\xfc"
             "hren",
-            ch->name);
+            ch->first);
     max = 0.0f;
     for (j = 0; j < 8; j++) {
       for (i = 0; i < 8; i++) {
@@ -2141,7 +2141,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
       sprintf(buf,
               "ai_CalcMeisterDiebe(): Meister %s entf\xfc"
               "hrt %s aus '%s'",
-              ch->name, ai_Chars[best->owner].name, best->name);
+              ch->first, ai_Chars[best->owner].first, best->name);
       memset(&msg, 0, sizeof(msg));
       msg.type = HE_ENTFUEHREN;
       msg.to = ai_Chars[ch->bld->owner].netId;
@@ -2165,7 +2165,7 @@ pick:
   sprintf(buf,
           "ai_CalcMeisterDiebe(): Meister %s m\xf6"
           "chte Taschen dieben",
-          ch->name);
+          ch->first);
   memset(&msg, 0, sizeof(msg));
   msg.type = HE_TASCHENDIEB;
   msg.to = ai_Chars[ch->bld->owner].netId;
@@ -2237,7 +2237,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
   if (n < half) {
     sprintf(buf,
             "ai_CalcMeisterR\xe4uber(): Meister %s hat gerade keine Leute...",
-            ch->name);
+            ch->first);
     return;
   }
   if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
@@ -2258,7 +2258,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
       sprintf(buf,
               "ai_CalcMeisterR\xe4uber(): Meister %s m\xf6"
               "chte Geld sch\xfctzen",
-              ch->name);
+              ch->first);
       max = 0.0f;
       for (j = 0; j < 8; j++) {
         for (i = 0; i < 8; i++) {
@@ -2297,7 +2297,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
       ch->target = best->id;
       sprintf(buf,
               "ai_CalcMeisterR\xe4uber(): Meister %s sch\xfctzt Geld bei '%s'",
-              ch->name, best->name);
+              ch->first, best->name);
       memset(&msg, 0, sizeof(msg));
       msg.type = HE_SCHUTZGELD;
       msg.to = ai_Chars[ch->bld->owner].netId;
@@ -2335,7 +2335,7 @@ lauer:
   sprintf(buf,
           "ai_CalcMeisterR\xe4uber(): Meister %s m\xf6"
           "chte sich auf die Lauer legen",
-          ch->name);
+          ch->first);
   memset(&msg, 0, sizeof(msg));
   msg.type = HE_UEBERFALL;
   msg.to = ai_Chars[ch->bld->owner].netId;
@@ -4689,7 +4689,7 @@ int ai_CheckFreeThieves(AICHAR *ch) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == c->bld &&
         ai_Chars[i].title && ai_Chars[i].job == 0 &&
         !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED) &&
-        ((float)ai_Chars[i].sk83 < 168.0f || (float)ai_Chars[i].sk82 < 168.0f))
+        ((float)ai_Chars[i].skills[3] < 168.0f || (float)ai_Chars[i].skills[2] < 168.0f))
       found = 1;
     i++;
     if (found)
@@ -4698,8 +4698,8 @@ int ai_CheckFreeThieves(AICHAR *ch) {
   if (found && util_Random(0x80) < 0x20)
     return 0;
   if (!found) {
-    if (((float)ai_Chars[i].sk83 < 252.0f ||
-         (float)ai_Chars[i].sk82 < 252.0f) &&
+    if (((float)ai_Chars[i].skills[3] < 252.0f ||
+         (float)ai_Chars[i].skills[2] < 252.0f) &&
         util_Random(0x80) > 0x60)
       return 0;
   }
@@ -4712,7 +4712,7 @@ int ai_CheckFreeThieves(AICHAR *ch) {
   return 1;
 }
 /* 0x489480, the three-skill master's free-character check: it marks the building's titled characters whose job is
-   none or of the kinds 4 / 0x8c (a building or a helper job) and whose skills sk81, sk82 or sk84 are below 168 with
+   none or of the kinds 4 / 0x8c (a building or a helper job) and whose skills[1], skills[2] or skills[4] are below 168 with
    the free mark (flags1b4 bit 0x10) that the worker orders read, unless a 0x80 roll cancels it (below 0x60 when one
    is found, above 0x20 when none is); 1 when the marks were set, 0 when the master already checked (flags1c8 bit 4)
    or the roll did not pass */
@@ -4734,8 +4734,8 @@ int ai_CheckFreeStaff(AICHAR *ch) {
         (ai_Chars[i].job == 0 || ai_Chars[i].job->kind == HE_PRODUKTION ||
          ai_Chars[i].job->kind == HE_MEISTER_PRODUKTION) &&
         !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED) &&
-        ((float)ai_Chars[i].sk81 < 168.0f || (float)ai_Chars[i].sk82 < 168.0f ||
-         (float)ai_Chars[i].sk84 < 168.0f))
+        ((float)ai_Chars[i].skills[1] < 168.0f || (float)ai_Chars[i].skills[2] < 168.0f ||
+         (float)ai_Chars[i].skills[4] < 168.0f))
       found = 1;
     i++;
     if (found)
@@ -4745,9 +4745,9 @@ int ai_CheckFreeStaff(AICHAR *ch) {
     return 0;
   if (!found) {
     /* @original why: the original indexes with the search loop's counter here, which has run out to 768
-       (one past ai_Chars) when nothing was found; the master's own skills (c->sk81..) were likely meant */
-    if (((float)ai_Chars[i].sk81 < 252.0f || (float)ai_Chars[i].sk82 < 252.0f ||
-         (float)ai_Chars[i].sk84 < 252.0f) &&
+       (one past ai_Chars) when nothing was found; the master's own skills (c->skills[1]..) were likely meant */
+    if (((float)ai_Chars[i].skills[1] < 252.0f || (float)ai_Chars[i].skills[2] < 252.0f ||
+         (float)ai_Chars[i].skills[4] < 252.0f) &&
         util_Random(0x80) > 0x20)
       return 0;
   }
@@ -4806,7 +4806,7 @@ void ai_SendFreeThieves(AICHAR *ch) {
         } else {
           if (ai_Chars[i].scene &&
               ai_Chars[i].scene->group == ai_Chars[i].bld->id) {
-            if (ai_Chars[i].sk83 < ai_Chars[i].sk82) {
+            if (ai_Chars[i].skills[3] < ai_Chars[i].skills[2]) {
               msg.arg[1] = ai_Chars[i].netId;
               msg.thiefClass = 3;
               cm_SendLongMessage(&msg);
@@ -4830,8 +4830,8 @@ void ai_SendFreeThieves(AICHAR *ch) {
 /* 0x489870, sends the free spies out: every character of the building with the espionage job kind 0x8f (he.c
    0x571ac0) or marked free (flags1b4 bit 0x10) is counted; when one is free and the building's main object
    0x211 exists, each spare character (no job, its model in this building) loses the free mark, gets the used
-   mark (flags1c8 bit 4) and one message 0x8f goes to the owner with the spy class in arg[1] (1: sk81 < sk82,
-   else 2, 4 when sk82 >= sk84) and its netId in arg[0]. */
+   mark (flags1c8 bit 4) and one message 0x8f goes to the owner with the spy class in arg[1] (1: skills[1] < skills[2],
+   else 2, 4 when skills[2] >= skills[4]) and its netId in arg[0]. */
 
 void ai_SendFreeSpies(AICHAR *ch) {
   AIOBJ *o;
@@ -4865,7 +4865,7 @@ void ai_SendFreeSpies(AICHAR *ch) {
         } else {
           if (ai_Chars[i].scene &&
               ai_Chars[i].scene->group == ai_Chars[i].bld->id) {
-            if (ai_Chars[i].sk81 < ai_Chars[i].sk82) {
+            if (ai_Chars[i].skills[1] < ai_Chars[i].skills[2]) {
               ai_Chars[i].flags1b4 &= ~0x10;
               msg.arg[0] = ai_Chars[i].netId;
               msg.arg[1] = 1;
@@ -4873,7 +4873,7 @@ void ai_SendFreeSpies(AICHAR *ch) {
               n--;
             } else {
               msg.arg[1] = 2;
-              if (ai_Chars[i].sk82 < ai_Chars[i].sk84) {
+              if (ai_Chars[i].skills[2] < ai_Chars[i].skills[4]) {
                 msg.arg[0] = ai_Chars[i].netId;
                 ai_Chars[i].flags1b4 &= ~0x10;
                 cm_SendLongMessage(&msg);
@@ -4963,7 +4963,7 @@ void ai_MeisterBewaffnen(AICHAR *ch, AIOBJ *b) {
       }
       if (sel && sel->amount && ai_FindWeaponRecord(sel->item) &&
           ai_GoodFitsBuilding(ch, sel->item)) {
-        sprintf(buf, "Meister %s bewaffnet %s mit %s", ch->name, c->name,
+        sprintf(buf, "Meister %s bewaffnet %s mit %s", ch->first, c->first,
                 ai_Goods[sel->item].name);
         sprintf(buf, SELL_FMT, c->netId, b->objId, sel->item, 1, ai_OwnPlayer,
                 0);

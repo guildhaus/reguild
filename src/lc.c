@@ -5886,7 +5886,7 @@ void ai_DuelDiceAnimation(AGDUEL *duel, AGDUELSIDE *side, int mode, int win,
   if (fast == 0) {
     switch (mode) {
     case 1:
-      txt_Format(text, TXT_WS_GAME_EVT_FIRST, side->ch->name);
+      txt_Format(text, TXT_WS_GAME_EVT_FIRST, side->ch->first);
       start = d3_Time;
       last = d3_Time;
       while (start + wait > d3_Time) {
@@ -5902,7 +5902,7 @@ void ai_DuelDiceAnimation(AGDUEL *duel, AGDUELSIDE *side, int mode, int win,
       }
       break;
     case 2:
-      txt_Format(text, TXT_WS_GAME_EVT_PLAY_AND_PAY, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_PLAY_AND_PAY, side->ch->first,
                  duel->raiseAmount);
       start = d3_Time;
       last = d3_Time;
@@ -5919,7 +5919,7 @@ void ai_DuelDiceAnimation(AGDUEL *duel, AGDUELSIDE *side, int mode, int win,
       }
       break;
     case 3:
-      txt_Format(text, TXT_WS_GAME_EVT_ENOUGH, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_ENOUGH, side->ch->first,
                  duel->raiseAmount);
       start = d3_Time;
       last = d3_Time;
@@ -5932,7 +5932,7 @@ void ai_DuelDiceAnimation(AGDUEL *duel, AGDUELSIDE *side, int mode, int win,
       }
       break;
     case 4:
-      txt_Format(text, TXT_WS_GAME_EVT_RETREAT, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_RETREAT, side->ch->first,
                  duel->raiseAmount);
       start = d3_Time;
       last = d3_Time;
@@ -5948,18 +5948,18 @@ void ai_DuelDiceAnimation(AGDUEL *duel, AGDUELSIDE *side, int mode, int win,
   } else {
     switch (mode) {
     case 1:
-      txt_Format(text, TXT_WS_GAME_EVT_FIRST, side->ch->name);
+      txt_Format(text, TXT_WS_GAME_EVT_FIRST, side->ch->first);
       break;
     case 2:
-      txt_Format(text, TXT_WS_GAME_EVT_PLAY_AND_PAY, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_PLAY_AND_PAY, side->ch->first,
                  duel->raiseAmount);
       break;
     case 3:
-      txt_Format(text, TXT_WS_GAME_EVT_ENOUGH, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_ENOUGH, side->ch->first,
                  duel->raiseAmount);
       break;
     case 4:
-      txt_Format(text, TXT_WS_GAME_EVT_RETREAT, side->ch->name,
+      txt_Format(text, TXT_WS_GAME_EVT_RETREAT, side->ch->first,
                  duel->raiseAmount);
       break;
     }
@@ -5992,7 +5992,7 @@ void ai_DrawDuelEnd(AGDUEL *duel, int win) {
   d2_RemoveWindowObjects(d2_LastWindow, 1);
   if (duel->side1.ch->kind == 6) {
     d2_SetForm(win, 3);
-    io_PrintText((intptr_t)"$C$Z%s", duel->side1.ch->name);
+    io_PrintText((intptr_t)"$C$Z%s", duel->side1.ch->first);
     x = 0x1c;
     y = 0x1d;
     i = 0;
@@ -6007,7 +6007,7 @@ void ai_DrawDuelEnd(AGDUEL *duel, int win) {
     }
   } else {
     d2_SetForm(win, 2);
-    io_PrintText((intptr_t)"$C$Z%s", duel->side1.ch->name);
+    io_PrintText((intptr_t)"$C$Z%s", duel->side1.ch->first);
     x = 0x1c;
     y = 0x1d;
     i = 0;
@@ -6026,7 +6026,7 @@ void ai_DrawDuelEnd(AGDUEL *duel, int win) {
   }
   if (duel->side2.ch->kind == 6) {
     d2_SetForm(win, 3);
-    io_PrintText((intptr_t)"$C$Z%s", duel->side2.ch->name);
+    io_PrintText((intptr_t)"$C$Z%s", duel->side2.ch->first);
     x = 0x1c;
     y = 0x1d;
     i = 0;
@@ -6041,7 +6041,7 @@ void ai_DrawDuelEnd(AGDUEL *duel, int win) {
     }
   } else {
     d2_SetForm(win, 2);
-    io_PrintText((intptr_t)"$C$Z%s", duel->side2.ch->name);
+    io_PrintText((intptr_t)"$C$Z%s", duel->side2.ch->first);
     x = 0x1c;
     y = 0x1d;
     i = 0;

@@ -3896,9 +3896,9 @@ void main_ReplaceFigure(unsigned p) {
     } while ((int)e < (int)(he_Evts + 0x400));
     ch->kind = AICHAR_COMPUTER;
     if (ch->sex == 0) {
-      strcpy(ch->name, txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)]);
+      strcpy(ch->first, txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)]);
     } else {
-      strcpy(ch->name, txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)]);
+      strcpy(ch->first, txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)]);
     }
     ch->w050 = (unsigned short)ai_NextCharNumber;
     memset(ch->relatives, 0xff, sizeof(ch->relatives));
@@ -4568,13 +4568,13 @@ void main_SettleRound(unsigned short pl) {
                     char lower;
 
                     cm_BeginFieldBlock(q, q->netId);
-                    lower = (char)(q->sk82 * 0.9 + 0.5);
-                    if (q->sk82 > 42.0f)
-                      cm_AddFieldDelta(1, 1, (char *)&q->sk82 - cm_FieldObject,
+                    lower = (char)(q->skills[2] * 0.9 + 0.5);
+                    if (q->skills[2] > 42.0f)
+                      cm_AddFieldDelta(1, 1, (char *)&q->skills[2] - cm_FieldObject,
                                        &lower);
-                    lower = (char)(q->sk83 * 0.9 + 0.5);
-                    if (q->sk83 > 42.0f)
-                      cm_AddFieldDelta(1, 1, (char *)&q->sk83 - cm_FieldObject,
+                    lower = (char)(q->skills[3] * 0.9 + 0.5);
+                    if (q->skills[3] > 42.0f)
+                      cm_AddFieldDelta(1, 1, (char *)&q->skills[3] - cm_FieldObject,
                                        &lower);
                     cm_SendFieldDeltas();
                     cnt++;
@@ -4834,7 +4834,7 @@ void main_CreateStartCouple(void) {
     strncpy(father->family, init_PlayerProfileData.familyName, sizeof(father->family));
     mother->w050 = a->w050;
     mother->ref54 = a->ref54;
-    mother->child = a->netId;
+    mother->relatives[3] = a->netId;
     t = txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)];
     d = mother->first;
     do {
@@ -4844,7 +4844,7 @@ void main_CreateStartCouple(void) {
     gm_CharNameRecord(mother->id);
     father->w050 = a->w050;
     father->ref54 = a->ref54;
-    father->child = a->netId;
+    father->relatives[3] = a->netId;
     t = txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)];
     d = father->first;
     do {
@@ -4852,12 +4852,12 @@ void main_CreateStartCouple(void) {
       *d++ = c;
     } while (c != 0);
     gm_CharNameRecord(father->id);
-    mother->spouse = father->netId;
-    father->spouse = mother->netId;
-    a->parent1 = father->netId;
-    a->parent2 = mother->netId;
-    mother->child = a->netId;
-    father->child = a->netId;
+    mother->relatives[0] = father->netId;
+    father->relatives[0] = mother->netId;
+    a->relatives[1] = father->netId;
+    a->relatives[2] = mother->netId;
+    mother->relatives[3] = a->netId;
+    father->relatives[3] = a->netId;
     strcpy(a->ownName, init_PlayerProfileData.model);
     a->picture = init_PlayerProfileData.modelId;
     cm_SendRelations(a->netId, father->netId, 0x7f, 0);

@@ -4661,7 +4661,7 @@ void cm_ExecCutscene(G28REC *m) {
               party->used, pos[0], pos[1], pos[2], rot[0], rot[1], rot[2]);
       for (i = 0; i < party->used; i++) {
         c = gm_FindChar(party->members[i]);
-        sprintf(buf, "cutscene member %d: %d (%s)", i, party->members[i], c != 0 ? c->name : "-");
+        sprintf(buf, "cutscene member %d: %d (%s)", i, party->members[i], c != 0 ? c->first : "-");
       }
       for (i = 0; i < 0x300; i++)
         if (d2_Objs_ptr[i].type != 0)

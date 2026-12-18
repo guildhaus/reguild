@@ -2801,7 +2801,7 @@ void gm_BirthDate(AICHAR *c, GMDATE *out) {
     clk.year = c->w028;
   clk.year -= c->age;
   gm_ClockToDate(&clk, &d);
-  x = c->nameKey ^ d.year;
+  x = *(unsigned int *)c->first ^ d.year;
   d.month = (char)(((x >> 3) % 13 + clk.year % 11) % 12) + 1;
   d.day = (unsigned char)((x >> 5) % 28) + 1;
   *out = d;
@@ -2822,7 +2822,7 @@ int gm_DeathDate(AICHAR *c, GMDATE *out) {
   clk.year = c->w028;
   year = clk.year;
   gm_ClockToDate(&clk, &d);
-  x = c->nameKey ^ d.year;
+  x = *(unsigned int *)c->first ^ d.year;
   d.month = (char)(((x >> 3) % 7 + year % 19) % 12) + 1;
   d.day = (unsigned char)((x >> 5) % 28) + 1;
   *out = d;

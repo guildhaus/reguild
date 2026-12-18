@@ -2102,7 +2102,7 @@ void sv_UpdateMemberList(AIBLD *g) {
     }
     d2_SetForm(sv_PlayerBarForm, 1);
     if (sv_MemberLines_list[n].text != -1) {
-      sprintf(text, "%s %i%%", (&ai_Chars[sv_MemberLines_list[n].chr])->name,
+      sprintf(text, "%s %i%%", (&ai_Chars[sv_MemberLines_list[n].chr])->first,
               (int)(gm_HealthRatio(&ai_Chars[sv_MemberLines_list[n].chr]) * 100.0));
       d2_SetObjText(sv_MemberLines_list[n].text, text);
       sv_D2Objs[sv_MemberLines_list[n].text].w = 0x5f;
@@ -3870,7 +3870,7 @@ void sv_OpenDefaultPanel(void) {
    several selected the text "%i %s" (ai_SelectedCount, TXT_SEL_ARBEITER); for the character c its name markup and
    health in percent ("%s %i%%"), the opinion bar (sv_PanelHealthBar: gm_Opinion of the player for c, -127 .. 127),
    the standing picture c->ref54 for the kinds 5 / 6 / 7, for the title job groups 10 .. 12 the pictures 0x5df / 0x5e0
-   with the value bars of the skills sk82 / sk83; then the portrait (sv_PanelPortrait: c->picture, interactive, its
+   with the value bars of the skills[2] / skills[3]; then the portrait (sv_PanelPortrait: c->picture, interactive, its
    user record c; the picture 0x521 for none) */
 void sv_OpenPersonPanel(AICHAR *c) {
   char text[512];
@@ -3902,11 +3902,11 @@ void sv_OpenPersonPanel(AICHAR *c) {
     if (kind == 5 || kind == 6 || kind == 7)
       d2_WinOpenPic(x - 8, 0x30, c->ref54, d2_LastWindow);
     if (group == 0xb || group == 0xc || group == 10) {
-      skill = c->sk82;
+      skill = c->skills[2];
       d2_WinOpenPic(0x19, 0x7e, 0x5df, d2_LastWindow);
       sv_ValueBar(0x29, 0x7e, skill, 0x4f1);
       d2_WinOpenPic(0x19, 0x8c, 0x5e0, d2_LastWindow);
-      sv_ValueBar(0x29, 0x8c, c->sk83, 0x4f1);
+      sv_ValueBar(0x29, 0x8c, c->skills[3], 0x4f1);
     }
   }
   d2_SetForm(sv_PanelForm, 0);
