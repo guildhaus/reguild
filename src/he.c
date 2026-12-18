@@ -1000,7 +1000,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
     }
     break;
   case HE_PRUEGEL:
-    b = gm_FindBuildingById(ev->bldd0);
+    b = gm_FindBuildingById(ev->brawlMeet);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_schlaege", b->object);
     break;

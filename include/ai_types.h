@@ -1230,10 +1230,6 @@ typedef struct
             int research; /* 0xb4, of a research job (event kind 0xc): the goods researched (gm_UpdateTechTree) */
             int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
-            struct {
-              char padbldd0[0x1c];
-              int bldd0;
-            }; /* 0xd0, of a kind 0x1a the building id the blows are shown over (he.c 0x53e8b0) */
             unsigned char
                 graveEntry; /* 0xb4, of the graveyard order events 0x92 / 0x93 (the master exam at a
                                graveyard): the grave entry the order names (gv_OrderSetGraveHolder's
@@ -2463,6 +2459,10 @@ extern int declpad_aijob_20;
 extern int declpad_aijob_21;
 extern int declpad_aijob_22;
 extern int declpad_aijob_23;
+extern int declpad_aijob_24;
+extern int declpad_aijob_25;
+extern int declpad_aijob_26;
+
 
 
 
