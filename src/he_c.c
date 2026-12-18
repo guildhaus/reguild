@@ -4947,7 +4947,7 @@ void he_RunBribeJailer(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  if (payer->kind != AICHAR_PLAYER && payer->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(payer->kind)) {
     if (gm_CompareTime(&e->end, &ai_Time_rec) > 0)
       return;
     e->stage = 2;
@@ -7865,7 +7865,7 @@ void he_RunKillPlayer(AIJOB *ev) {
       he_FreeEvent(ev);
     return;
   case 3:
-    if (p->kind != AICHAR_PLAYER && p->kind != AICHAR_NETPLAYER) {
+    if (!AICHAR_IS_HUMAN(p->kind)) {
       gm_AddTime(&ev->end, 0, 2, 0);
       ev->stage = 4;
       return;

@@ -2289,7 +2289,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     m.flags = 2;
     m.arg[0] = c->netId;
     cm_SendLongMessage(&m);
-    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
+    if (!AICHAR_IS_HUMAN(boss->kind))
       return;
     if (quiet != 0)
       return;
@@ -2315,14 +2315,14 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Unfall");
-    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
+    if (!AICHAR_IS_HUMAN(boss->kind))
       return;
     txt_Format(buf, TXT_NEV_ARBEITER_UNFALL_GEHT, c->id, bld);
     he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x60a, bld->id, -1, 0,
                            "_NACHRICHTEN_HS_61");
     return;
   }
-  if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(boss->kind))
     return;
   if (c->kind == 0x14) {
     txt_Format(buf, TXT_NEV_GEHILFE_UNFALL, c->id, bld);
@@ -2376,14 +2376,14 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Unfall");
-    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
+    if (!AICHAR_IS_HUMAN(boss->kind))
       return;
     txt_Format(buf, TXT_NEV_ARBEITER_KRANK_GEHT, c->id, bld, disease + TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
     he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1, 0,
                            0);
     return;
   }
-  if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(boss->kind))
     return;
   txt_Format(buf, TXT_NEV_ARBEITER_KRANK, c->id, bld, disease + TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
   he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1, 0,

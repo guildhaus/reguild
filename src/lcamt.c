@@ -5651,7 +5651,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
   int slot;
 
   ret = 2;
-  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(ch->kind)) {
     if (ch->money < 2)
       return 0;
     heal = abs(ch->v024) / 2;
@@ -5728,7 +5728,7 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
 
   none = -1;
   done = 0;
-  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(ch->kind)) {
     if (ch->money < 8)
       return 0x22;
     worth = (float)gm_GetWorth(ch->id);
@@ -5822,7 +5822,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
 
   if (me == 0 || victim == 0)
     return 0;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(me->kind))
     return 0;
   held = gv_HeldCrimeIdsOf(victim->netId, crimes, me->id);
   win = d2_OpenForm(0, 0, "privillegien\\erpressung2");
@@ -5907,7 +5907,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
   char warn[0x200];
   LCAMOUNTROW rows[0x20];
 
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6089,7 +6089,7 @@ int ai_BlackmailContact(AICHAR *me, ORDMSG *m) {
   AMOUNTCFG cfg;
 
   ret = 2;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6188,7 +6188,7 @@ int ai_IntimidateContact(AICHAR *me, ORDMSG *m) {
   AICHAR *victim;
 
   ret = 0;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6642,7 +6642,7 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
   int ret;
 
   ret = 2;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     if (me->money < 4)
       return 0x20;
     memset(&msg, 0, sizeof(msg));
@@ -6786,7 +6786,7 @@ int ai_SeatSwapWindow(AICHAR *me, ORDMSG *m) {
       n--;
     }
   }
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     if (me->money < 6 || n > 0)
       return 0x20;
     return ai_SwapSeats(me, second, first) ? 0x10 : 0x20;
@@ -7656,7 +7656,7 @@ int ai_MiracleWindow(void *chp, ORDMSG *m) {
 
   ch = chp;
 
-  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(ch->kind)) {
     if (ch->money < 4)
       return 0x20;
     cm_SendMoneyDelta(ch->netId, 0xfffffffc);

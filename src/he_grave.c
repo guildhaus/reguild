@@ -1709,7 +1709,7 @@ void he_AnswerGraveLease(AIJOB *e) {
                       l->graveLeasePrice);
   if (per == &ai_Chars[bld->owner])
     return;
-  if (ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind))
     return;
   n = (int)((float)l->graveLeasePrice * gv_SaleShares[l->graveSize]);
   ai_ShowGraveOrderExtended(&ai_Chars[bld->owner], per, (int)bld, l->graveSize,

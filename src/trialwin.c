@@ -539,7 +539,7 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
   LCAMOUNTROW rows[0x20];
 
   ret = 0x20;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     if (me->officeKind == 0xd)
       return 0x60;
     ch = gm_FindChar(m->target);
@@ -629,7 +629,7 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
   LCAMOUNTROW rows[0x20];
 
   ret = 0x20;
-  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(me->kind)) {
     if (me->officeKind == 0xd)
       return 0x60;
     ch = gm_FindChar(m->target);
@@ -820,7 +820,7 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
 
   ch = chp;
   ret = 0x22;
-  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(ch->kind))
     return 0x20;
   i = amt_GetFirstOffice(ch->officeKind, &out);
   if (i == 0)

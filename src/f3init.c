@@ -1473,7 +1473,7 @@ void init_OpenBuilding(AIBLD *b) {
       if (k == 0x1d) {
         h = gv_SendGrave(b);
       } else {
-        if (ai_Chars[b->owner].kind != AICHAR_PLAYER && ai_Chars[b->owner].kind != AICHAR_NETPLAYER)
+        if (!AICHAR_IS_HUMAN(ai_Chars[b->owner].kind))
           cm_SendMessage3d(b, 0, p[0x230], 0);
         h = cm_SendMessage3d(b, 0, p[0x230], 0);
       }

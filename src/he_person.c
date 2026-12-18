@@ -808,7 +808,7 @@ void he_RunDenounceMsg(AIJOB *e) {
       he_ReleaseSlot(e);
     return;
   }
-  if (e->stage == -1 || (r->kind != AICHAR_PLAYER && r->kind != AICHAR_NETPLAYER))
+  if (e->stage == -1 || !AICHAR_IS_HUMAN(r->kind))
     e->stage = 2;
   switch (e->stage) {
   case 0:
@@ -1053,7 +1053,7 @@ void he_RunFeastInvitation(AIJOB *e) {
     return;
   }
   cand = &ai_Chars[e->chr];
-  if (cand->kind != AICHAR_PLAYER && cand->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(cand->kind))
     e->stage = 2;
   switch (e->stage) {
   case 0:

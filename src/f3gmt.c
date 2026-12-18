@@ -4910,7 +4910,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       cm_AddFieldDelta(1, 1, (char *)&heir->kind - cm_FieldObject, &kind);
     cm_SendFieldDeltas();
   }
-  if (heir->kind != AICHAR_PLAYER && heir->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(heir->kind)) {
     if ((dead->kind == AICHAR_PLAYER || dead->kind == AICHAR_NETPLAYER || dead->kind == AICHAR_COMPUTER) &&
         heir == ai_PlayerChar) {
       for (i = 0; i < 0x300; i++) {
@@ -5136,7 +5136,7 @@ int gm_MayRemoveChar(AICHAR *c) {
   AICHAR *p;
   int *q;
 
-  if (c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(c->kind)) {
     id = c->netId;
     for (i = 0; i < 0x300; i++) {
       p = &ai_Chars[i];
@@ -6663,7 +6663,7 @@ int gm_IsBankrupt(AICHAR *p, int n) {
   if (money > 0.0f)
     return 0;
   rest = (float)gm_GetWorth(c->id) + (-money);
-  if (c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER) {
+  if (!AICHAR_IS_HUMAN(c->kind)) {
     if (abs((int)money) / rest > 0.2)
       return 1;
     return 0;

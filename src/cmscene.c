@@ -2592,14 +2592,14 @@ int cm_DuelAftermath(G28REC *m) {
     return 0;
   if (b->heldRounds == 0 && a->heldRounds == 0) {
     if (gm_HealthRatio(a) <= 0.0f) {
-      if (b->kind != AICHAR_PLAYER && b->kind != AICHAR_NETPLAYER)
+      if (!AICHAR_IS_HUMAN(b->kind))
         return 0;
       he_ShowNews(ai_Chars[b->id].netId, -1,
                   txt_Ptrs[TXT_CUTSCENES_MB_DUELL_SCHON_TOT], 0, 0x5ec, 0);
       return 0;
     }
     if (gm_HealthRatio(b) <= 0.0f) {
-      if (a->kind != AICHAR_PLAYER && a->kind != AICHAR_NETPLAYER)
+      if (!AICHAR_IS_HUMAN(a->kind))
         return 0;
       he_ShowNews(ai_Chars[a->id].netId, -1,
                   txt_Ptrs[TXT_CUTSCENES_MB_DUELL_SCHON_TOT], 0, 0x5ec, 0);

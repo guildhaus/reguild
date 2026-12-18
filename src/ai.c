@@ -4177,7 +4177,7 @@ void ai_OfferGrave(AICHAR *ch) {
       bld = ch->bld;
       fl |= 0x40;
       ch->flags1b4 = fl;
-      if ((ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER) ||
+      if (!AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind) ||
           (fl & 2)) {
         n = 0;
         for (i = 0; i < 768; i++) {
@@ -4224,7 +4224,7 @@ void ai_BuyUpgrade(AICHAR *ch) {
   bld = ch->bld;
   flags |= 0x400;
   ch->flags1b4 = flags;
-  if (ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind))
     return;
   if (!(flags & 8))
     return;

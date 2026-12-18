@@ -252,7 +252,7 @@ void ai_DomizilMessageResearch(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   AICHAR *c;
 
   to = toRec;
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   c = cRec;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ATTR_VERBESSERT, c->name,
@@ -270,7 +270,7 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   AICHAR *c;
 
   to = toRec;
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   c = cRec;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_REZ_VERBESSERT, c->name,
@@ -284,7 +284,7 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
    the id of c's building, the object's id and the sound "_NACHRICHTEN_DOMIZIL_01" */
 
 void ai_DomizilMessage(AICHAR *to, AICHAR *c, AIOBJ *obj, int level) {
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ERFUNDEN, c->name,
              c->family, level * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
@@ -297,7 +297,7 @@ void ai_DomizilMessage(AICHAR *to, AICHAR *c, AIOBJ *obj, int level) {
    (he_LabIncident case 2 sends it after the building's level +0x5c fell) */
 
 void ai_DomizilMessage04(AICHAR *to, AICHAR *c, AIBLD *bld) {
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_GEB_SCHADEN, c->first,
              c->family, bld);
@@ -315,7 +315,7 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
   AIBLD *bld;
 
   to = toRec;
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   c = cRec;
   bld = bldRec;
@@ -331,7 +331,7 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
    +0x20 fields and sends it */
 
 void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE, c->name,
              c->family, bld, obj->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
@@ -344,7 +344,7 @@ void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
    "_NACHRICHTEN_DOMIZIL_04"; he_LabIncident's pick 4 sends it after ahm_SendSetPlaceValue lowered the place's value */
 
 void ai_DomizilMessagePlace(AICHAR *to, AICHAR *c, AIBLD *bld, int placeId) {
-  if (to->kind != AICHAR_PLAYER && to->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(to->kind))
     return;
   txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->name,
              c->family, placeId * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);

@@ -1709,7 +1709,7 @@ void ai_TellGraveNeglect(AICHAR *plRec, int bld) {
 
 void ai_NotifySale(AICHAR *owner, AICHAR *buyer, int bld, int size, int price,
                    int share) {
-  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(owner->kind))
     return;
   switch (ls_GetLanguage()) {
   case 0:
@@ -1746,7 +1746,7 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
 
 void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
                                int price, int share) {
-  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(owner->kind))
     return;
   switch (ls_GetLanguage()) {
   case 0:
@@ -1767,7 +1767,7 @@ void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
 
 void ai_ShowGraveOrderCancelled(AICHAR *owner, AICHAR *lessee, int bld,
                                 int size) {
-  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
+  if (!AICHAR_IS_HUMAN(owner->kind))
     return;
   switch (ls_GetLanguage()) {
   case 0:
