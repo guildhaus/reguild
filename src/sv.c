@@ -5384,14 +5384,14 @@ void sv_SpeakPicked(void) {
         kind = -1;
         switch (c->jobKind) {
         case HE_ANGRIFF:
-          if ((r = gm_FindBuildingById(job->u.id)) != 0)
+          if ((r = gm_FindBuildingById(job->targetBld)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ANGRIFF_GEBAEUDE,
                        r->owner, r);
           break;
         case HE_RAZZIA:
-          if ((r = gm_FindBuildingById(job->u.id)) != 0)
+          if ((r = gm_FindBuildingById(job->raidTarget)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_RAZZIA,
@@ -5402,7 +5402,7 @@ void sv_SpeakPicked(void) {
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_BAUM_FAELLEN);
           break;
         case HE_ENTFUEHREN:
-          if ((c = gm_FindChar(job->u.id)) != 0)
+          if ((c = gm_FindChar(job->kidnapVictim)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ENTFUEHRUNG,
@@ -5422,7 +5422,7 @@ void sv_SpeakPicked(void) {
           }
           break;
         case HE_SABOTAGE:
-          if ((r = gm_FindBuildingById(job->u.id)) != 0)
+          if ((r = gm_FindBuildingById(job->sabotageTarget)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SABOTAGE,
@@ -5440,7 +5440,7 @@ void sv_SpeakPicked(void) {
                        c->id);
           break;
         case HE_GEB_SPIONAGE:
-          if ((r = gm_FindBuildingById(job->u.id)) != 0 && r->owner != 0xffff)
+          if ((r = gm_FindBuildingById(job->targetBld)) != 0 && r->owner != 0xffff)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE_GEBAEUDE,
@@ -5481,7 +5481,7 @@ void sv_SpeakPicked(void) {
           break;
         case HE_EINBRUCH:
         case HE_RAUBZUG:
-          if ((r = gm_FindBuildingById(job->u.id)) != 0)
+          if ((r = gm_FindBuildingById(job->targetBld)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_EINBRUCH,

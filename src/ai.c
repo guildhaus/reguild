@@ -3291,7 +3291,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
   }
   for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
        job = he_NextEvent()) {
-    p = gm_FindObjectInst(job->u.id);
+    p = gm_FindObjectInst(job->cart);
     if (!p)
       continue;
     gm_StallGoodsList(p, &rec);
@@ -3333,7 +3333,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
     for (job = he_FindEvent(2, 0, HE_KRAEUTER_SAMMELN, 3, ch->bld->id); job;
          job = he_NextEvent()) {
       for (j = 0; j < ai_NSlots; j++) {
-        if (ai_Slots[j].item == job->u.w.hi)
+        if (ai_Slots[j].item == job->herbsGood)
           ai_Slots[j].pending +=
               (gm_BuildingSkill(ch->bld, 11, 1) * 0.01f + 1.0f) * 7.5f;
       }
@@ -3343,7 +3343,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
     for (job = he_FindEvent(2, 0, HE_GETIER_FANGEN, 3, ch->bld->id); job;
          job = he_NextEvent()) {
       for (j = 0; j < ai_NSlots; j++) {
-        if (ai_Slots[j].item == job->u.w.hi)
+        if (ai_Slots[j].item == job->herbsGood)
           ai_Slots[j].pending +=
               (gm_BuildingSkill(ch->bld, 11, 1) * 0.01f + 1.0f) * 7.5f;
       }
@@ -3354,7 +3354,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
     for (job = he_FindEvent(2, 0, HE_MEISTER_PRODUKTION, 3, ch->bld->id); job;
          job = he_NextEvent()) {
       for (j = 0; j < ai_NSlots; j++) {
-        if (ai_Slots[j].item == job->u.w.lo)
+        if (ai_Slots[j].item == job->prodGood)
           ai_Slots[j].pending +=
               (gm_BuildingSkill(ch->bld, 11, 1) * 0.01f + 1.0f) * 7.5f;
       }
@@ -3442,7 +3442,7 @@ void ai_FillSlotTable(AICHAR *ch, AIOBJ *obj) {
   }
   for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
        job = he_NextEvent()) {
-    p = gm_FindObjectInst(job->u.id);
+    p = gm_FindObjectInst(job->cart);
     if (!p)
       continue;
     gm_StallGoodsList(p, &rec);
@@ -3669,7 +3669,7 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
   }
   for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
        job = he_NextEvent()) {
-    p = gm_FindObjectInst(job->u.id);
+    p = gm_FindObjectInst(job->cart);
     if (p) {
       gm_StallGoodsList(p, &rec);
       for (i = 0; i < rec.n; i++) {
@@ -4414,17 +4414,17 @@ void ai_FreeJobCharacters(AICHAR *ch, int n) {
     found = 0;
     if (n == 4) {
       for (i = 0; i < ai_NEntries_pt7; i++) {
-        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 8))
+        if (ai_arEntries[i].item == job->prodGood && !(ai_arEntries[i].flags & 8))
           found = 1;
       }
     } else if (n == 8) {
       for (i = 0; i < ai_NEntries_pt7; i++) {
-        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 0x10))
+        if (ai_arEntries[i].item == job->prodGood && !(ai_arEntries[i].flags & 0x10))
           found = 1;
       }
     } else if (n == 3) {
       for (i = 0; i < ai_NEntries_pt7; i++) {
-        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 8))
+        if (ai_arEntries[i].item == job->prodGood && !(ai_arEntries[i].flags & 8))
           found = 1;
       }
     }
@@ -4618,9 +4618,9 @@ void ai_SendJobOrders(AIINFO *info) {
        each arm are the spellings whose ranks give VC6 the original's operand order of the arm sums */
     for (job = he_FindEvent(2, 0, type, 3, info->ch->bld->id); job;
          job = he_NextEvent()) {
-      if ((info->type == HE_PRODUKTION && job->u.w.lo == (unsigned int)info->e->item) ||
-          (HE_VORKOMMEN_SUCHEN == info->type && job->u.w.lo == (unsigned int)info->e->item) ||
-          (HE_ABBAU == info->type && job->u.w.lo == (unsigned int)info->e->item))
+      if ((info->type == HE_PRODUKTION && job->prodGood == (unsigned int)info->e->item) ||
+          (HE_VORKOMMEN_SUCHEN == info->type && job->prodGood == (unsigned int)info->e->item) ||
+          (HE_ABBAU == info->type && job->prodGood == (unsigned int)info->e->item))
         break;
     }
     if (job == 0) {
@@ -5011,12 +5011,12 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
         /* a cart a unload (11) or collect (15) job already moves is left alone */
         for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
              job = he_NextEvent()) {
-          if (job->u.id == t->objId)
+          if (job->cart == t->objId)
             goto next;
         }
         for (job = he_FindEvent(2, 0, HE_TRANSPORT, 2, ch->bld->owner); job;
              job = he_NextEvent()) {
-          if (job->u.id == t->objId)
+          if (job->transportCart == t->objId)
             goto next;
         }
         /* the building the cart stands in: up its owner chain */
@@ -5324,7 +5324,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
       }
       for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
            job = he_NextEvent()) {
-        if (job->u.id == car->objId)
+        if (job->cart == car->objId)
           break;
       }
       if (!job) {
@@ -5735,7 +5735,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
       }
       for (job = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ch->bld->id); job;
            job = he_NextEvent()) {
-        if (job->u.id == car->objId)
+        if (job->cart == car->objId)
           break;
       }
       if (!job) {

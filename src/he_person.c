@@ -4042,7 +4042,7 @@ void he_RunProtectionAsk(AIJOB *e) {
   AIBLD *b = 0, *home;
   AITIME now;
 
-  p = he_FindEvent(1, 1, e->u.id);
+  p = he_FindEvent(1, 1, e->protectionAskEvent);
   q = p;
   if (p != 0)
     b = gm_BuildQuery(1, 1, q->protectionVictim);

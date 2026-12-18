@@ -271,7 +271,7 @@ typedef struct
     LCCARTROW { /* 0xf0 bytes, a cart row of the transport window (ai_TransportWindow's 16) */
   AIOBJ *cart; /* 0x00, the cart, 0: a free row */
   AIJOB *
-      job; /* 0x04, its running transport order (event 0xf, AIJOB.u.id the cart's objId) */
+      job; /* 0x04, its running transport order (event 0xf, AIJOB.transportCart the cart's objId) */
   int selected; /* 0x08, picked for the buttons (a click on the cart picture toggles it) */
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */

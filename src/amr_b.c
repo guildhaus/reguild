@@ -1177,7 +1177,7 @@ found:
           ((bl->type == gb_HAUS && ok[0]) || (bl->type == gb_BUERGERHAUS && ok[1]) ||
            (bl->type == gb_VILLA && ok[2]) || (bl->type == gb_PALAZZO && ok[3]))) {
         for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j; j = he_NextEvent()) {
-          if (j->u.id == bl->id) {
+          if (j->bldId == bl->id) {
             int price = j->salePrice;
             if (lim < price) {
               int worth = gm_EquipmentValue(bl, bl->level);
@@ -1213,7 +1213,7 @@ found:
     for (bl = gm_BuildQuery(1, 6); o1->kind == 5 && bl; bl = gm_BuildNext()) {
       if ((unsigned char)ai_BTypesPtr[bl->type].kind == o1->ref) {
         for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j; j = he_NextEvent()) {
-          if (j->u.id == bl->id) {
+          if (j->bldId == bl->id) {
             int price = j->salePrice;
             if (lim < price) {
               int worth = gm_EquipmentValue(bl, bl->level);
@@ -1246,7 +1246,7 @@ int ai_ExecuteBuyBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s1->kind != 4)
     return 0;
   for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j != 0; j = he_NextEvent()) {
-    if (j->u.id == s1->ref)
+    if (j->bldId == s1->ref)
       break;
   }
   if (j == 0)

@@ -2166,15 +2166,15 @@ int ls_ReadEventTables(VFSFILE *f) {
           return 0;
       }
       if (rec->kind == HE_OBJEKT_BAUEN) {
-        LS_R(&rec->u, size2)
+        LS_R(&rec->cart, size2)
         rec->alwin = (char *)mem_Alloc(0x58, "f3_alwin_t:d");
       } else if (rec->kind == HE_GEBAEUDE_BAUEN) {
-        LS_R(&rec->u, size2)
+        LS_R(&rec->cart, size2)
         rec->idbc = -1;
         if (rec->stage == 6)
           rec->constructPlacing = 0;
       } else {
-        LS_R(&rec->u, size2)
+        LS_R(&rec->cart, size2)
       }
       if ((rec->opts & 8) != 0) {
         he_QuickList[he_QuickTop] = rec;

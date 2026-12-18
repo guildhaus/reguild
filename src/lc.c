@@ -339,7 +339,7 @@ int ai_ProductionWindow(AIBLD *bld) {
             job = ai_Chars[sv_MemberLines_list[i].chr].job;
             if (job != 0 && job->kind == HE_PRODUKTION && job->from == bld->id &&
                 (ai_Chars[sv_MemberLines_list[i].chr].flags1c8 & AI_CHF_SENT_HOME) == 0 &&
-                job->u.w.lo == ai_ProdColumns_arr[c].good)
+                job->prodGood == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }
           continue;
@@ -372,7 +372,7 @@ int ai_ProductionWindow(AIBLD *bld) {
         }
         for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
              job = he_NextEvent())
-          if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+          if (job->prodGood == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0 &&
             ai_ScriptQuery(0x20, bld, 0, ai_ProdColumns_arr[c].good) == 1) {
@@ -571,7 +571,7 @@ void ai_UpdateResourceColumns(int win, int part, int ncols, int unused) {
     } else {
       for (job = he_FindEvent(2, 0, HE_VORKOMMEN_SUCHEN, 3, bld->id); job != 0;
            job = he_NextEvent())
-        if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+        if (job->prodGood == ai_ProdColumns_arr[c].good)
           break;
     }
     if (job != 0 && (job->words14[0] != 0 || job->words14[1] != 0)) {
@@ -729,12 +729,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
     d2_Objs_ptr[ai_ProdColumns_arr[c].pic].icon = worst + 0x750;
     for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
          job = he_NextEvent())
-      if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+      if (job->prodGood == ai_ProdColumns_arr[c].good)
         break;
     if (job == 0)
       for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
            job = he_NextEvent())
-        if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+        if (job->prodGood == ai_ProdColumns_arr[c].good)
           break;
     if (job == 0 || (job->words14[0] == 0 && job->words14[1] == 0)) {
       if (ai_ProdColumns_arr[c].bar != -1) {
@@ -1311,12 +1311,12 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
     }
     for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
          job = he_NextEvent())
-      if (job->u.w.lo == slot->good)
+      if (job->prodGood == slot->good)
         break;
     if (job == 0)
       for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
            job = he_NextEvent())
-        if (job->u.w.lo == slot->good)
+        if (job->prodGood == slot->good)
           break;
     if (job == 0 || (job->words14[0] == 0 && job->words14[1] == 0)) {
       if (slot->check != -1)
@@ -3105,7 +3105,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             } else {
               job = ai_Chars[sv_MemberLines_list[i].chr].job;
               if (job != 0 && job->kind == HE_VORKOMMEN_SUCHEN && job->from == bld->id &&
-                  job->u.w.lo == ai_ProdColumns_arr[c].good)
+                  job->prodGood == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
           }
@@ -3135,7 +3135,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
           snd_PlayFavourComment();
           for (job = he_FindEvent(2, 0, HE_VORKOMMEN_SUCHEN, 3, bld->id); job != 0;
                job = he_NextEvent())
-            if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+            if (job->prodGood == ai_ProdColumns_arr[c].good)
               break;
           if (job == 0) {
             memset(&msg, 0, sizeof(msg));
@@ -3304,7 +3304,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
               break;
             job = ai_Chars[sv_MemberLines_list[i].chr].job;
             if (job != 0 && job->kind == HE_ABBAU && job->from == bld->id &&
-                job->u.w.lo == ai_ProdColumns_arr[c].good)
+                job->prodGood == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }
           continue;
@@ -3312,7 +3312,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
         snd_PlayFavourComment();
         for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
              job = he_NextEvent())
-          if (job->u.w.lo == ai_ProdColumns_arr[c].good)
+          if (job->prodGood == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0) {
           memset(&msg, 0, sizeof(msg));
@@ -3472,13 +3472,13 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
                 break;
               job = ai_Chars[sv_MemberLines_list[i].chr].job;
               if (job != 0 && job->kind == HE_PRODUKTION && job->from == bld->id &&
-                  job->u.w.lo == ai_ProdColumns_arr[c].good)
+                  job->prodGood == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
           } else {
             for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
                  job = he_NextEvent())
-              if (job->u.w.lo == ai_ProductionColumnSlots[c].good)
+              if (job->prodGood == ai_ProductionColumnSlots[c].good)
                 break;
             if (job == 0) {
               snd_PlayFavourComment();
@@ -9645,7 +9645,7 @@ typedef struct
     LCCARTROW { /* 0xf0 bytes, a cart row of the transport window (ai_TransportWindow's 16) */
   AIOBJ *cart; /* 0x00, the cart, 0: a free row */
   AIJOB *
-      job; /* 0x04, its running transport order (event 0xf, AIJOB.u.id the cart's objId) */
+      job; /* 0x04, its running transport order (event 0xf, AIJOB.transportCart the cart's objId) */
   int selected; /* 0x08, picked for the buttons (a click on the cart picture toggles it) */
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */

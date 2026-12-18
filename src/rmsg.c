@@ -876,7 +876,7 @@ int ai_MsgCartFillDropType22(G14MSG *m) {
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    o = gm_FindObjectInst(j->u.id);
+    o = gm_FindObjectInst(j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -930,7 +930,7 @@ int ai_MsgJobTime(G14MSG *m) {
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    o = gm_FindObjectInst(j->u.id);
+    o = gm_FindObjectInst(j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -985,7 +985,7 @@ int ai_MsgJobEndPlayerType24(G14MSG *m) {
   if (c == 0)
     return 1;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -1037,7 +1037,7 @@ int ai_MsgJobEndPayType25(G14MSG *m) {
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -1091,7 +1091,7 @@ int ai_MsgJobBothEndsType26(G14MSG *m) {
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -1134,7 +1134,7 @@ int ai_MsgJobBothEndsType27(G14MSG *m) {
   if (c == 0)
     return 1;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -1184,7 +1184,7 @@ int ai_MsgJobEndDateType29(G14MSG *m) {
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);
@@ -1236,7 +1236,7 @@ int ai_MsgJobEndValueType2a(G14MSG *m) {
   if (c == 0)
     return 1;
   for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
-    gm_FindById(0, &o, 0, j->u.id);
+    gm_FindById(0, &o, 0, j->transportCart);
     if (o != 0 && o->holderId == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
       gm_FindById(&w, 0, 0, j->id2);

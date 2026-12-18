@@ -2212,7 +2212,7 @@ void ai_TransportOrderDue(AIOBJ *cart) {
 
   ev = he_FindEvent(1, 0, HE_TRANSPORT);
   while (ev != 0) {
-    if (ev->u.id == cart->objId) {
+    if (ev->transportCart == cart->objId) {
       ev->end = ai_Time_rec;
       cm_SendExSetHE(-1, ev);
       return;
@@ -2495,7 +2495,7 @@ typedef struct
     LCCARTROW { /* 0xf0 bytes, a cart row of the transport window (ai_TransportWindow's 16) */
   AIOBJ *cart; /* 0x00, the cart, 0: a free row */
   AIJOB *
-      job; /* 0x04, its running transport order (event 0xf, AIJOB.u.id the cart's objId) */
+      job; /* 0x04, its running transport order (event 0xf, AIJOB.transportCart the cart's objId) */
   int selected; /* 0x08, picked for the buttons (a click on the cart picture toggles it) */
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */
@@ -2880,7 +2880,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     for (ev = he_FindEvent(2, 0, HE_TRANSPORT, 2, ai_PlayerId); ev != 0;
          ev = he_NextEvent())
       for (i = 0; i < 16; i++)
-        if (rows[i].cart != 0 && ev->u.id == rows[i].cart->objId)
+        if (rows[i].cart != 0 && ev->transportCart == rows[i].cart->objId)
           rows[i].job = ev;
 
     /* each row: its window, the goods controls, the escort and route controls */

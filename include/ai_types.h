@@ -1172,13 +1172,6 @@ typedef struct
                              domicile event 0x9b, he_NoEvent9bFor) the first partner's netId */
             int ownerCh; /* 0xac, of an event 0x24 / 0x32 the netId of the character it is for (ai_DecideChangeProfession
                             skips a character that has one; the promotion handlers find it with gm_FindChar) */
-            union {
-              int id; /* 0xac */
-              struct {
-                unsigned short lo; /* 0xac */
-                unsigned short hi; /* 0xae */
-              } w;
-            } u;
             unsigned short
                 orderGood; /* 0xac, of an order (event kind 2): the goods it makes (gm_UpdateTechTree) */
             unsigned char
@@ -1963,6 +1956,9 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       int protectionHome; /* 0xbc, the collector's building, which counts the money, -1: none */
       int protectionHomeRoom; /* 0xc0, the room object there the collector goes back to */
     };
+    struct { /* of the protection question event 0x63 (he_RunProtectionAsk) */
+      int protectionAskEvent; /* 0xac, the id of the protection money event 0x62 it answers (he_FindEvent(1, 1, id)) */
+    };
     struct { /* of the audit event 0x64 (he_StartAudit / he_RunAudit);
                 the one who ordered it is AIJOB.chr */
       int auditInspector; /* 0xac, the inspector figure's netId */
@@ -2464,6 +2460,17 @@ extern int declpad_aijob_14;
 extern int declpad_aijob_15;
 extern int declpad_aijob_16;
 extern int declpad_aijob_17;
+extern int declpad_aijob_18;
+extern int declpad_aijob_19;
+extern int declpad_aijob_20;
+extern int declpad_aijob_21;
+extern int declpad_aijob_22;
+
+
+
+
+
+
 
 
 
