@@ -1220,18 +1220,6 @@ typedef struct
           D3VECTOR
           reaperRot; /* 0xe0, its rotation angles (D3OBJECT.rotation) */
         };
-        struct
-        { /* 0xac, of the kind 6 sales-tour event (its run handler 0x554320, the
-             single-ware variant 0x554860); the personnel book posts 6 / 7 as its
-             hire requests (AIMSG.hireTitle / hireRows, ai_PersonnelBook) */
-          unsigned char
-              hireTitle; /* 0xac, the message's hireTitle: the title rank hired (of the hire event 7 the
-                            same byte is hireJob) */
-          char padad[3];
-          int tourCounters
-              [12]; /* 0xb0 .. 0xdc, the twelve ware counters it hands over one by one;
-                       ai_UpdateStaff counts the nonzero ones as staff already busy */
-        };
         struct { /* 0xac, of a six-group event 0x7d (its alloc handler 0x551d00, he_RunSixGroupEvent) */
           int grpMode; /* 0xac, the variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf; 1 also lets
                           the officials of level 6 / 9 send office messages) */
@@ -1253,13 +1241,6 @@ typedef struct
           int incomeTo; /* 0xc0, the object that batch goes to (cm_SendExSellObject's target) */
           float incomeRate;            /* 0xc4, (gm_MeanLiking - 0.5) * 0.25 */
           unsigned char incomeCounter; /* 0xc8, 0 at the start */
-        };
-        struct
-        { /* 0xac, of the bard event 0x6b (he.c's AIJOB.bard*; ai_BardWindow sells its song) */
-          unsigned short
-              bardRec; /* 0xac, the hmt record the song is about (hmt_GetRecord) */
-          unsigned short
-              bardTextOff; /* 0xae, its text offset (hmt_RecordTextId) */
         };
         struct
         { /* 0xac, of a production job 4 (lc.c ai_UpdateProdColumns shows its progress) */
@@ -1503,11 +1484,16 @@ typedef struct
           examPassNewJob; /* 0xb1, the job it gets (cm_SendSetJob): job - 1; 0 until the first run sets both */
     };
     struct
-    { /* of the customers event 6 (he_AllocHire / he_RunHireWorker);
-         the building is AIJOB.from */
-      char customersPadac[1]; /* 0xac: AIJOB.hireTitle */
+    { /* of the kind 6 sales-tour / customers event (he_AllocHire / he_RunHireWorker; its run
+         handler 0x554320, the single-ware variant 0x554860); the personnel book posts 6 / 7 as
+         its hire requests (AIMSG.hireTitle / hireRows, ai_PersonnelBook); the building is AIJOB.from */
+      unsigned char
+          hireTitle; /* 0xac, the message's hireTitle: the title rank hired (of the hire event 7 the
+                        same byte is hireJob) */
       char customersPadad[3];
-      char customersPadb0[48]; /* 0xb0: AIJOB.tourCounters */
+      int tourCounters
+          [12]; /* 0xb0 .. 0xdc, the twelve ware counters it hands over one by one;
+                   ai_UpdateStaff counts the nonzero ones as staff already busy */
       int customersTarget; /* 0xe0, the objId the customer walks to, -1: the building's main object */
       int customersSlot;   /* 0xe4, the spawn's send slot, -1 none */
       int customersPerson; /* 0xe8, the netId of the spawned customer */
@@ -1846,10 +1832,12 @@ typedef struct
       int skillUpLevel; /* 0xb0, its new level: below 6 the news 0x16e6 + level, else the skill's master news */
       int skillUpVariant; /* 0xb4, one of six texts per skill (random(6), its init) */
     };
-    struct { /* of the bard event (its init he_StartBard, run handler
-                he_RunBard) */
-      char bardPadac[2]; /* 0xac: AIJOB.bardRec */
-      char bardPadae[2]; /* 0xae: AIJOB.bardTextOff */
+    struct { /* of the bard event 0x6b (its init he_StartBard, run handler
+                he_RunBard; ai_BardWindow sells its song) */
+      unsigned short
+          bardRec; /* 0xac, the hmt record the song is about (hmt_GetRecord) */
+      unsigned short
+          bardTextOff; /* 0xae, its text offset (hmt_RecordTextId) */
       char bardPadb0[4];
       int bardScript; /* 0xb4, the id of the bard's script (barde_create.esc), -1: none */
     };
@@ -2447,6 +2435,15 @@ extern int declpad_aijob_38;
 extern int declpad_aijob_39;
 extern int declpad_aijob_40;
 extern int declpad_aijob_41;
+extern int declpad_aijob_42;
+extern int declpad_aijob_43;
+extern int declpad_aijob_44;
+extern int declpad_aijob_45;
+extern int declpad_aijob_46;
+extern int declpad_aijob_47;
+extern int declpad_aijob_48;
+
+
 
 
 
