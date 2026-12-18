@@ -253,7 +253,7 @@ typedef struct
   int control; /* 0x0, the row's text control (d2_GetWinObj) */
   AIJOB *sale; /* 0x4, the building's sale event (kind 0x1b) */
   AIBLD *bld;  /* 0x8, the building */
-  int flags; /* 0xc, its flags5aw when the row was built (a change rebuilds the list) */
+  int flags; /* 0xc, its flags5a when the row was built (a change rebuilds the list) */
 } LCSALEROW;
 
 /* unit split: the definitions of lc the functions of townwin use */
@@ -312,13 +312,13 @@ void ai_BuyBuildingWindow(void) {
             io_PrintText(TXT_MN_GEBAEUDE_EVENT_ZU_VERKAUFEN + 1,
                          b->type + 0x427, b->owner, b, sale->salePrice));
         rows[n].bld = b;
-        rows[n].flags = b->flags5aw;
+        rows[n].flags = b->flags5a;
         n++;
       }
       rebuild = 0;
     }
     for (i = 0; i < n; i++) {
-      if (rows[i].flags != rows[i].bld->flags5aw) {
+      if (rows[i].flags != rows[i].bld->flags5a) {
         rebuild = 1;
         break;
       }

@@ -2754,7 +2754,7 @@ void lc_PlayerInJail(void) {
   if (b != 0) {
     it = gm_BuildQuery(1, 5, gt_DIEBESGILDE);
     while (it != 0) {
-      if (it->victimId == ai_Chars[ai_PlayerId].netId)
+      if (it->hostage == ai_Chars[ai_PlayerId].netId)
         break;
       it = gm_BuildNext();
     }
@@ -8939,7 +8939,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
   type = &ai_BTypesPtr[b->type];
   cls = gm_BuildingClass(b->type);
   perm = gm_PermissionBits(ai_PlayerId, b, 0, 0);
-  if ((b->flags5aw & 0x400) != 0)
+  if ((b->flags5a & 0x400) != 0)
     return 0;
   if ((ai_GameFlags & GAME_TUTORIAL) != 0 ||
       (ai_Chars[ai_PlayerId].heldRounds > 0 &&
@@ -9584,7 +9584,7 @@ typedef struct
   int control; /* 0x0, the row's text control (d2_GetWinObj) */
   AIJOB *sale; /* 0x4, the building's sale event (kind 0x1b) */
   AIBLD *bld;  /* 0x8, the building */
-  int flags; /* 0xc, its flags5aw when the row was built (a change rebuilds the list) */
+  int flags; /* 0xc, its flags5a when the row was built (a change rebuilds the list) */
 } LCSALEROW;
 
 /* unit split: the declarations that moved to townwin (copies: drop what lc does not use) */

@@ -4000,7 +4000,7 @@ void he_RunGang(AIJOB *e) {
       sum = gm_PlayerFactor(sum, ai_OwnPlayer);
       amt = (int)((gm_BuildingSkill(s, 1, 1) * 0.01f + 1.0f) * sum);
       cm_SendMoveGoodsUnchecked(leader->netId, -1, ai_OwnPlayer, amt);
-      s->roundSums[0] += amt;
+      s->roundIncome += amt;
       if (leader->kind == AICHAR_PLAYER) {
         fin = gm_PlayerRecord(leader);
         if (fin != 0)
@@ -4093,13 +4093,13 @@ void he_RunProtectionAsk(AIJOB *e) {
       q->protectionAnswer = 1;
       p->end = now;
       cm_SendExSetHE(3, p);
-      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x100, 0);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0x100, 0);
       cm_SendMoveGoodsUnchecked(ai_Chars[p->chr].netId,
                                 ai_Chars[b->owner].netId, 0,
                                 q->protectionAmount);
       if (q->protectionHome != -1) {
         home = gm_BuildQuery(1, 1, q->protectionHome);
-        home->roundSums[0] += q->protectionAmount;
+        home->roundIncome += q->protectionAmount;
       }
     } else if (d2_ClickId == 1) {
       e->stage = 3;
@@ -4150,7 +4150,7 @@ void he_RunProtection(AIJOB *e) {
   c = gm_FindChar(e->protectionCollector);
   if (e->stage == -1 || e->stage == -2) {
     if (b != 0 && (e->opts & 2) != 0)
-      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 0x100);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0, 0x100);
     he_FreeEvent(e);
     return;
   }
@@ -4207,7 +4207,7 @@ void he_RunProtection(AIJOB *e) {
     e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, util_Random(0x10) + 2, 0);
     e->stage = 3;
-    if ((b->flags5aw & 0x100) != 0)
+    if ((b->flags5a & 0x100) != 0)
       e->protectionAnswer = 2;
     else if (ai_Chars[b->owner].sel != 0xb &&
              !(ai_Chars[b->owner].mood[11][2] * 0.001f > util_RandomF()))
@@ -4218,13 +4218,13 @@ void he_RunProtection(AIJOB *e) {
     return;
   case 3:
     if (e->protectionAnswer == 1) {
-      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x100, 0);
+      cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0x100, 0);
       cm_SendMoveGoodsUnchecked(ai_Chars[e->chr].netId,
                                 ai_Chars[b->owner].netId, 0,
                                 e->protectionAmount);
       if (e->protectionHome != -1) {
         home = gm_BuildQuery(1, 1, e->protectionHome);
-        home->roundSums[0] += e->protectionAmount;
+        home->roundIncome += e->protectionAmount;
       }
       e->end = ai_Time_rec;
       e->start = ai_Time_rec;
@@ -4285,7 +4285,7 @@ void he_StartAudit(AIJOB *e) {
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 2, 0);
   if (b != 0)
-    cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5aw), 2, 0x800, 0);
+    cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0x800, 0);
 }
 /* 0x54ba20, a Ghidra miss: the run handler of the audit event 0x64 ("BetriebsPr\xfc" "fung", AIJOB.audit*: the
    inspector +0xac checks the building +0xb0 for the character AIJOB.chr). A freed event, a gone inspector or
@@ -5006,7 +5006,7 @@ int he_FindGuestInn(AICHAR *rec, HEINN *tab, int *out) {
 #define HE_INN_GUEST(r)                                                        \
   {                                                                            \
     cm_BeginFieldBlock((r).inn, (r).inn->id);                                  \
-    cm_AddFieldValues(2, 1, (char *)&(r).inn->inn.guests - cm_FieldObject,     \
+    cm_AddFieldValues(2, 1, (char *)&(r).inn->guests - cm_FieldObject,     \
                       &guests);                                                \
     cm_SendFieldDeltas();                                                      \
   }
@@ -5021,9 +5021,9 @@ int he_FindGuestInn(AICHAR *rec, HEINN *tab, int *out) {
     cm_SendMoveGoodsUnchecked(ai_Chars[(r).inn->owner].netId, -1,              \
                               ai_OwnPlayer, price);                            \
     cm_BeginFieldBlock((r).inn, (r).inn->id);                                  \
-    cm_AddFieldValues(4, 1, (char *)&(r).inn->inn.takings - cm_FieldObject,    \
+    cm_AddFieldValues(4, 1, (char *)&(r).inn->takings - cm_FieldObject,    \
                       &price);                                                 \
-    cm_AddFieldValues(2, 1, (char *)&(r).inn->inn.served - cm_FieldObject,     \
+    cm_AddFieldValues(2, 1, (char *)&(r).inn->served - cm_FieldObject,     \
                       &guests);                                                \
     cm_SendFieldDeltas();                                                      \
     cm_EndGroup("SIM_WIRTSHAUS");                                              \

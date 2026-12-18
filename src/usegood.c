@@ -227,7 +227,7 @@ typedef struct
   int control; /* 0x0, the row's text control (d2_GetWinObj) */
   AIJOB *sale; /* 0x4, the building's sale event (kind 0x1b) */
   AIBLD *bld;  /* 0x8, the building */
-  int flags; /* 0xc, its flags5aw when the row was built (a change rebuilds the list) */
+  int flags; /* 0xc, its flags5a when the row was built (a change rebuilds the list) */
 } LCSALEROW;
 void ai_OpenAmountKindMenu(void);
 void ai_OpenAgendaMenu(void);
@@ -2049,7 +2049,7 @@ done:
 /* 0x5d2e80, the use callback of the Domizil good 0x2b2 (the heating, the +0x14 pointer of the table entry
    0x62c8f0): a kind 6 character picks the building on the map (0x5b2180 (1, cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], 0, 0),
    cfg = 0x410 flags, the 0xa0400300 filter, mode 1, kind 4), every other kind takes the use's target
-   (0x502020). Then the building's flags5aw bit 0x2000 (the heating, cleared at the round settlement) is set
+   (0x502020). Then the building's flags5a bit 0x2000 (the heating, cleared at the round settlement) is set
    with 0x4c4a60 (id, 0x5a, 2, 0x2000, 0). Returns 1 (0 without a building). */
 
 int ai_UseGoodHeatBuilding(AICHAR *ch, G8USE *use) {
@@ -2070,7 +2070,7 @@ int ai_UseGoodHeatBuilding(AICHAR *ch, G8USE *use) {
   }
   if (bld == 0)
     return 0;
-  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x2000, 0);
+  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0x2000, 0);
   return 1;
 }
 /* 0x5d2f20, the use callback of the Domizil record 49 (0x62c97c, the text id 0x2b7, the value 0x10e0):
@@ -2091,7 +2091,7 @@ int ai_UseEventGood(AICHAR *ch, G8USE *use) {
 /* 0x5d2f90, the use callback of the Domizil good 0x298 (the twin of the heating good 0x2b2, the +0x14
    pointer of the table entry 0x62c864): a kind 6 character picks the building on the map (0x5b2180 (1,
    cfg, "", 0, 0), cfg = 0x410 flags, the 0xa0747980 filter, mode 1, kind 4), every other kind
-   takes the use's target (0x502020). Then the building's flags5aw bit 0x1000 (0.1 more staff factor in
+   takes the use's target (0x502020). Then the building's flags5a bit 0x1000 (0.1 more staff factor in
    gm_StaffFactor, cleared at the round settlement) is set with 0x4c4a60 (id, 0x5a, 2, 0x1000, 0). Returns
    1 (0 without a building). */
 
@@ -2115,7 +2115,7 @@ int ai_UseGoodStaffBonus(AICHAR *ch, G8USE *use) {
     if (bld == 0)
       return 0;
   }
-  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x1000, 0);
+  cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0x1000, 0);
   return 1;
 }
 /* 0x5d3030, the use callback of the Domizil record 43 (0x62c8d4, the text id 0x29c): picks the target character,

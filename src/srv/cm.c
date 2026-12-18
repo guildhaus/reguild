@@ -674,7 +674,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   if (b == 0)
     return 1;
   srv_Conns[m->sender].lastBuildingId = b->id;
-  b->flags5aw = m->build.flags;
+  b->flags5a = m->build.flags;
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, sizeof(b->kindData));
   if (s != 0) {
@@ -1127,7 +1127,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   v = (int)(gm_ItemPrice(m->make.item, 100) * n);
   b = gm_ObjectBuilding(y);
   if (b != 0)
-    b->roundSums[0] += v;
+    b->roundIncome += v;
   st = gm_FindGoods(ai_OwnPlayer, m->make.item);
   if (st != 0)
     st->daily[0] += g->batch * n;
@@ -1912,7 +1912,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   if (b == 0)
     return 1;
   t = &ai_BTypesPtr[b->type];
-  if (t->cap247 >= t->maxLevel) {
+  if (t->level >= t->maxLevel) {
     err_Message("cm_ExSetGebUpgrade(): already highest level");
     return 1;
   }

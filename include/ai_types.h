@@ -2484,7 +2484,7 @@ typedef struct AIFIN { /* what gm_PlayerRecord finds for a character */
   int ransomTakings; /* 0x20, the ransoms its character took as a thieves' guild master (he_RunRansomDemand
                         adds them; text 0x2010, rolled into missionMoney[2]) */
   int madeValue; /* 0x24, the price value of the goods its workshops made (cm.c 0x4c78c0 adds it
-                    with the building's AIBLD.roundSums[0]) */
+                    with the building's AIBLD.roundIncome) */
   int spyPaid; /* 0x28, the money the player paid to the cabinet's spies (ai_CabinetSpyWindow adds each payment) */
   int missionMoney
       [5]; /* 0x2c .. 0x3f, the money statistics: the round report (main_RoundReport) adds the

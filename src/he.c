@@ -1444,7 +1444,7 @@ void he_TopUpCharMoney(void) {
 #define HE_OFFER_FOUND(group)                                                  \
   do {                                                                         \
     amt = gm_EquipmentValue(b, 100) * 2;                                       \
-    title = gm_TitleNumber(group, bt->cap247 * 2 - 1);                         \
+    title = gm_TitleNumber(group, bt->level * 2 - 1);                         \
   } while (0)
 
 /* the offer without a building: twice the value of the building kind bk, the title (group, rank) */
@@ -2105,25 +2105,25 @@ void he_InnReport(void) {
       none = 0;
       noneW = 0;
       if (AICHAR_IS_HUMAN(ai_Chars[owner].kind) &&
-          b->inn.guests > 0) {
-        served = b->inn.served;
-        guests = b->inn.guests;
+          b->guests > 0) {
+        served = b->served;
+        guests = b->guests;
         if ((double)served / guests < 0.5) {
-          txt_Format(buf1, TXT_MN_VERZEHR_EVENT, b, guests, b->inn.takings);
+          txt_Format(buf1, TXT_MN_VERZEHR_EVENT, b, guests, b->takings);
           he_MessageBoxQuickjump(ai_Chars[b->owner].netId, -1, buf1, 0, 0x5fc,
                                  b->id, -1, 0, "_NACHRICHTEN_HS_82");
         } else {
-          txt_Format(buf2, TXT_MN_VERZEHR_ERGEBNIS, b, guests, b->inn.takings);
+          txt_Format(buf2, TXT_MN_VERZEHR_ERGEBNIS, b, guests, b->takings);
           he_MessageBoxQuickjump(ai_Chars[b->owner].netId, -1, buf2, 0, 0x5fc,
                                  b->id, -1, 0, "");
         }
       }
       cm_BeginFieldBlock(b, b->id);
-      cm_AddFieldDelta(4, 1, (char *)&b->inn.lastTakings - cm_FieldObject,
-                       &b->inn.takings);
-      cm_AddFieldDelta(4, 1, (char *)&b->inn.takings - cm_FieldObject, &none);
-      cm_AddFieldDelta(2, 1, (char *)&b->inn.served - cm_FieldObject, &noneW);
-      cm_AddFieldDelta(2, 1, (char *)&b->inn.guests - cm_FieldObject, &noneW);
+      cm_AddFieldDelta(4, 1, (char *)&b->lastTakings - cm_FieldObject,
+                       &b->takings);
+      cm_AddFieldDelta(4, 1, (char *)&b->takings - cm_FieldObject, &none);
+      cm_AddFieldDelta(2, 1, (char *)&b->served - cm_FieldObject, &noneW);
+      cm_AddFieldDelta(2, 1, (char *)&b->guests - cm_FieldObject, &noneW);
       cm_SendFieldDeltas();
     }
   }

@@ -227,11 +227,11 @@ int ls_ReadBuildings(VFSFILE *f) {
     if (ls_Version < 0x10032)
       LS_R(&dummy, 4)
     if (ls_Version >= 0x10057) {
-      LS_R(&b->roundSums[0], 4)
-      LS_R(&b->roundSums[1], 4)
-      LS_R(&b->roundSums[2], 4)
+      LS_R(&b->roundIncome, 4)
+      LS_R(&b->round51, 4)
+      LS_R(&b->roundInterest, 4)
     }
-    LS_R(&b->flags5aw, 2)
+    LS_R(&b->flags5a, 2)
     LS_R(&b->level, 1)
     c = b->type;
     if (c == gb_WALDSTUECK) {

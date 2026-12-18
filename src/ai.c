@@ -349,7 +349,7 @@ void ai_MasterUpdate(AICHAR *c) {
           }
           if (gm_BuildingClass(b->type) != 6 && !found) {
             v = b->type;
-            cm_SendHire(b, AICHAR_FOREMAN, ai_BTypesPtr[v].title2, ai_BTypesPtr[v].jobBytes);
+            cm_SendHire(b, AICHAR_FOREMAN, ai_BTypesPtr[v].title2, ai_BTypesPtr[v].jobs[0]);
             sprintf(buf,
                     "%li:%02li - %s stellt Meister f\xfc"
                     "r '%s' ein",
@@ -4075,7 +4075,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
    set, it tells the owner (message 0x32 from the building) the titled characters of the building whose job days
    (v174) have reached 4, counts the building's titled characters plus the nonzero ware counters of its kind 6
    sales-tour event, and hires a title-1 worker (message 6 from the building, arg[1] 1, arg[0] the type's title byte
-   k230) when the count is below the type's k231 + k232 - the existing staff (flags1c8 bit 8), the master's budget
+   title2) when the count is below the type's k231 + k232 - the existing staff (flags1c8 bit 8), the master's budget
    and a random 0x48 roll permitting; the hire costs gm_JobCost(owner, type, -1, 1), taken from the master's budget */
 
 void ai_UpdateStaff(AICHAR *ch) {
@@ -4152,7 +4152,7 @@ void ai_UpdateStaff(AICHAR *ch) {
           gm_IsHomeType(ch->bld);
           msg.amount[1] = -1;
           msg.hireFlag = 1;
-          msg.hireTitle = ai_BTypesPtr[ch->bld->type].k230;
+          msg.hireTitle = ai_BTypesPtr[ch->bld->type].title2;
           cm_SendLongMessage(&msg);
           ch->budget -= v;
         }
@@ -4256,13 +4256,13 @@ void ai_BuyUpgrade(AICHAR *ch) {
   for (i = 0; i < bt->nslots; i++) {
     if (ret)
       break;
-    if ((bt->slot[i] & 0x7fff) != 0) {
-      g = &ai_Goods[bt->slot[i] & 0x7fff];
+    if ((bt->objs[i] & 0x7fff) != 0) {
+      g = &ai_Goods[bt->objs[i] & 0x7fff];
       if (g->type == 2 || g->type == 6)
-        first = bt->slot[i] & 0x7fff;
+        first = bt->objs[i] & 0x7fff;
       else if (first != 0xfd &&
-               !gm_Query(ch->bld->objList, 2, 6, 0, bt->slot[i] & 0x7fff))
-        ret = bt->slot[i] & 0x7fff;
+               !gm_Query(ch->bld->objList, 2, 6, 0, bt->objs[i] & 0x7fff))
+        ret = bt->objs[i] & 0x7fff;
     }
   }
   if (!ret) {
@@ -4273,13 +4273,13 @@ void ai_BuyUpgrade(AICHAR *ch) {
     for (; i < bt->nslots; i++) {
       if (ret)
         break;
-      if ((bt->slot[i] & 0x7fff) != 0) {
-        g = &ai_Goods[bt->slot[i] & 0x7fff];
+      if ((bt->objs[i] & 0x7fff) != 0) {
+        g = &ai_Goods[bt->objs[i] & 0x7fff];
         if (g->type == 2 || g->type == 6)
-          first = bt->slot[i] & 0x7fff;
+          first = bt->objs[i] & 0x7fff;
         else if (first == 0xfd &&
-                 !gm_Query(ch->bld->objList, 2, 6, 0, bt->slot[i] & 0x7fff))
-          ret = bt->slot[i] & 0x7fff;
+                 !gm_Query(ch->bld->objList, 2, 6, 0, bt->objs[i] & 0x7fff))
+          ret = bt->objs[i] & 0x7fff;
       }
     }
     if (!ret)
@@ -4979,7 +4979,7 @@ void ai_MeisterBewaffnen(AICHAR *ch, AIOBJ *b) {
    belong to this building, counts them (n) and the 0x136 transporters (n136), and for each cart that no job 11
    (building) or 15 (owner) already targets it walks the cart's +6 owner chain (gm_FindById) up to a building;
    a cart that belongs to another building gets the move message 0xf to that building. Then, for a kind-9 master,
-   it buys a transporter (0x134 / 0x135 / 0x136) when the counts, the cap247 limit, the budget (twice the item
+   it buys a transporter (0x134 / 0x135 / 0x136) when the counts, the type level limit, the budget (twice the item
    price), the 1-in-0x2ee roll and the flags1c8 bit 8 allow it, and sets flags1c8 bit 8; on an even hour the
    flag 0x80 is cleared only. */
 
@@ -5064,7 +5064,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
       if (!n136) {
         if (ch->flags1c8 & AI_CHF_MASTER_DONE)
           return;
-        if (n >= bt->cap247)
+        if (n >= bt->level)
           return;
         if (util_Random(0x2ee) >= 2)
           return;
@@ -5083,7 +5083,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
       } else {
         if (ch->flags1c8 & AI_CHF_MASTER_DONE)
           return;
-        if (n >= bt->cap247)
+        if (n >= bt->level)
           return;
         if (util_Random(0x2ee) >= 2)
           return;
@@ -5120,7 +5120,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
         return;
       if (ch->flags1c8 & AI_CHF_MASTER_DONE)
         return;
-      if (n >= bt->cap247)
+      if (n >= bt->level)
         return;
       if (util_Random(0x2ee) >= 2)
         return;

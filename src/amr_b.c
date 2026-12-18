@@ -1310,7 +1310,7 @@ found:
   if (o1->kind == 0) {
     h = p->bld2;
     if (h != 0 && ai_BTypesPtr[h->type].kind == gt_WOHNUNG && (h->flags5a & 0x41) == 0) {
-      t = ai_BTypesPtr[h->type].cap247;
+      t = ai_BTypesPtr[h->type].level;
       if (t < 2 || t == gb_ARBEITERUNTERKUNFT_GROSS) {
         int price;
 
@@ -3884,8 +3884,8 @@ int ai_DecideMayor(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     if (k == 0 || ai_BTypesPtr[rec->type].kind != gt_PERSONALWOHNUNG)
       continue;
     fl =
-        rec->flags5aw; /* the original tests fl again below (no threading of the first test) */
-    if (rec->flags5aw & 0x45)
+        rec->flags5a; /* the original tests fl again below (no threading of the first test) */
+    if (rec->flags5a & 0x45)
       continue;
     lvl = rec->level;
     if (lvl < 0x50 && (best == 0 || best->level > lvl))
@@ -4560,7 +4560,7 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       own = &ai_lpBuildings[j];
       if (own->type != 0 && own->owner == p->id &&
           ((1 << ai_BTypesPtr[own->type].kind) & AI_CREDIT_KINDS) &&
-          own->budget < lim[ai_BTypesPtr[own->type].cap247])
+          own->budget < lim[ai_BTypesPtr[own->type].level])
         break;
       i--;
       j = (j + lim[0]) % 0x100;
@@ -4937,7 +4937,7 @@ int ai_ExecuteStammtisch(AICHAR *p, AIARG *s1, AIARG *s2) {
   return 0;
 }
 /* 0x49fc90, decide callback of "Zunft Preismanipulation" (0x36): a mayor whose bonus step is 1 counts, per job
-   group 1..7, the workshop levels (AI_WORKSHOP_KINDS, cap247) of all owners and its own, and the best type; scores
+   group 1..7, the workshop levels (AI_WORKSHOP_KINDS, AIBTYPE.level) of all owners and its own, and the best type; scores
    each group by its prices (ai_GroupPrices) and its share, then pushes the prices of the lowest-scored group
    (o1->ref = group, o1->arg2 = -1 down / +1 up) */
 
@@ -4976,11 +4976,11 @@ int ai_DecidePriceManipulation(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
             g <= 7) {
           g--;
           if (b->owner == p->id)
-            own[g] += bt->cap247;
-          all[g] += bt->cap247;
+            own[g] += bt->level;
+          all[g] += bt->level;
           if (best[g] == 0)
             best[g] = b->type;
-          else if (bt->cap247 > ai_BTypesPtr[best[g]].cap247)
+          else if (bt->level > ai_BTypesPtr[best[g]].level)
             best[g] = b->type;
         }
       }
@@ -5477,7 +5477,7 @@ int ai_DecideUpgradeGuild(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   t = &ai_BTypesPtr[bl->type];
   if (bl->flags5a & 0x45)
     return 0;
-  if (t->cap247 >= t->maxLevel)
+  if (t->level >= t->maxLevel)
     return 0;
   n = bl->type + 1;
   amt = (int)(gm_BuildingKindValue(n) * 0.4f);

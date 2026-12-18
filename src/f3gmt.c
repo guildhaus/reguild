@@ -2071,10 +2071,10 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   case gb_SCHAENKE:
   case gb_WIRTSHAUS:
   case gb_GASTHAUS:
-    b->inn.takings = 0;
-    b->inn.guests = 0;
-    b->inn.served = 0;
-    b->inn.lastTakings = 0;
+    b->takings = 0;
+    b->guests = 0;
+    b->served = 0;
+    b->lastTakings = 0;
     break;
   case gb_SCHMUGGLERLOCH:
   case gb_UNTERSCHLUPF:
@@ -2697,7 +2697,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
     gm_AddTime(&j->end, 0, 0, 1);
     j->exSlot = cm_SendExSetHE(-1, job);
   }
-  cm_SendSetField(bl->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 2);
+  cm_SendSetField(bl->id, AI_FIELD(AIBLD, flags5a), 2, 0, 2);
   cm_EndGroup("buy_building");
 }
 /* 0x5031b0, "gm_AllocRaum": creates the room object n of the building b with its sub-objects: the object list of the building kind (the words at +0x23, 0x40 of them) after n, up to the next room (goods kind 2 / 6) or the 0 end, the words with the top bit set; the room's first object 0x2a gets the count 2, the building as owner and the capacities +0x23d / +0x23e of the kind (at least 2; the kind's +0x23f alone when only it is set), its object 0x116 (kind 6) the same with the room as owner and at least 6; a market stall (0x92 .. 0x97, 0x2db) also makes its store room ob_LAGERFLAECHE_ALLGEMEIN (capacity 0xc, count 3) and an object 0xff holding up to 0x10 goods of the template gm_DefaultStock that the own player's stock records give to this stall kind. Returns the room, 0 without tables or room for 0x40 more objects */
@@ -5886,11 +5886,11 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
       }
     }
     out[3] = sum;
-    out[0x12] = bld->roundSums[0];
+    out[0x12] = bld->roundIncome;
     cost = sum;
     if (*kind == 5) {
-      out[10] = bld->roundSums[2];
-      income = bld->roundSums[2];
+      out[10] = bld->roundInterest;
+      income = bld->roundInterest;
     }
     if (*kind == 7) {
       o = gm_Query(bld->objList, 2, 6, 0, ob_SPENDENKAESTCHEN);
@@ -5907,8 +5907,8 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
       out[0xe] += bld->daySum;
       income += out[0xd] + out[0xe];
     } else if (*kind == 0x16) {
-      income += bld->inn.lastTakings;
-      out[0x13] = bld->inn.lastTakings;
+      income += bld->lastTakings;
+      out[0x13] = bld->lastTakings;
     }
   }
   out[0x10] = cost;
@@ -6541,7 +6541,7 @@ int gm_BuildingEvents(unsigned owner, AIBLD *b, int c, AIJOB **out) {
   }
   return n;
 }
-/* 0x50a250, the credit offers of the bank b to the person p: up to cnt offers (amount, term 2 .. 7, interest) written to out; returns 3, or 0 when b has no owner, p or cnt is 0 or the bank already has 9 credits running (gm_BuildingEvents). A player (kind 6) gets the bank's kept offers (AIBLD.credits) while one of them is taken (-1) or within the bank's money (gm_SumSlotAmounts); before day 6 a bank of a computer owner tops its money up to 0.2 of the player's worth (at most 64000, cm_SendMoveGoods). New offers: at most worth (gm_GetWorth) x 0.3 (0.6 / 0.45 for the orders 0xf / 0xb of ord_DispatchOrder) and half the bank's money, each 70 .. 100 % of it (the first 1/4, the second 1/2); the interest lies between 0.7 and 1.5 of the bank's v65 by the term, less (liking - 50) / 20 (gm_Liking) for a player or a computer player at a computer bank; a player's offers are kept */
+/* 0x50a250, the credit offers of the bank b to the person p: up to cnt offers (amount, term 2 .. 7, interest) written to out; returns 3, or 0 when b has no owner, p or cnt is 0 or the bank already has 9 credits running (gm_BuildingEvents). A player (kind 6) gets the bank's kept offers (AIBLD.credits) while one of them is taken (-1) or within the bank's money (gm_SumSlotAmounts); before day 6 a bank of a computer owner tops its money up to 0.2 of the player's worth (at most 64000, cm_SendMoveGoods). New offers: at most worth (gm_GetWorth) x 0.3 (0.6 / 0.45 for the orders 0xf / 0xb of ord_DispatchOrder) and half the bank's money, each 70 .. 100 % of it (the first 1/4, the second 1/2); the interest lies between 0.7 and 1.5 of the bank's AIBLD.interest by the term, less (liking - 50) / 20 (gm_Liking) for a player or a computer player at a computer bank; a player's offers are kept */
 
 int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
   AIBLD *bank = b;
@@ -7792,7 +7792,7 @@ int gm_Homeless(AICHAR *c) {
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++) {
     if (b->type != 0 && ai_BTypesPtr[b->type].kind == gt_DIEBESGILDE &&
-        b->ownerNetId == (int)c->netId)
+        b->hostage == (int)c->netId)
       return 0;
     b++;
   }
@@ -7811,7 +7811,7 @@ float gm_JobCost(AICHAR *c, int k, int a, int b) {
 /* 0x50cdc0, the staff factor of the building b with the workers ids[0 .. n - 1]: the mean gm_HealthRatio of the
    workers plus the mean of 0.3 for each whose title suits the building's type, times the sum of 1 + 1% of the
    building's skill (gm_BuildingSkill kind 1), the owner's (or master's) skill 1 / 1008 for a player character,
-   0.1 for the flag 0x1000 of flags5aw, (the workers' mean liking of the owner - 0.5) / 4 and (workRate - 2) / 10 */
+   0.1 for the flag 0x1000 of flags5a, (the workers' mean liking of the owner - 0.5) / 4 and (workRate - 2) / 10 */
 
 float gm_StaffFactor(AIBLD *b, int n, int *ids) {
   AIBLD *bld = b;
@@ -7854,7 +7854,7 @@ float gm_StaffFactor(AIBLD *b, int n, int *ids) {
     }
   }
   opinion = (gm_MeanLiking(bld->owner, n, ids) - 0.5) * 0.25;
-  if ((bld->flags5aw & 0x1000) != 0)
+  if ((bld->flags5a & 0x1000) != 0)
     f = f + 0.1f;
   f = opinion + f + (bld->workRate - 2) * 0.1;
   return (fit + health) * f;

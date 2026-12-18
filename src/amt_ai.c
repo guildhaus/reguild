@@ -603,7 +603,7 @@ int ai_CanBuildType(int a, AICHAR *p, int b, AIARG *s1, AIARG *s2, int f) {
   k = s1->ref;
   if (ai_BTypesPtr[k].kind == gt_WOHNUNG) {
     h = p->bld2;
-    if (h != 0 && ai_BTypesPtr[h->type].cap247 >= ai_BTypesPtr[k].cap247 &&
+    if (h != 0 && ai_BTypesPtr[h->type].level >= ai_BTypesPtr[k].level &&
         ai_BTypesPtr[h->type].kind == gt_WOHNUNG)
       return 0;
     if (k == 4) {
@@ -705,7 +705,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
   t = &ai_BTypesPtr[b->type];
   cart = 0;
   for (i = 0; i < t->nslots; i++) {
-    g = &ai_Goods[t->slot[i] & 0x7fff];
+    g = &ai_Goods[t->objs[i] & 0x7fff];
     if (g->type == '!')
       continue;
     if (g->type == 2 || g->type == 6) {
@@ -715,7 +715,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
       for (o = gm_Query(b->objList, 1, 4, 2); o != 0; o = gm_QueryNext()) {
         if (o->id != ob_AUSSEN_RAUM)
           n++;
-        if (o->id == (t->slot[i] & 0x7fff)) {
+        if (o->id == (t->objs[i] & 0x7fff)) {
           list = o->list;
           found = 1;
           cart = o;
@@ -728,7 +728,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
       while (1) {
         if (!o)
           break;
-        if (o->id == (t->slot[i] & 0x7fff)) {
+        if (o->id == (t->objs[i] & 0x7fff)) {
           list = o->list;
           found = 1;
           cart = o;
@@ -739,12 +739,12 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
       if (n >= (unsigned char)t->name[0x20] || found)
         continue;
     }
-    if (gm_Query(list, 1, 0, t->slot[i] & 0x7fff) == 0 &&
-        (t->slot[0x40 + 2 * i] == 0 ||
-         gm_Query(list, 1, 0, t->slot[0x40 + 2 * i]) != 0) &&
-        (t->slot[0x41 + 2 * i] == 0 ||
-         gm_Query(list, 1, 0, t->slot[0x41 + 2 * i]) != 0)) {
-      *item = t->slot[i] & 0x7fff;
+    if (gm_Query(list, 1, 0, t->objs[i] & 0x7fff) == 0 &&
+        (t->parents[i][0] == 0 ||
+         gm_Query(list, 1, 0, t->parents[i][0]) != 0) &&
+        (t->parents[i][1] == 0 ||
+         gm_Query(list, 1, 0, t->parents[i][1]) != 0)) {
+      *item = t->objs[i] & 0x7fff;
       if (cart != 0) {
         *obj = cart->objId;
         return 1;

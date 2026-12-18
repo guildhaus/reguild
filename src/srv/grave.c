@@ -285,13 +285,13 @@ GVENTRY *gv_FindEntry(void *a, AIBLD *bld, GVENTRY *after, int (*cb)(), int l) {
   if (l != 0xff && gv_SizeOpen(g, l) == 0)
     return 0;
   if (l == 0)
-    end = g->lists[0] + gv_ListEntries0[bt->cap247];
+    end = g->lists[0] + gv_ListEntries0[bt->level];
   else if (l == 1)
-    end = g->lists[1] + gv_ListEntries1[bt->cap247];
+    end = g->lists[1] + gv_ListEntries1[bt->level];
   else if (l == 2)
-    end = g->lists[2] + gv_ListEntries2[bt->cap247];
+    end = g->lists[2] + gv_ListEntries2[bt->level];
   else if (l == 3)
-    end = g->lists[3] + gv_ListEntries3[bt->cap247];
+    end = g->lists[3] + gv_ListEntries3[bt->level];
   else if (l == 0xff)
     end = g->entries + gv_EntryCount(bld);
   else
@@ -334,7 +334,7 @@ GVGRAVE *gv_RandomGrave(AIBLD *bld) {
 
   bt = &ai_BTypesPtr[bld->type];
   g = bld->yard;
-  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->level >= 1 && bt->level <= 3) {
     n = gv_GraveCount(bld);
     i = util_Random(n);
     k = n;
@@ -362,7 +362,7 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
   int i, k, r;
 
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->level >= 1 && bt->level <= 3) {
     for (i = 0; i < n; i++) {
       e = gv_FindEntry(0, bld, 0, gv_EntryIsFree, 0);
       if (e == 0)
@@ -405,20 +405,20 @@ GVYARD *gv_AllocGraveyard(AIBLD *bld) {
   int i, ok;
 
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->level >= 1 && bt->level <= 3) {
     g = (GVYARD *)mem_Alloc(sizeof(GVYARD), "gv_AllocGraveyardField");
     if (g == 0)
       return 0;
     memset(g, 0, sizeof(GVYARD));
     g->id = bld->id;
-    g->kind = bt->cap247;
+    g->kind = bt->level;
     ok = 0;
     g->entries = (GVENTRY *)mem_Alloc(
-        gv_EntryTotals[bt->cap247] * sizeof(GVENTRY), "gv_Alloc:_all_graves");
+        gv_EntryTotals[bt->level] * sizeof(GVENTRY), "gv_Alloc:_all_graves");
     if (g->entries != 0) {
-      memset(g->entries, 0, gv_EntryTotals[bt->cap247] * sizeof(GVENTRY));
+      memset(g->entries, 0, gv_EntryTotals[bt->level] * sizeof(GVENTRY));
       g->graves =
-          (GVGRAVE *)mem_Alloc(gv_GraveTotals[bt->cap247] * sizeof(GVGRAVE),
+          (GVGRAVE *)mem_Alloc(gv_GraveTotals[bt->level] * sizeof(GVGRAVE),
                                "gv_Alloc:_all_zombies");
       if (g->graves != 0)
         ok = 1;
@@ -435,8 +435,8 @@ GVYARD *gv_AllocGraveyard(AIBLD *bld) {
       mem_Free(g);
       return 0;
     }
-    memset(g->graves, 0, gv_GraveTotals[bt->cap247] * sizeof(GVGRAVE));
-    for (i = 0; i < gv_GraveTotals[bt->cap247]; i++)
+    memset(g->graves, 0, gv_GraveTotals[bt->level] * sizeof(GVGRAVE));
+    for (i = 0; i < gv_GraveTotals[bt->level]; i++)
       g->graves[i].id = -1;
     e = g->entries;
     gr = g->graves;
@@ -534,14 +534,14 @@ GVYARD *gv_GrowGraveyard(AIBLD *bld) {
   old = bld->yard;
   bt = &ai_BTypesPtr[bld->type];
   if (bt->kind == gt_FRIEDHOF && old != 0 && old->kind < 3 &&
-      bt->cap247 - old->kind == 1) {
+      bt->level - old->kind == 1) {
     bld->yard = 0;
     nw = gv_AllocGraveyard(bld);
     if (nw == 0) {
       bld->yard = old;
       return 0;
     }
-    if (bt->cap247 == 2) { /* from level 1: 8 graves of size 0, 4 of size 1 */
+    if (bt->level == 2) { /* from level 1: 8 graves of size 0, 4 of size 1 */
       n[0] = 8;
       n[1] = 4;
       n[2] = 0;
@@ -1370,7 +1370,7 @@ const float gv_GraveWear[] = {
 const int gv_EntryCounts[] = {1, 2, 4, 8};    /* server:0x1002476c, entries per kind */
 const int gv_EntryTotals[] = {0, 12, 20, 30}; /* server:0x1002477c */
 const int gv_GraveTotals[] = {0, 16, 32, 64}; /* server:0x1002478c */
-/* the entries of the lists l = 0 .. 3 (the grave sizes) by the building's level (AIBTYPE.cap247): four arrays, not one
+/* the entries of the lists l = 0 .. 3 (the grave sizes) by the building's level (AIBTYPE.level): four arrays, not one
    int[4][4]: VC6 gives a const object of 64 bytes or more 8-byte alignment (and its section), and the original's
    section of these constants starts at 0x5ee034 (4 mod 8), so no object in it is that large */
 const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* server:0x1002479c */

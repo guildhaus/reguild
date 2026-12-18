@@ -220,7 +220,7 @@ typedef struct
   int control; /* 0x0, the row's text control (d2_GetWinObj) */
   AIJOB *sale; /* 0x4, the building's sale event (kind 0x1b) */
   AIBLD *bld;  /* 0x8, the building */
-  int flags; /* 0xc, its flags5aw when the row was built (a change rebuilds the list) */
+  int flags; /* 0xc, its flags5a when the row was built (a change rebuilds the list) */
 } LCSALEROW;
 void ai_OpenAmountKindMenu(void);
 void ai_OpenAgendaMenu(void);
@@ -5659,7 +5659,7 @@ close:
    slider from half to one and a half of the building's equipment value (gm_EquipmentValue at its level, in the
    player's currency). The first button puts the building up for sale: the message 0x1b (from -1, flags 2,
    arg[0] the building, arg[1] the price in the base currency, gm_PlayerFactor) and the note txt_Ptrs[TXT_MN_GEBAEUDE_VERKAUFEN + 1];
-   the second button, a right click, the building gone or no longer enterable (flags5aw 0x400) close it */
+   the second button, a right click, the building gone or no longer enterable (flags5a 0x400) close it */
 
 void ai_SellBuildingWindow(AIBLD *bld) {
   int bldId;
@@ -5684,7 +5684,7 @@ void ai_SellBuildingWindow(AIBLD *bld) {
   sv_RunFrame(0, 0x677c7);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -5712,7 +5712,7 @@ void ai_SellBuildingWindow(AIBLD *bld) {
    -1, flags 1, arg[0] the building, arg[1] the points) in the group "renovieren" with the payment: from the
    building's class treasury when it is the player character's (sv_CheckStock), else from the player's own
    money (sv_CheckGoodAmount, counted in the player record's renovationSpent). A right click, the building gone
-   or no longer enterable (flags5aw 0x400) close it */
+   or no longer enterable (flags5a 0x400) close it */
 
 void ai_RenovationWindow(AIBLD *bld) {
   int bldId;
@@ -5763,7 +5763,7 @@ void ai_RenovationWindow(AIBLD *bld) {
   sv_RunFrame(0, 0x677c7);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -5823,7 +5823,7 @@ void ai_RenovationWindow(AIBLD *bld) {
    "Panel\Gebaeude_Verkaufen_pergament" shows the text 0x17cc (the building, the asking price of its sale event
    0x1b, AIJOB.salePrice); its first button withdraws the sale (the building's field 0x5a loses the flag 2,
    cm_SendSetField, and the event is freed), the second button, a right click, the building gone or no longer
-   enterable (flags5aw 0x400) close it */
+   enterable (flags5a 0x400) close it */
 
 void ai_WithdrawSaleWindow(AIBLD *bld) {
   int bldId;
@@ -5846,13 +5846,13 @@ void ai_WithdrawSaleWindow(AIBLD *bld) {
   sv_RunFrame(0, 0x677c7);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == withdraw) {
-        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 2);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0, 2);
         he_FreeEvent(ev);
         sv_PopRequest = 1;
       }
@@ -5956,7 +5956,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
   d2_ClearInput();
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
@@ -6095,7 +6095,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
     if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) == 0)
       return;
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       return;
     memset(&msg, 0, sizeof(msg));
     msg.type = HE_GEB_UPGRADEN;
@@ -6165,7 +6165,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
    times the building's equipment value. The first button, when the player's money covers the price, sends the
    offer message 0x21 to the master's player (from -1, flags 9, arg[0] the building, arg[1] the price in the base
    currency, arg[2] the buyer) and marks the building (field 0x5a, flag 0x200); it, the second button, a right
-   click, the building gone or no longer enterable (flags5aw 0x400) close it */
+   click, the building gone or no longer enterable (flags5a 0x400) close it */
 
 void ai_BuyBuildingOfferWindow(AIBLD *bld) {
   int bldId;
@@ -6194,7 +6194,7 @@ void ai_BuyBuildingOfferWindow(AIBLD *bld) {
   sv_RunFrame(0, 0x677c7);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -6211,7 +6211,7 @@ void ai_BuyBuildingOfferWindow(AIBLD *bld) {
         msg.arg[1] = gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer);
         msg.arg[2] = ai_Chars[ai_PlayerId].netId;
         cm_SendLongMessage(&msg);
-        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0x200, 0);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0x200, 0);
       }
       sv_PopRequest = 1;
     } else if (d2_ClickId == 1) {
@@ -6296,7 +6296,7 @@ void ai_TechEffectsWindow(AIBLD *bld) {
   d2_ClickId = -1;
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0 || (d2_ClickId != -1 && d2_PointerObj == close))
       sv_PopRequest = 1;
@@ -6364,7 +6364,7 @@ void ai_FireFightingWindow(AIBLD *bld) {
   sv_RunFrame(0, 0x677c7);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -6411,7 +6411,7 @@ void ai_FireFightingWindow(AIBLD *bld) {
    gm_SellBuilding) or the buy offer (0x17ad: ai_BuyBuildingOfferWindow, off while an offer runs, flag 0x200).
    The player's own building (master or owner) shows its state (0x179e / 0x17f9), the master's name input (0x17a1 /
    0x17fc, sent as the field 5 at the end), the sale (0x17a4: ai_SellBuildingWindow) or its withdrawal (0x17a7)
-   or of the class 2 the buy-out (0x17af: half of buyOutBase + buyOutExtra to the owner, then the ownership), the renovation
+   or of the class 2 the buy-out (0x17af: half of earnings + daySum to the owner, then the ownership), the renovation
    (0x17a5), the message 0x20 (0x17a6, confirmed by 0x17c7; a reasoned guess: the demolition), the technique tree
    (0x17ac), the room upgrades (0x17a8, when the type takes more than one), the upgrade (0x17ab, off with flag
    0x40), the fire fighting of a burning building (0x17b0) and for its owner the boss of a workshop (0x17a9:
@@ -6475,7 +6475,7 @@ void ai_BuildingWindow(AIBLD *bld) {
   saleEv = 0;
   fireEv = 0;
   bldId = bld->id;
-  if ((bld->flags5aw & 0x400) != 0)
+  if ((bld->flags5a & 0x400) != 0)
     return;
   if (bld->masterId == ai_PlayerId) {
     if (ai_RunAllows(0x100) == 0)
@@ -6500,9 +6500,9 @@ void ai_BuildingWindow(AIBLD *bld) {
   }
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
-    if (bld->flags5aw != lastFlags)
+    if (bld->flags5a != lastFlags)
       redraw = 1;
     if (bld->owner == ai_PlayerId) {
       for (ev = he_FindEvent(1, 0, HE_EVT_BRAND); ev != 0; ev = he_NextEvent())
@@ -6513,7 +6513,7 @@ void ai_BuildingWindow(AIBLD *bld) {
         fireEv = ev;
       }
     }
-    lastFlags = bld->flags5aw;
+    lastFlags = bld->flags5a;
     if (redraw != 0) {
       techBtn = -1;
       renovateBtn = -1;
@@ -6548,7 +6548,7 @@ void ai_BuildingWindow(AIBLD *bld) {
           else if (cls != 2 || type->kind == gt_RAEUBERLAGER)
             offerBtn = d2_GetWinObj(
                 win, 1, io_PrintText(TXT_MN_GEBAEUDE_MENUE_C_KAUFANGEBOT));
-          if ((bld->flags5aw & 0x200) != 0)
+          if ((bld->flags5a & 0x200) != 0)
             d2_SetObjEnabled(offerBtn, 0);
         }
       }
@@ -6718,7 +6718,7 @@ void ai_BuildingWindow(AIBLD *bld) {
     } else if (d2_PointerObj == buyOutBtn) {
       int amount;
 
-      amount = bld->buyOutBase + bld->buyOutExtra;
+      amount = bld->earnings + bld->daySum;
       amount = (int)(amount * 0.5);
       d2_SetViewEnabled(win, 0);
       txt_Format(buyOutText, TXT_MN_GEBAEUDE_ZUR_PACHT, bld, bld, amount);
@@ -6727,7 +6727,7 @@ void ai_BuildingWindow(AIBLD *bld) {
         cm_SendOwnership(bld->id, ai_PlayerChar->netId, ai_PlayerChar->netId);
         cm_BeginFieldBlock(bld, bld->id);
         cm_AddFieldValue(
-            4, 1, (unsigned short)((char *)&bld->buyOutBase - cm_FieldObject),
+            4, 1, (unsigned short)((char *)&bld->earnings - cm_FieldObject),
             &amount);
         cm_SendFieldDeltas();
         sv_PopRequest = 1;
@@ -6789,11 +6789,11 @@ void ai_ManagedBuildingWindow(AIBLD *bld) {
   sv_SetResearchClass(bld);
   do {
     found = gm_FindBuildingById(bldId);
-    if ((bld->flags5aw & 0x400) != 0 || found == 0)
+    if ((bld->flags5a & 0x400) != 0 || found == 0)
       sv_PopRequest = 1;
-    if (bld->flags5aw != lastFlags)
+    if (bld->flags5a != lastFlags)
       redraw = 1;
-    lastFlags = bld->flags5aw;
+    lastFlags = bld->flags5a;
     if (redraw != 0) {
       d2_SetForm(win, 1);
       cond = (int)(9 - gm_BuildingLevel(bld) / 10 + 0.5);
@@ -7499,7 +7499,7 @@ void lc_UpdateGoodsReserves(void) {
           if (o->id == ob_UNKENDUNK) {
             bld = gm_BuildQuery(1, 1, o->placeBldId);
             if (bld != 0)
-              cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 0x20);
+              cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0, 0x20);
           }
           if (ai_CanAct(&ai_Chars[i]) && ai_Chars[i].kind != AICHAR_NETPLAYER)
             cm_SendExSellObject(-1, o->ownerId, o->id, 1, ai_OwnPlayer, 0);

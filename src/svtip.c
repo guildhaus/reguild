@@ -446,7 +446,7 @@ int ai_OpenBuildingTooltip(int idx) {
   d2_SetForm(0, 1);
   if (bt->kind != gt_MARKTPLATZ)
     io_PrintText(TXT_TOOLTIP_GEBAEUDE_UEBERSCHRIFT,
-                 idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME, roman[bt->cap247]);
+                 idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME, roman[bt->level]);
   else
     io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   d2_SetForm(0, 2);
@@ -454,7 +454,7 @@ int ai_OpenBuildingTooltip(int idx) {
   io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_HILFE);
   if (bt->kind != gt_MARKTPLATZ) {
     d2_SetForm(0, 3);
-    io_PrintText(TXT_TOOLTIP_GEBAEUDE_LEVEL, roman[bt->cap247]);
+    io_PrintText(TXT_TOOLTIP_GEBAEUDE_LEVEL, roman[bt->level]);
     io_PrintText(TXT_TOOLTIP_GEBAEUDE_KOSTENUNDBAUZEIT,
                  gm_BuildingKindCost(&ai_Chars[ai_PlayerId], idx));
     io_PrintText(TXT_TOOLTIP_GEBAEUDE_KOSTENUNDBAUZEIT + 1, bt->v243);

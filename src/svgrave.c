@@ -1411,7 +1411,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
     kinds[0] = ob_WEIDENHOLZ;
     kinds[1] = ob_HASE;
     n = 2;
-    if (type->cap247 >= 2) {
+    if (type->level >= 2) {
       kinds[2] = ob_VOGELBEERE;
       n = 3;
     }
@@ -1419,7 +1419,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
     kinds[0] = ob_KNOCHEN;
     kinds[1] = ob_SCHAEDEL;
     n = 2;
-    if (type->cap247 >= 2) {
+    if (type->level >= 2) {
       kinds[2] = ob_LEICHENHEMD;
       n = 3;
     }
@@ -2841,9 +2841,9 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
   if (b->owner == ch->id) {
     f |= 0x4461;
     for (i = 0; i < 6; i++) {
-      if ((&bldg->jobBytes)[i] == 0)
+      if (bldg->jobs[i] == 0)
         break;
-      if (v == (&bldg->jobBytes)[i]) {
+      if (v == bldg->jobs[i]) {
         f |= 0x2200;
         break;
       }

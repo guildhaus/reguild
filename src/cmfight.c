@@ -3742,7 +3742,7 @@ void cm_FightEndDialog(G28REC *a) {
         rec->lootTakings += v;
       if (a->fight.attackerBld != -1) {
         b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-        b->roundSums[0] += v;
+        b->roundIncome += v;
       }
     }
     for (i = 0; i < 3; i++) {
@@ -3830,7 +3830,7 @@ void cm_FightEndDialog(G28REC *a) {
         rec->lootTakings += v;
       if (a->fight.attackerBld != -1) {
         b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-        b->roundSums[0] += v;
+        b->roundIncome += v;
       }
       wait = 1;
     } else if (n == 3) {
@@ -3895,7 +3895,7 @@ void cm_FightEndDialog(G28REC *a) {
         io_PrintText(TXT_K_WEITERE_MELDUNGEN_KEIN_KOPFGELD);
       if (a->fight.attackerBld != -1) {
         b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-        b->roundSums[0] += total;
+        b->roundIncome += total;
       }
       wait = 1;
     }
@@ -3945,7 +3945,7 @@ void cm_FightEndDialog(G28REC *a) {
         rec->lootTakings += v;
       if (a->fight.attackerBld != -1) {
         b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-        b->roundSums[0] += v;
+        b->roundIncome += v;
       }
       wait = 1;
     } else if (k == 3) {

@@ -4314,11 +4314,11 @@ void main_SettleRound(unsigned short pl) {
         AIBTYPE *bt = &ai_BTypesPtr[c->type];
         char kind;
 
-        c->roundSums[1] = 0;
-        c->roundSums[2] = 0;
-        c->roundSums[0] = 0;
-        if ((c->flags5aw & 0x800) || (c->flags5aw & 0x1000) ||
-            (c->flags5aw & 0x2000)) {
+        c->round51 = 0;
+        c->roundInterest = 0;
+        c->roundIncome = 0;
+        if ((c->flags5a & 0x800) || (c->flags5a & 0x1000) ||
+            (c->flags5a & 0x2000)) {
           cm_SendSetField(c->id, 0x5a, 2, 0, 0x3800);
           cnt++;
         }
@@ -4368,7 +4368,7 @@ void main_SettleRound(unsigned short pl) {
 
             if (m == 0) {
               cnt++;
-              cm_SendHire(c, AICHAR_FOREMAN, 0, ai_BTypesPtr[c->type].jobBytes);
+              cm_SendHire(c, AICHAR_FOREMAN, 0, ai_BTypesPtr[c->type].jobs[0]);
             } else if ((m->flags1b4 & 1) == 0) {
               AIWORKSET ws;
 

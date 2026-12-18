@@ -1340,9 +1340,9 @@ void gm_EndDayIncomes(unsigned flags) {
     }
   }
   for (i = 0; i < 0x100; i++) {
-    ai_lpBuildings[i].roundSums[0] = 0;
+    ai_lpBuildings[i].roundIncome = 0;
     if (ai_lpBuildings[i].type >= 11 && ai_lpBuildings[i].type <= 13)
-      ai_lpBuildings[i].daySum = 0;
+      ai_lpBuildings[i].loot = 0;
   }
 }
 /* 0x4fad60, finds the richest character (the highest gm_GetWorth of the used records of kind < 10 that are alive),

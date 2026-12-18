@@ -470,7 +470,7 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
     return;
   if (!(ai_PlayerId == 0xffff || ai_Chars[ai_PlayerId].heldRounds == 0 ||
         (bt = &ai_BTypesPtr[o->type])->kind == gt_GEFAENGNIS ||
-        (bt->kind == gt_DIEBESGILDE && o->ownerNetId == ai_Chars[ai_PlayerId].netId)))
+        (bt->kind == gt_DIEBESGILDE && o->hostage == ai_Chars[ai_PlayerId].netId)))
     return;
   if (ai_PlayerBuilding != 0)
     cur = ai_PlayerBuilding;
@@ -1088,10 +1088,10 @@ loaded:
       } else {
         obj = 0;
         for (slot = 0; slot < 0x40; slot++) {
-          if (bt->slot[slot] == 0xffff)
+          if (bt->objs[slot] == 0xffff)
             continue;
-          g = &ai_Goods[bt->slot[slot] & 0x7fff];
-          id = bt->slot[slot] & 0x7fff;
+          g = &ai_Goods[bt->objs[slot] & 0x7fff];
+          id = bt->objs[slot] & 0x7fff;
           if ((g->type == 2 || g->type == 6) && id != 0xfd) {
             if (cnt == i) {
               obj = gm_Query(b->objList, 1, 0, id);
@@ -1205,10 +1205,10 @@ void sv_UpdateGroundplan(unsigned flags) {
                 }
             } else {
               for (slot = 0; slot < 0x40; slot++) {
-                if (bt->slot[slot] == 0xffff)
+                if (bt->objs[slot] == 0xffff)
                   continue;
-                g = &ai_Goods[bt->slot[slot] & 0x7fff];
-                id = bt->slot[slot] & 0x7fff;
+                g = &ai_Goods[bt->objs[slot] & 0x7fff];
+                id = bt->objs[slot] & 0x7fff;
                 if ((g->type == 2 || g->type == 6) && id != 0xfd) {
                   if (cnt == i) {
                     obj = gm_Query(b->objList, 1, 0, id);
@@ -1239,10 +1239,10 @@ void sv_UpdateGroundplan(unsigned flags) {
 #endif
             cnt = 0;
             for (slot = 0; slot < 0x40; slot++) {
-              if (bt->slot[slot] == 0xffff)
+              if (bt->objs[slot] == 0xffff)
                 continue;
-              g = &ai_Goods[bt->slot[slot] & 0x7fff];
-              id = bt->slot[slot] & 0x7fff;
+              g = &ai_Goods[bt->objs[slot] & 0x7fff];
+              id = bt->objs[slot] & 0x7fff;
               if ((g->type == 2 || g->type == 6) && id != 0xfd) {
                 if (cnt == i) {
                   obj = gm_Query(b->objList, 1, 0, id);
@@ -3978,7 +3978,7 @@ void sv_RefreshPanel(void) {
                    ai_PlayerSlotsArr[sv_PickedObject->playerSlot].name);
     }
     d2_SetObjValue(sv_PanelHealthBar, 0, 100, level);
-    fl = sv_PickedObject->flags5aw;
+    fl = sv_PickedObject->flags5a;
     if ((fl & 4) != 0) {
       j = he_FindEvent(2, 0, HE_GEB_RENOVIEREN, 3, sv_PickedObject->id);
       if (j == 0)

@@ -637,7 +637,7 @@ void he_RunProduktion(AIJOB *ev) {
     n = gm_WorkMinutesBetween(&ev->clock60, &ai_Time_rec, 0);
     if (n > 0)
       p->productionCounter += n;
-    f = ((bld->flags5aw & 0x1000 ? f + 0.1f : f) + p->productionRate +
+    f = ((bld->flags5a & 0x1000 ? f + 0.1f : f) + p->productionRate +
          (bld->workRate - 2) * 0.1) *
         p->productionStaff;
     if (gm_FindById(0, &store, 0, p->productionStore) == 0 ||
@@ -1963,7 +1963,7 @@ void he_RunConstruction(AIJOB *e) {
       }
       rd_BuildRoad(bld->object, bld->type);
       if (e->opts & 2) {
-        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5aw), 2, 0, 1);
+        cm_SendSetField(bld->id, AI_FIELD(AIBLD, flags5a), 2, 0, 1);
         if (bld->type >= 4 && bld->type <= 7) {
           AITIME now;
 

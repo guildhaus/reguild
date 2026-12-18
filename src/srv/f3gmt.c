@@ -1485,10 +1485,10 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   case gb_SCHAENKE:
   case gb_WIRTSHAUS:
   case gb_GASTHAUS:
-    b->inn.takings = 0;
-    b->inn.guests = 0;
-    b->inn.served = 0;
-    b->inn.lastTakings = 0;
+    b->takings = 0;
+    b->guests = 0;
+    b->served = 0;
+    b->lastTakings = 0;
     break;
   case gb_SCHMUGGLERLOCH:
   case gb_UNTERSCHLUPF:
@@ -4245,7 +4245,7 @@ int gm_Homeless(AICHAR *c) {
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++) {
     if (b->type != 0 && ai_BTypesPtr[b->type].kind == gt_DIEBESGILDE &&
-        b->ownerNetId == (int)c->netId)
+        b->hostage == (int)c->netId)
       return 0;
     b++;
   }

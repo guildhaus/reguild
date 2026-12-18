@@ -647,7 +647,7 @@ void he_RunDecay(AIJOB *e) {
         bld = agent->bld;
         bt = &ai_BTypesPtr[bld->type];
         d->decayAged = 1;
-        age = util_Random(3) + bt->cap247 * 2 + bld->level / 50;
+        age = util_Random(3) + bt->level * 2 + bld->level / 50;
         he_SetLifeByAge(victim, age);
         ai_TellGraveWorkSuccess(victim);
         e->stage++;
@@ -1038,7 +1038,7 @@ void he_RunMasterWork(AIJOB *e) {
       rate = gm_BuildingSkill(bld, 0x12, 1) * 0.01f;
     } else {
       rate = gm_BuildingSkill(bld, 0x1e, 1) * 0.01f;
-      if (season == 3 && !(bld->flags5aw & 0x2000))
+      if (season == 3 && !(bld->flags5a & 0x2000))
         rate -= 0.5f;
     }
     step = (rate + 1.0f) * minutes * 0.01667f;
