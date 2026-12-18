@@ -1354,7 +1354,7 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
     d2_Objs_ptr[slot->check].style = 0x22;
     d2_Objs_ptr[slot->check].captionX = 4;
     d2_Objs_ptr[slot->check].captionY = 0;
-    sprintf(d2_Objs_ptr[slot->check].caption, "%s~ %li %s",
+    sprintf(d2_Objs_ptr[slot->check].u.caption, "%s~ %li %s",
             txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * slot->good], slot->amount,
             txt_Ptrs[TXT_MISC_STUFF_PIECES]);
     if (slot->check >= 0)
@@ -2330,9 +2330,9 @@ void ai_ConstructionWindow(void) {
     groups[i] = ctl;
     if (off == 0) {
       d2_Objs_ptr[ctl].interactive = 1;
-      strcpy(d2_Objs_ptr[ctl].caption, txt_Ptrs[TXT_GEB_KLASSEN + i]);
+      strcpy(d2_Objs_ptr[ctl].u.caption, txt_Ptrs[TXT_GEB_KLASSEN + i]);
       d2_Objs_ptr[ctl].style = 3;
-      d2_Objs_ptr[ctl].capfont = 0x54;
+      d2_Objs_ptr[ctl].u.capfont = 0x54;
       d2_Objs_ptr[ctl].captionY = -1;
     } else {
       d2_Objs_ptr[ctl].clickDisabled = 1;
@@ -2372,10 +2372,10 @@ void ai_ConstructionWindow(void) {
           ctl = d2_WinOpenPic((n % 3) * 70 + 0x30, (n / 3) * 0x5a + 0xf,
                               kind + 0x427, d2_LastWindow);
           d2_Objs_ptr[ctl].checkable = 1;
-          strcpy(d2_Objs_ptr[ctl].caption,
+          strcpy(d2_Objs_ptr[ctl].u.caption,
                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + kind * 14]);
           d2_Objs_ptr[ctl].style = 3;
-          d2_Objs_ptr[ctl].capfont = 0x54;
+          d2_Objs_ptr[ctl].u.capfont = 0x54;
           gm_FormatAmount(gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind),
                           ai_OwnPlayer, amount);
           text = d2_CreateWinText((n % 3) * 70 + 2, (n / 3) * 0x5a + 0x3f,
@@ -2388,9 +2388,9 @@ void ai_ConstructionWindow(void) {
         } else if (ok == 2) {
           ctl = d2_WinOpenPic((n % 3) * 70 + 0x30, (n / 3) * 0x5a + 0xf, 0x4fb,
                               d2_LastWindow);
-          strcpy(d2_Objs_ptr[ctl].caption, "");
+          strcpy(d2_Objs_ptr[ctl].u.caption, "");
           d2_Objs_ptr[ctl].style = 3;
-          d2_Objs_ptr[ctl].capfont = 0x54;
+          d2_Objs_ptr[ctl].u.capfont = 0x54;
           n++;
         }
       }

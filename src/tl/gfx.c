@@ -719,7 +719,7 @@ int d2_UpdateInput(void) {
 last:
   d2_SliderInput();
   if (d2_PointerObj != -1 && (d2_Objs_ptr[d2_PointerObj].style & 0x40) != 0)
-    d2_CopyCaption(d2_Objs_ptr[d2_PointerObj].caption);
+    d2_CopyCaption(d2_Objs_ptr[d2_PointerObj].u.caption);
   return 0;
 }
 /* 0x478320, gives the input object obj the focus */

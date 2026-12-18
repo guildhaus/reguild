@@ -781,8 +781,8 @@ int lobby_ChooseProfession(int param) {
     ids[i + 0xb] = id;
     d2_Objs_ptr[id].interactive = 1;
     d2_Objs_ptr[id].style = 3;
-    strcpy(d2_Objs_ptr[id].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + ids[i]]);
-    d2_Objs_ptr[id].capfont = 0x56;
+    strcpy(d2_Objs_ptr[id].u.caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + ids[i]]);
+    d2_Objs_ptr[id].u.capfont = 0x56;
     d2_RadioAdd(obj, id);
   }
   d2_ClickId = -1;

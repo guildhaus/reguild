@@ -339,7 +339,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         d2_Objs_ptr[o].icon = 0x525;
         d2_Objs_ptr[o].captionX = 4;
         d2_Objs_ptr[o].captionY = 0xf;
-        sprintf(d2_Objs_ptr[o].caption, "%s",
+        sprintf(d2_Objs_ptr[o].u.caption, "%s",
                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * gm_KindObjs[n]]);
         n++;
       }
@@ -561,7 +561,7 @@ int rt_OpenSlotControls(AIOBJ *cart, AIOBJ *a, int good, int k, int x, int y,
   d2_Objs_ptr[o].style = 0x22;
   d2_Objs_ptr[o].captionX = 4;
   d2_Objs_ptr[o].captionY = 0xf;
-  sprintf(d2_Objs_ptr[o].caption, "%s",
+  sprintf(d2_Objs_ptr[o].u.caption, "%s",
           txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * good]);
   return o;
 }

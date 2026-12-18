@@ -702,7 +702,7 @@ void d2_DrawInput(int idx, D2SURF *surf) {
   }
   if (d2_HitObjId != -1) {
     o = &d2_Objs_ptr[in->obj];
-    if (d2_Objs_ptr[in->obj].label[0x20] && d2_Objs_ptr + d2_HitObjId == o &&
+    if (d2_Objs_ptr[in->obj].u.caption[0] && d2_Objs_ptr + d2_HitObjId == o &&
         d2_FocusedInput == 0) {
       d2_PendingCaptionObj = o;
       d2_PendingCaptionWin = o->win;
@@ -1134,7 +1134,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
     if (!(flags & 0x48)) {
       d2_DrawShape((int)((float)spr0->w + w->x + pos1 - spr3->w / 2 + 0.5f),
                    w->y, surf, sprites, 3);
-      if (w->list[0]) {
+      if (w->u.s.list[0]) {
         d2_ListCopyItem(id, value, buf);
         if (w->font)
           d2_SetFont(w->font);
@@ -1184,7 +1184,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       d2_DrawText(w->x + w->w + 4, w->y - dy, surf, buf2, 0);
       d2_AddDirty(w->x + w->w + 4, w->y - dy, d2_TextDrawnW, d2_TextDrawnH);
     }
-    if (w->label[0]) {
+    if (w->u.s.label[0]) {
       color = 8;
       if (w->font)
         d2_SetFont(w->font);
@@ -1194,12 +1194,12 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       ty = w->y - 0xd;
       tw = w->w;
       if (flags & 0x80) {
-        tw = d2_TextWidth(w->label, d2_DefaultFont);
+        tw = d2_TextWidth(w->u.s.label, d2_DefaultFont);
         ty = w->y;
         tx = w->x - tw - 0x18;
         color = 0x10;
       }
-      d2_DrawTextBox(tx, ty, tw, 0x20, surf, w->label, color);
+      d2_DrawTextBox(tx, ty, tw, 0x20, surf, w->u.s.label, color);
       d2_AddDirty(tx, ty, d2_TextDrawnW, d2_TextDrawnH);
     }
   } else if (flags & 1) {
@@ -1262,7 +1262,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
 }
 /* 0x46bc70, sets the widget's label (label, 0x3f bytes) */
 
-void d2_SetLabel(int id, char *s) { strncpy(d2_Objs_ptr[id].label, s, 0x3f); }
+void d2_SetLabel(int id, char *s) { strncpy(d2_Objs_ptr[id].u.s.label, s, 0x3f); }
 /* 0x46bca0, sets the widget's item list: the n strings joined as "a|b|c|" */
 
 void d2_SetList(int id, int n, ...) {
@@ -1271,11 +1271,11 @@ void d2_SetList(int id, int n, ...) {
   int i;
 
   w = &d2_Objs_ptr[id];
-  w->list[0] = 0;
+  w->u.s.list[0] = 0;
   va_start(ap, n);
   for (i = 0; i < n; i++) {
-    strcat(w->list, va_arg(ap, char *));
-    strcat(w->list, "|");
+    strcat(w->u.s.list, va_arg(ap, char *));
+    strcat(w->u.s.list, "|");
   }
   va_end(ap);
 }
@@ -1287,7 +1287,7 @@ void d2_ListCopyItem(int id, int idx, char *out) {
   int i;
 
   i = 0;
-  strcpy(buf, d2_Objs_ptr[id].list);
+  strcpy(buf, d2_Objs_ptr[id].u.s.list);
   p = buf;
   q = strchr(buf + 1, '|');
   for (; i < idx; i++) {
@@ -1854,7 +1854,7 @@ void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
 void d2_DrawObjCaption(D2OBJ *o) {
   int flags, x, y, font;
 
-  if (o->caption[0] == 0 || (o->style & 0x40) != 0)
+  if (o->u.caption[0] == 0 || (o->style & 0x40) != 0)
     return;
   flags = 8;
   if (o->greyed)
@@ -1870,7 +1870,7 @@ void d2_DrawObjCaption(D2OBJ *o) {
     y = o->y + o->captionY;
   else
     y = o->y - 0x10;
-  font = o->capfont;
+  font = o->u.capfont;
   if (font == 0)
     font = d2_DefaultFont + 1;
   d2_SetFont(font);
@@ -1883,10 +1883,10 @@ void d2_DrawObjCaption(D2OBJ *o) {
   }
   if (o->style & 4) {
     d2_DrawTextBox(o->x - 0x30, o->y + o->h, o->picW + 0x60, o->h,
-                   d2_ScreenSurf, o->caption, flags);
+                   d2_ScreenSurf, o->u.caption, flags);
     return;
   }
-  d2_DrawTextBox(x - 0x30, y, o->picW + 0x60, o->h, d2_ScreenSurf, o->caption,
+  d2_DrawTextBox(x - 0x30, y, o->picW + 0x60, o->h, d2_ScreenSurf, o->u.caption,
                  flags);
 }
 /* 0x46d3d0, draws all objects in drawing order, each clipped to its windows */
@@ -2088,7 +2088,7 @@ void d2_DrawObjects(void) {
             ty = o->y - 1;
           d2_DrawTextBox(tx, ty, w, o->h, d2_ScreenSurf, o->u.text, mode);
         }
-        if (o->caption[0] && &d2_Objs_ptr[d2_PointerObj] == o && !d2_FocusedInput &&
+        if (o->u.caption[0] && &d2_Objs_ptr[d2_PointerObj] == o && !d2_FocusedInput &&
             !(o->style & 0x40)) {
           d2_PendingCaptionObj = o;
           d2_PendingCaptionWin = o->win;
@@ -3223,7 +3223,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                        (short)(d2_HelpY - w->y),
                                        (char *)w->args[argi], win);
               d2_Objs_ptr[id].hidden = 1;
-              d2_Objs_ptr[id].u.raw = (unsigned short *)(w->text + pos);
+              d2_Objs_ptr[id].u.wcap.pos = w->text + pos;
               d2_ReplaceInputText(id, (char *)w->args[argi]);
               w->args[argi] = -1;
               len = strlen(w->text);
@@ -4408,7 +4408,7 @@ int d2_CreateWinCaption(short x, short y, char *text, int win) {
     return -1;
   }
   obj = d2_NewObject();
-  strcpy(&d2_Objs_ptr[obj].u.text[4], text);
+  strcpy(d2_Objs_ptr[obj].u.wcap.text, text);
   if (w->font != 0)
     d2_Objs_ptr[obj].font = w->font;
   else
@@ -4439,17 +4439,17 @@ void d2_ReplaceInputText(int obj, char *text) {
   char *buf;
   int len, old;
 
-  if (w && (buf = (char *)o->u.s.value) != 0) {
-    old = o->insertedLen;
+  if (w && (buf = o->u.wcap.pos) != 0) {
+    old = o->u.wcap.insertedLen;
     if (old)
       memmove(buf, buf + old, strlen(w->text) + (w->text - buf) + 1);
     len = strlen(text);
-    o->insertedLen = len;
-    memmove((char *)o->u.s.value + len, (char *)o->u.s.value,
-            strlen(w->text) + (w->text - (char *)o->u.s.value) + 1);
-    memcpy((char *)o->u.s.value, text, len);
+    o->u.wcap.insertedLen = len;
+    memmove(o->u.wcap.pos + len, o->u.wcap.pos,
+            strlen(w->text) + (w->text - o->u.wcap.pos) + 1);
+    memcpy(o->u.wcap.pos, text, len);
     o->w = d2_TextWidth(text, o->font);
-    strcpy(&o->u.text[4], text);
+    strcpy(o->u.wcap.text, text);
   }
 }
 /* 0x473c10, d2_Open (error strings): allocates the lists, reads the picture table of the gfx file dir\gfx\file,

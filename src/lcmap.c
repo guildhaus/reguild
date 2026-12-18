@@ -381,7 +381,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
         d2_WinOpenPic(x, y, m->marks[i].bld->type + 0x47f, d2_LastWindow);
     d2_Objs_ptr[m->marks[i].ctrl].interactive = 1;
     d2_Objs_ptr[m->marks[i].ctrl].style = 0x43;
-    d2_Objs_ptr[m->marks[i].ctrl].capfont = 0x56;
+    d2_Objs_ptr[m->marks[i].ctrl].u.capfont = 0x56;
     x -= d2_Objs_ptr[m->marks[i].ctrl].w / 2;
     y -= d2_Objs_ptr[m->marks[i].ctrl].h / 2;
     m->marks[i].cellX = x;
@@ -389,11 +389,11 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     d2_MoveObj(d2_LastWindowPtr->x + x, d2_LastWindowPtr->y + y,
                m->marks[i].ctrl);
     if (m->marks[i].bld->type == gb_KONTOR) {
-      strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
+      strcpy(d2_Objs_ptr[m->marks[i].ctrl].u.caption,
              ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
     } else {
       ai_FormatCityName((int)m->marks[i].bld,
-                        d2_Objs_ptr[m->marks[i].ctrl].caption);
+                        d2_Objs_ptr[m->marks[i].ctrl].u.caption);
     }
     if (m->marks[i].bld->owner != 0xffff) {
       owner = &ai_Chars[m->marks[i].bld->owner];
@@ -425,13 +425,13 @@ void ai_BuildTownMap(LCMAPWIN *m) {
       d2_Objs_ptr[m->marks[i].ctrl].captionX = -1;
       d2_Objs_ptr[m->marks[i].ctrl].captionY = -1;
       d2_Objs_ptr[m->marks[i].ctrl].style = 0x43;
-      d2_Objs_ptr[m->marks[i].ctrl].capfont = 0x56;
+      d2_Objs_ptr[m->marks[i].ctrl].u.capfont = 0x56;
       if (m->marks[i].bld->type == gb_KONTOR) {
-        strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
+        strcpy(d2_Objs_ptr[m->marks[i].ctrl].u.caption,
                ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
       } else {
         ai_FormatCityName((int)m->marks[i].bld,
-                          d2_Objs_ptr[m->marks[i].ctrl].caption);
+                          d2_Objs_ptr[m->marks[i].ctrl].u.caption);
       }
       x -= d2_Objs_ptr[m->marks[i].ctrl].w / 2;
       y -= d2_Objs_ptr[m->marks[i].ctrl].h / 2;
@@ -480,7 +480,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
         i = d2_WinOpenPic(x, y, 0x550, d2_LastWindow);
         d2_Objs_ptr[i].interactive = 1;
         d2_Objs_ptr[i].style = 0x43;
-        d2_Objs_ptr[i].capfont = 0x56;
+        d2_Objs_ptr[i].u.capfont = 0x56;
         d2_Objs_ptr[i].user = obj;
         m->spotCtrls[n++] = i;
       }

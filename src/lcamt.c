@@ -7758,9 +7758,9 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
       if (job == me->jobId) {
         d2_SetObjEnabled(obj, 0);
       } else if (job == 0) {
-        d2_Objs_ptr[obj].capfont = 0x56;
+        d2_Objs_ptr[obj].u.capfont = 0x56;
         d2_Objs_ptr[obj].picW = 0xa4;
-        strcpy(d2_Objs_ptr[obj].caption, *name);
+        strcpy(d2_Objs_ptr[obj].u.caption, *name);
       }
       name++;
     }

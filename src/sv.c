@@ -1412,36 +1412,36 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     /* the texts of the six plates come from the text lists 0x1441ec8 .. 0x1441ee0 (or are cleared) */
     if (ai_OptionPanelHelp.byte[0] != 0) {
       if (sv_ButtonFamilyTree != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_STAMMBAUM]);
       if (sv_ButtonCompare != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonCompare].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonCompare].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_PUNKTE]);
       if (sv_ButtonPrivileges != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_PRIVILEGIEN]);
       if (sv_ButtonPlayerStats != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_FINANZEN]);
       if (sv_ButtonInventory != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonInventory].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonInventory].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_INVENTAR]);
       if (sv_PanelCompass != -1)
-        strcpy(d2_Objs_ptr[sv_PanelCompass].caption,
+        strcpy(d2_Objs_ptr[sv_PanelCompass].u.caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_KARTE]);
     } else {
       if (sv_ButtonFamilyTree != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].u.caption, "");
       if (sv_ButtonCompare != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonCompare].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonCompare].u.caption, "");
       if (sv_ButtonPrivileges != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].u.caption, "");
       if (sv_ButtonPlayerStats != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].u.caption, "");
       if (sv_ButtonInventory != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonInventory].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonInventory].u.caption, "");
       if (sv_PanelCompass != -1)
-        strcpy(d2_Objs_ptr[sv_PanelCompass].caption, "");
+        strcpy(d2_Objs_ptr[sv_PanelCompass].u.caption, "");
     }
     sv_UpdateGroundplan(b);
     d2_SetFont(0x55);
@@ -1518,10 +1518,10 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       }
       if (ai_OptionPanelHelp.byte[0] != 0) {
         if (sv_ButtonCityStats != -1)
-          strcpy(d2_Objs_ptr[sv_ButtonCityStats].caption,
+          strcpy(d2_Objs_ptr[sv_ButtonCityStats].u.caption,
                  txt_Ptrs[TXT_PANEL_ROLLOVER_STADTWAPPEN]);
       } else if (sv_ButtonCityStats != -1)
-        strcpy(d2_Objs_ptr[sv_ButtonCityStats].caption, "");
+        strcpy(d2_Objs_ptr[sv_ButtonCityStats].u.caption, "");
       d2_SetFont(0x56);
       strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
       d2_DrawTextBox(d2_ScreenWidth - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,

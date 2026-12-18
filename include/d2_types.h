@@ -360,10 +360,14 @@ typedef struct
     char *
         text; /* 0x78, of a text object (type 0x43): its 0x101-byte text (mem_Alloc, "d2:ShowTxt") */
   };
-#ifndef REGUILD_TARGET_tl
+  /* 0x7c (tl: 0x8c), 0x144 bytes up to style: the per-kind data, one full record per object kind */
   union {
-    char text[0x20];     /* 0x7c, button caption */
-    unsigned short *raw; /* 0x7c, 16-bit pixels of a raw object (d2_OpenRaw) */
+    struct {
+      char text[0x40];      /* 0x7c, a picture / button / text box's text (d2_SetCaption: 0x3f bytes) */
+      char caption[0x100];  /* 0xbc (tl: 0xcc), caption of a picture / button object */
+      int capfont;          /* 0x1bc (tl: 0x1cc), its font (0: default) */
+    };
+    unsigned short *raw; /* 0x7c, 16-bit pixels of a raw object (d2_OpenRaw; tl: its D2SURF) */
     struct {
       int value;    /* 0x7c */
       int min;      /* 0x80 */
@@ -372,55 +376,24 @@ typedef struct
       int len;      /* 0x8c, track length in pixels */
       int value2;   /* 0x90 */
       int firstPic; /* 0x94, first picture of the slider (its end cap) */
-      void *img;    /* 0x98, track image (surface) */
-    } s;
-  } u;
-  union {
-    struct {
-      char label[0x40]; /* 0x9c; label[0x20] (0xbc) is the caption below */
-      char list[0xe4];  /* 0xdc, "a|b|c|" */
-    };
-    struct {
-      char pad9c[0x20];
-      char caption[0x100]; /* 0xbc, caption of a picture / button object */
-      int capfont;         /* 0x1bc, its font (0: default) */
-    };
-    struct {
-      char pad9c2[0x24];
-      int insertedLen; /* 0xc0, length of the text this input object last inserted into the
-                          window text (d2_ReplaceInputText removes it again before the next) */
-    };
-  };
-#else
-  /* tl:0x8c, 0x1c bytes: the TL's slider keeps no track image (d2_OpenSlider stores value .. firstPic at
-     tl:0x8c..0xa4 and nothing at tl:0xa8); the button caption's length here is ours */
-  union {
-    char text[0x1c];
-    unsigned short *raw;
-    struct {
-      int value, min, max, flags, len, value2, firstPic;
-    } s;
-  } u;
-  /* tl:0xa8, 0x128 bytes up to style (tl:0x1d0): label tl:0xa8 (d2_SetLabel tl:0x45c500), list tl:0xe8
-     (d2_SetList tl:0x45c530); caption / insertedLen / capfont where the exe has them plus 0x10 (tl:0xcc / 0xd0 /
-     0x1cc: d2_ReplaceInputText, ai_ConstructionWindow): the TL has a dword more between label and caption
-     (tl:0xc8, no reader found in d2), here in the pad */
-  union {
-    struct {
-      char label[0x40];
-      char list[0xe8];
-    };
-    struct {
-      char pad9c[0x24];
-      char caption[0x100];
-      int capfont;
-    };
-    struct {
-      char pad9c2[0x28];
-      int insertedLen;
-    };
-  };
+#ifndef REGUILD_TARGET_tl
+      void *img;    /* 0x98, track image (surface); the TL's slider keeps none (d2_OpenSlider stores value ..
+                       firstPic at tl:0x8c..0xa4 and nothing at tl:0xa8) */
 #endif
+      char label[0x40]; /* 0x9c (tl: 0xa8, d2_SetLabel tl:0x45c500) */
+#ifndef REGUILD_TARGET_tl
+      char list[0xe4];  /* 0xdc, "a|b|c|" */
+#else
+      char list[0xe8];  /* tl:0xe8 (d2_SetList tl:0x45c530) */
+#endif
+    } s; /* a slider */
+    struct {
+      char *pos;        /* 0x7c, where its text is in the window's text (d2_DrawWindowText 'l') */
+      char text[0x40];  /* 0x80 (tl: 0x90), its text (d2_CreateWinCaption) */
+      int insertedLen;  /* 0xc0 (tl: 0xd0), length of the text this object last inserted into the window
+                           text (d2_ReplaceInputText removes it again before the next) */
+    } wcap; /* a caption in a window's text (d2_CreateWinCaption) */
+  } u;
   int style;    /* 0x1c0 */
   int picW;     /* 0x1c4, whole picture width (o->w / h are the frame's) */
   int picH;     /* 0x1c8, whole picture height */
@@ -452,6 +425,13 @@ typedef struct
       user; /* 0x2e8, unused by d2: a dialog keeps its own record of the object here
                (mission's mission type, menu's gypsy row) */
 } D2OBJ;
+
+/* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
+   period 64) of every unit that includes this header as before: D2OBJ's per-kind records at 0x7c (u: the text /
+   caption one, raw, the slider s with label and list, the window caption wcap) are one declaration fewer than the
+   former u and the overlay union at 0x9c (label / list, pad9c + caption + capfont, pad9c2 + insertedLen) were.
+   Never defined nor used. */
+extern int declpad_d2obj_00;
 
 #pragma pack(push, 1)
 typedef struct

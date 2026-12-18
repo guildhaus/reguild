@@ -2845,10 +2845,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                 d2_WinOpenPic(0xac, y + 0x54, 0x5eb, d2_LastWindow);
             d2_Objs_ptr[rows[k].escortPic].interactive = 1;
             d2_Objs_ptr[rows[k].escortPic].style = 0x43;
-            strcpy(d2_Objs_ptr[rows[k].escortPic].caption, "");
+            strcpy(d2_Objs_ptr[rows[k].escortPic].u.caption, "");
             d2_Objs_ptr[rows[k].label].interactive = 1;
             d2_Objs_ptr[rows[k].label].style = 0x43;
-            strcpy(d2_Objs_ptr[rows[k].label].caption,
+            strcpy(d2_Objs_ptr[rows[k].label].u.caption,
                    txt_Ptrs[TXT_ROUTING_TITLE]);
             d2_SetObjFont(rows[k].label, 0x54);
             rows[k].slider =
@@ -2911,7 +2911,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         v = c->cart.escort + 0x5e8;
         if (d2_Objs_ptr[rows[i].escortPic].pic != v)
           d2_SetObjPic(rows[i].escortPic, v);
-        txt_Format(d2_Objs_ptr[rows[i].escortPic].caption,
+        txt_Format(d2_Objs_ptr[rows[i].escortPic].u.caption,
                    c->cart.escort + (TXT_M_HANDEL_TRANSPORT_ESKORTE + 5),
                    gm_LevelPayout(goods.value, c->cart.escort));
         if (d2_ClickId != -1 && d2_PointerObj == rows[i].escortPic) {
@@ -2985,7 +2985,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             d2_Objs_ptr[ctl].captionX = -1;
             d2_Objs_ptr[ctl].captionY = 0;
             d2_Objs_ptr[ctl].centred = 1;
-            sprintf(d2_Objs_ptr[ctl].caption, "%s~ %li %s",
+            sprintf(d2_Objs_ptr[ctl].u.caption, "%s~ %li %s",
                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * goods.item[k]],
                     n - v, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
             break;
@@ -7334,7 +7334,7 @@ int ai_UpdateInventoryWindow(void) {
     }
     value = d2_GetObjValue(ai_InvSlots_tbl[i].ctl);
     d2_SetObjValue(ai_InvSlots_tbl[i].ctl, 0, ai_InvSlots_tbl[i].obj->count, value);
-    sprintf(d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].caption, "%s~ %li %s",
+    sprintf(d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].u.caption, "%s~ %li %s",
             txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ai_InvSlots_tbl[i].obj->id],
             ai_InvSlots_tbl[i].obj->count, txt_Ptrs[TXT_MISC_STUFF_PIECES + 1]);
     use = ai_FindUsableGood(ai_InvSlots_tbl[i].obj->id);
@@ -7372,7 +7372,7 @@ int ai_UpdateInventoryWindow(void) {
         d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].style = 0x23;
         d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].captionX = -1;
         d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].captionY = 0;
-        sprintf(d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].caption,
+        sprintf(d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].u.caption,
                 "%s~ %li St\xfc"
                 "ck",
                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ai_InvSlots_tbl[k].obj->id],

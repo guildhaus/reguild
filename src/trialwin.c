@@ -1146,8 +1146,8 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
                       (i - 1) / 5 * rowH + dx + 0x64, i + 0x5a1, d2_LastWindow);
     d2_Objs_ptr[pic].interactive = 1;
     d2_Objs_ptr[pic].style = 3;
-    strcpy(d2_Objs_ptr[pic].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + i]);
-    d2_Objs_ptr[pic].capfont = 0x56;
+    strcpy(d2_Objs_ptr[pic].u.caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + i]);
+    d2_Objs_ptr[pic].u.capfont = 0x56;
   }
   ret = 0;
   while (sv_RunFrame(ai_ChooseProfessionWindow, sv_FrameMask) != 0) {
