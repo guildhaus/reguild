@@ -1412,7 +1412,7 @@ int gm_HandOutMoney(AIBLD *b, GMHANDOUT *out) {
   f = (float)gm_BuildingSkill(b, 9, 1) * 0.0125f + 1.0f;
   for (i = 0; i < 0x300; i++) {
     c = &ai_Chars[i];
-    if (c->id != 0xffff && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER && c->kind != 8 &&
+    if (c->id != 0xffff && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER && c->kind != AICHAR_CHILD &&
         c->kind < 10 && c->netId != u->netId) {
       p = (float)c->b1b0 * 0.25f;
       if (c->faith == u->faith) {
@@ -1468,7 +1468,7 @@ void gm_ShiftLoyalty(void) {
     for (i = 0; i < 0x300; i++) {
       c = &ai_Chars[i];
       if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != AICHAR_PLAYER &&
-          c->kind != AICHAR_NETPLAYER && c->kind != 8 && c->age >= 12 &&
+          c->kind != AICHAR_NETPLAYER && c->kind != AICHAR_CHILD && c->age >= 12 &&
           util_RandomF() * 0.2f > c->loyalty) {
         flip = c->faith == 0;
         cm_SendFloatDelta(c->netId, 0x1d0, util_RandomF() * 0.5f + 0.25f);
@@ -1497,7 +1497,7 @@ void gm_ShiftLoyalty(void) {
   for (i = 0; i < 0x300; i++) {
     c = &ai_Chars[i];
     if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != AICHAR_PLAYER &&
-        c->kind != AICHAR_NETPLAYER && c->kind != 8 && c->age >= 12 && c->faith != faith) {
+        c->kind != AICHAR_NETPLAYER && c->kind != AICHAR_CHILD && c->age >= 12 && c->faith != faith) {
       t = -1;
       if (c->bld2 != 0)
         t = c->bld2->id;
@@ -2327,7 +2327,7 @@ float gm_AddHealth(unsigned short id, int d) {
   float a, f;
 
   c = &ai_Chars[id];
-  if (c->id == 0xffff || c->kind == 10 || c->health == 0)
+  if (c->id == 0xffff || c->kind == AICHAR_GAMBLER || c->health == 0)
     return -1.0f;
   if (c->kind != AICHAR_UNDEAD) {
     a = (float)c->age;
@@ -2448,7 +2448,7 @@ void gm_PartnerStep(AICHAR *c) {
         t = o->bld2 != 0 ? o->bld2->id : -1;
       mate = c;
     }
-    h = cm_SendCreateCharacter(8, o->netId, c->netId, 0, t, 0, 0, arg);
+    h = cm_SendCreateCharacter(AICHAR_CHILD, o->netId, c->netId, 0, t, 0, 0, arg);
     while (cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
     if (cm_GetSlotState(h) == CM_SLOT_REFUSED)
@@ -2576,7 +2576,7 @@ void gm_PopulationStep(void) {
     c = &ai_Chars[i];
     if (c->id == 0xffff || c->health <= 1)
       continue;
-    if ((float)n > 652.80005f && c->kind == 8) {
+    if ((float)n > 652.80005f && c->kind == AICHAR_CHILD) {
       a = gm_FindChar(c->relatives[1]);
       b = gm_FindChar(c->relatives[2]);
       if ((a == 0 || a->kind == 0xf) && (b == 0 || b->kind == 0xf)) {
@@ -2587,7 +2587,7 @@ void gm_PopulationStep(void) {
         continue;
       }
     }
-    if (c->kind == 8 && gm_IsUnderAge(c->id) == 0) {
+    if (c->kind == AICHAR_CHILD && gm_IsUnderAge(c->id) == 0) {
       a = gm_FindChar(c->relatives[1]);
       b = gm_FindChar(c->relatives[2]);
       if ((a == 0 || a->kind == 0xf) && (b == 0 || b->kind == 0xf)) {

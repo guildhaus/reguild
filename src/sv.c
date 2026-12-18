@@ -3534,7 +3534,7 @@ void sv_UpdateChimneySmoke(AIBLD *b) {
   if (ai_BTypesPtr[b->type].kind != gt_KIRCHE && b->object != 0) {
     for (i = 0; i < 0x300; i++) {
       if (ai_Chars[i].health > 0 && ai_Chars[i].id != 0xffff &&
-          ai_Chars[i].kind != 10 && ai_Chars[i].bld == b &&
+          ai_Chars[i].kind != AICHAR_GAMBLER && ai_Chars[i].bld == b &&
           ai_Chars[i].jobKind == HE_PRODUKTION) {
         job = ai_Chars[i].job;
         if (job == 0 || job->argc8 == 0) {

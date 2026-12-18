@@ -4901,12 +4901,12 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
     int kind; /* the kind a heir with a building gets */
 
     k = gm_CharSumAmounts(dead);
-    kind = dead->kind == AICHAR_COMPUTER ? 5 : 4;
+    kind = dead->kind == AICHAR_COMPUTER ? AICHAR_COMPUTER : 4;
     cm_SendMoveGoods(heir->netId, -1, ai_OwnPlayer, k);
     k = gm_GetWorth(dead->id);
     cm_BeginFieldBlock(heir, heir->netId);
     cm_AddFieldValues(4, 1, (char *)&heir->v1a8 - cm_FieldObject, &k);
-    if (taken && (heir->kind == 3 || heir->kind == 8 || heir->kind == 9))
+    if (taken && (heir->kind == 3 || heir->kind == AICHAR_CHILD || heir->kind == 9))
       cm_AddFieldDelta(1, 1, (char *)&heir->kind - cm_FieldObject, &kind);
     cm_SendFieldDeltas();
   }

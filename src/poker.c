@@ -115,7 +115,7 @@ int ai_PokerStart(AICHAR *p, G10GAME *g) {
         break;
       }
     }
-    n->kind = 10;
+    n->kind = AICHAR_GAMBLER;
     ai_PokerTab->seat[i + 1].who = n;
   }
   return ai_PokerDealRound(g);

@@ -783,7 +783,7 @@ done:
   info.n2 = 0;
   for (j = 0; j < 768; j++) {
     if (ai_Chars[j].health > 0 && ai_Chars[j].id != 0xffff &&
-        ai_Chars[j].kind != 10 && ai_Chars[j].bld == ch->bld &&
+        ai_Chars[j].kind != AICHAR_GAMBLER && ai_Chars[j].bld == ch->bld &&
         ai_Chars[j].title && ai_Chars[j].scene &&
         ai_Chars[j].scene->group == ai_Chars[j].bld->id) {
       sv_MoveToGroup(ch->bld, 0, ai_Chars[j].id, 0);
@@ -1016,7 +1016,7 @@ done:
   info.n2 = 0;
   for (j = 0; j < 768; j++) {
     if (ai_Chars[j].health > 0 && ai_Chars[j].id != 0xffff &&
-        ai_Chars[j].kind != 10) {
+        ai_Chars[j].kind != AICHAR_GAMBLER) {
       if (ai_Chars[j].bld == ch->bld && ai_Chars[j].title &&
           ai_Chars[j].scene &&
           ai_Chars[j].scene->group == ai_Chars[j].bld->id &&
@@ -1256,7 +1256,7 @@ check:
   info.n2 = 0;
   for (j = 0; j < 768; j++) {
     if (ai_Chars[j].health > 0 && ai_Chars[j].id != 0xffff &&
-        ai_Chars[j].kind != 10 && ai_Chars[j].bld == ch->bld &&
+        ai_Chars[j].kind != AICHAR_GAMBLER && ai_Chars[j].bld == ch->bld &&
         ai_Chars[j].title && ai_Chars[j].scene &&
         ai_Chars[j].scene->group == ai_Chars[j].bld->id &&
         (!ai_Chars[j].job || ai_Chars[j].job->kind != HE_ERNTEN) &&
@@ -1415,7 +1415,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
   idle = 0;
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].health > 0 && ai_Chars[i].id != 0xffff &&
-        ai_Chars[i].kind != 10 && ai_Chars[i].bld == ch->bld &&
+        ai_Chars[i].kind != AICHAR_GAMBLER && ai_Chars[i].bld == ch->bld &&
         ai_Chars[i].title && ai_Chars[i].scene &&
         ai_Chars[i].scene->group == ai_Chars[i].bld->id) {
       total++;
@@ -1929,7 +1929,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
   n = 0;
   for (c = 0; c < 768; c++) {
     if (ai_Chars[c].health > 0 && ai_Chars[c].id != 0xffff &&
-        ai_Chars[c].kind != 10 && ai_Chars[c].bld == ch->bld &&
+        ai_Chars[c].kind != AICHAR_GAMBLER && ai_Chars[c].bld == ch->bld &&
         ai_Chars[c].title && ai_Chars[c].scene &&
         ai_Chars[c].scene->group == ai_Chars[c].bld->id) {
       all++;
@@ -2220,7 +2220,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
   n = 0;
   for (c = 0; c < 768; c++) {
     if (ai_Chars[c].health > 0 && ai_Chars[c].id != 0xffff &&
-        ai_Chars[c].kind != 10 && ai_Chars[c].bld == ch->bld &&
+        ai_Chars[c].kind != AICHAR_GAMBLER && ai_Chars[c].bld == ch->bld &&
         ai_Chars[c].title && ai_Chars[c].scene &&
         ai_Chars[c].scene->group == ai_Chars[c].bld->id) {
       all++;
@@ -2805,7 +2805,7 @@ done:
   info.n2 = 0;
   for (j = 0; j < 768; j++) {
     if (ai_Chars[j].health > 0 && ai_Chars[j].id != 0xffff &&
-        ai_Chars[j].kind != 10 && ai_Chars[j].bld == ch->bld &&
+        ai_Chars[j].kind != AICHAR_GAMBLER && ai_Chars[j].bld == ch->bld &&
         ai_Chars[j].title && ai_Chars[j].scene &&
         ai_Chars[j].scene->group == ai_Chars[j].bld->id &&
         (!ai_Chars[j].job || ai_Chars[j].job->kind == HE_PRODUKTION)) {
@@ -3055,7 +3055,7 @@ done:
   info.n2 = 0;
   for (j = 0; j < 768; j++) {
     if (ai_Chars[j].health > 0 && ai_Chars[j].id != 0xffff &&
-        ai_Chars[j].kind != 10 && ai_Chars[j].bld == ch->bld &&
+        ai_Chars[j].kind != AICHAR_GAMBLER && ai_Chars[j].bld == ch->bld &&
         ai_Chars[j].title && ai_Chars[j].scene &&
         ai_Chars[j].scene->group == ai_Chars[j].bld->id &&
         (!ai_Chars[j].job || ai_Chars[j].job->kind == HE_PRODUKTION)) {

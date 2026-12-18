@@ -26,6 +26,11 @@ typedef struct
 #define AICHAR_COMPUTER 5  /* a computer player */
 #define AICHAR_PLAYER 6    /* the player of this machine (the named character its own message created) */
 #define AICHAR_NETPLAYER 7 /* another machine's player in a network game */
+#define AICHAR_CHILD 8     /* a child born to a couple; kind 3 when grown up without its parents */
+#define AICHAR_GAMBLER 10   /* a stand-in of the games of chance (the bank made at the start, the poker opponents, the dice duel's
+                              computer side); never hurt (gm_AddHealth) */
+#define AICHAR_GUARD 0xb   /* the eight town guards (ai_KindBChars), armed with a dagger at the start */
+#define AICHAR_JUDGE 0xc   /* the two judges, Catholic and Protestant (ai_JudgeCatholic / ai_JudgeProtestant) */
 #define AICHAR_UNDEAD 0x14 /* a dead person raised from a grave (gv_RaiseDead), decays daily */
 /* a human player's kind (AICHAR_PLAYER or AICHAR_NETPLAYER, tested in that order) */
 #define AICHAR_IS_HUMAN(k) ((k) == AICHAR_PLAYER || (k) == AICHAR_NETPLAYER)

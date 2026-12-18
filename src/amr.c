@@ -415,7 +415,7 @@ int ai_DuelOpponentAction(AGDUEL *d, AICHAR *c) {
   int u, me, i, sum, s;
   float f;
 
-  if (c->kind == 10) {
+  if (c->kind == AICHAR_GAMBLER) {
     if (c == d->side1.ch) {
       s = d->kind1;
       u = d->side1.stats & 0xff;

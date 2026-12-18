@@ -806,8 +806,8 @@ void init_StartNewGame(int unused) {
     c++;
   } while ((intptr_t)c < INIT_START_CHARACTERS_END);
   cm_BeginSendGroup();
-  w1 = cm_SendCreateCharacter(0xc, -1, -1, 0x12, -1, 0, 0, 0);
-  w2 = cm_SendCreateCharacter(0xc, -1, -1, 0x12, -1, 0, 0, 0);
+  w1 = cm_SendCreateCharacter(AICHAR_JUDGE, -1, -1, 0x12, -1, 0, 0, 0);
+  w2 = cm_SendCreateCharacter(AICHAR_JUDGE, -1, -1, 0x12, -1, 0, 0, 0);
   cm_EndSendGroup();
   i = cm_SendGroupState();
   while (i == 0) {
@@ -852,7 +852,7 @@ void init_StartNewGame(int unused) {
   cm_BeginSendGroup();
   i = 0;
   do {
-    rec[i] = cm_SendCreateCharacter(0xb, -1, -1, util_Random(8) + 0x10, -1, 0,
+    rec[i] = cm_SendCreateCharacter(AICHAR_GUARD, -1, -1, util_Random(8) + 0x10, -1, 0,
                                     0x13, 0);
     cm_SendExSellObject(-2, -1, ob_DOLCH, 1, ai_OwnPlayer, 0);
     i++;
@@ -909,7 +909,7 @@ void init_CreateOpponents(int n, int m, int *list) {
       cnt--;
       idx = (idx + step) % m;
     }
-    ids[i] = cm_SendCreateCharacter(5, -1, -1, 0x10, -1, prm, 0, 2);
+    ids[i] = cm_SendCreateCharacter(AICHAR_COMPUTER, -1, -1, 0x10, -1, prm, 0, 2);
     cm_SendMoveGoods(-2, -1, ai_OwnPlayer,
                      gm_PlayerFactor(price[ai_Rivals[i]], ai_OwnPlayer));
     if (init_BonusStart != 0)
@@ -1167,7 +1167,7 @@ int init_CreateStartCharacters(int unused) {
         w = gm_TitleNumber(
             gm_TitleGroup(util_Random(2) != 0 ? u->jobId : v->jobId), 1);
         lvl = 2;
-        j = cm_SendCreateCharacter(8, u->netId, v->netId, n, -1, w, 0, 2);
+        j = cm_SendCreateCharacter(AICHAR_CHILD, u->netId, v->netId, n, -1, w, 0, 2);
         while (j != -1 && cm_GetSlotState(j) == CM_SLOT_PENDING)
           sv_PumpNet();
         ch = (AICHAR *)cm_GetSlotValue(j);
@@ -2722,7 +2722,7 @@ int init_InitTown(char *city) {
   cm_BeginSendGroup();
   cm_SendMessage10(0x44, -1, 0, 0);
   cm_SendMessage10(0x45, -1, 0, 0);
-  bank = cm_SendCreateCharacter(10, -1, -1, 0x12, -1, 0, 0, 1);
+  bank = cm_SendCreateCharacter(AICHAR_GAMBLER, -1, -1, 0x12, -1, 0, 0, 1);
   cm_EndSendGroup();
   i = cm_SendGroupState();
   while (i == 0) {
@@ -3250,7 +3250,7 @@ void init_LocalData(void) {
   for (i = 1; i < 0x300; i++) {
     if (n == 0)
       break;
-    if (ai_Chars[i].kind == 0xc) {
+    if (ai_Chars[i].kind == AICHAR_JUDGE) {
       if (ai_Chars[i].faith == 0)
         ai_JudgeCatholic = &ai_Chars[i];
       else if (ai_Chars[i].faith == 1)
@@ -3262,7 +3262,7 @@ void init_LocalData(void) {
   }
   n = 0;
   for (i = 0; i < 0x300; i++)
-    if (ai_Chars[i].kind == 0xb)
+    if (ai_Chars[i].kind == AICHAR_GUARD)
       ai_KindBChars[n++] = &ai_Chars[i];
   if (ai_JudgeCatholic == 0)
     err_Message("init_LocalData(): gm_RichterKatholisch==NULL");

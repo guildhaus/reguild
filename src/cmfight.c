@@ -2092,7 +2092,7 @@ void cm_EndFightScene(G28REC *rec) {
       if (rec->host == ai_Chars[ai_PlayerId].netId ||
           net_Conn_rec.s == INVALID_SOCKET) {
         k = gm_FindChar(cm_FightersTbl[i].netId);
-        if (k->kind != 0xb)
+        if (k->kind != AICHAR_GUARD)
           gm_AddHealth(k->id, cm_FightersTbl[i].v024 - k->v024);
       }
       ch_Delete(cm_FightersTbl[i].scene);
