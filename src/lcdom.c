@@ -4037,7 +4037,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
               if (prec != 0)
                 prec->cartSpent += 0x3200;
               if (upgrade != 0) {
-                upgrade->capacityOrder++;
+                upgrade->storeExtRounds++;
               } else {
                 AIMSG msg3;
 
@@ -8151,9 +8151,9 @@ void ai_TrainingWindow(AIBLD *bld) {
     n3 = 0;
     for (ev = he_FindEvent(2, 0, HE_SPIELER_TRAINIEREN, 3, bld->id); ev != 0;
          ev = he_NextEvent()) {
-      if (ev->thiefClass == 2)
+      if (ev->studySkill == 2)
         n2++;
-      else if (ev->thiefClass == 3)
+      else if (ev->studySkill == 3)
         n3++;
     }
     n6c = 0;
@@ -8245,7 +8245,7 @@ void ai_TrainingWindow(AIBLD *bld) {
             cls = (row != 0) + 2;
             for (ev = he_FindEvent(2, 0, HE_SPIELER_TRAINIEREN, 3, bld->id); ev != 0;
                  ev = he_NextEvent()) {
-              if (ev->thiefClass == cls && (ch = gm_FindChar(ev->thief)) != 0)
+              if (ev->studySkill == cls && (ch = gm_FindChar(ev->studyChr)) != 0)
                 ch->selected = 1;
             }
           } else {

@@ -460,13 +460,13 @@ int he_NoEvent35Pair(AICHAR *a, AICHAR *b, int *count) {
   return 1;
 }
 /* 0x553e10, the alloc handler of the sale event 2: the due clock (AIJOB.end) is now, one second later with
-   gm_AllowAll set, else after the production time (AIGOOD.workTime) of the good sold (AIJOB.orderGood) */
+   gm_AllowAll set, else after the production time (AIGOOD.workTime) of the good sold (AIJOB.saleGood) */
 
 void he_AllocObjectUpgrade(AIJOB *e) {
   AIJOB *s = e;
   AIGOOD *good;
 
-  good = (&ai_Goods[s->orderGood]);
+  good = (&ai_Goods[s->saleGood]);
   e->end = ai_Time_rec;
   if (gm_AllowAll != 0)
     gm_AddTime(&e->end, 0, 0, 1);
@@ -505,7 +505,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
     }
     gm_Query(b->objList, 1, 1, s->saleObj);
     s->saleSlot =
-        cm_SendExSellObject(s->saleObj, -1, s->orderGood, 1, ai_OwnPlayer, 0);
+        cm_SendExSellObject(s->saleObj, -1, s->saleGood, 1, ai_OwnPlayer, 0);
     e->stage = e->stage + 1;
     return;
   case 2:
@@ -541,7 +541,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
       char name[0x80];
 
       q = gm_Query(b->objList, 1, 1, s->saleObj);
-      g = (&ai_Goods[s->orderGood]);
+      g = (&ai_Goods[s->saleGood]);
       if (q != 0 && q->id != ob_AUSSEN_RAUM) {
         tid = 0x606;
         if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
@@ -555,7 +555,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
         strupr(name);
         sprintf(jump, "ob_%s", name);
         txt_Format(text, TXT_NEV_SPIELER_UPGRADE_GEBAEUDE_INNENOBJEKT_UPGRADE,
-                   b, s->orderGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                   b, s->saleGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         he_MessageBoxQuickjump(ai_Chars[b->owner].netId, e->from, text, 0, tid,
                                b->id, s->saleObj, jump, "_NACHRICHTEN_HS_53");
       } else {
@@ -568,7 +568,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
             tid = 0x60b;
         }
         txt_Format(text, TXT_NEV_SPIELER_UPGRADE_GEBAEUDE_AUSSENOBJEKT_UPGRADE,
-                   b, s->orderGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                   b, s->saleGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         he_MessageBoxQuickjump(ai_Chars[b->owner].netId, e->from, text, 0, tid,
                                b->id, -1, 0, "_NACHRICHTEN_HS_54");
       }
@@ -4388,7 +4388,7 @@ void he_AllocMoneyMessenger(AIJOB *e) {
 }
 /* 0x55d390, the run handler of the event type 0x27 (a payment from a player into a building): stages -2 / -1 free the
    record, a later stage leaves it; at stage 0 the building AIJOB.bldId (none: freed) gets the amount in the paying
-   player's money good (cm_SendExSellObject, the good GMPLAYERSLOT.moneyGood of the player slot AIJOB.payer), the
+   player's money good (cm_SendExSellObject, the good GMPLAYERSLOT.moneyGood of the player slot AIJOB.ev27Payer), the
    event character the news 0x190b (the player's name, the amount); then the record is freed */
 void he_RunMoneyMessenger(AIJOB *e) {
   AIJOB *p = e;
@@ -4404,9 +4404,9 @@ void he_RunMoneyMessenger(AIJOB *e) {
     b = gm_BuildQuery(1, 1, e->bldId);
     if (b != 0) {
       txt_Format(text, TXT_MN_GELDWECHSEL_GEBER_EVENTS,
-                 ai_PlayerSlotsArr[p->payer].name, p->ev27Amount);
+                 ai_PlayerSlotsArr[p->ev27Payer].name, p->ev27Amount);
       he_ShowNews(ai_Chars[e->chr].netId, -1, text, 0, 0x5ff, (char *)0);
-      cm_SendExSellObject(b->id, -1, ai_PlayerSlotsArr[p->payer].moneyGood,
+      cm_SendExSellObject(b->id, -1, ai_PlayerSlotsArr[p->ev27Payer].moneyGood,
                           p->ev27Amount, ai_OwnPlayer, 0);
     }
     he_FreeEvent(e);

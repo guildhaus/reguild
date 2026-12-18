@@ -8618,7 +8618,7 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
       io_PrintText(TXT_MN_GELDWECHSEL_GEBER_EINLEITUNG + 1);
     else
       io_PrintText(TXT_MN_GELDWECHSEL_GEBER_UNTERWEGS,
-                   ai_PlayerSlotsArr[payment->payer].name);
+                   ai_PlayerSlotsArr[payment->ev27Payer].name);
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     d2_ClearPointerItems();

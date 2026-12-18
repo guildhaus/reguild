@@ -7364,7 +7364,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         state = 2;
       if (state == 2) {
         for (o = he_FindEvent(2, 0, HE_UPGRADE_DUMMY, 3, bl->id); o != 0; o = he_NextEvent())
-          if (o->orderObj == ob->objId && o->orderGood == gm_TreeNodes[i].id) {
+          if (o->saleObj == ob->objId && o->saleGood == gm_TreeNodes[i].id) {
             state = 3;
             break;
           }
@@ -7470,7 +7470,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
               break;
       } else {
         for (o = he_FindEvent(2, 0, HE_UPGRADE_DUMMY, 3, bl->id); o != 0; o = he_NextEvent())
-          if (o->orderObj == ob->objId && o->orderGood == gm_TreeNodes[i].id)
+          if (o->saleObj == ob->objId && o->saleGood == gm_TreeNodes[i].id)
             break;
       }
       if (o != 0)

@@ -1172,32 +1172,18 @@ typedef struct
                              domicile event 0x9b, he_NoEvent9bFor) the first partner's netId */
             int ownerCh; /* 0xac, of an event 0x24 / 0x32 the netId of the character it is for (ai_DecideChangeProfession
                             skips a character that has one; the promotion handlers find it with gm_FindChar) */
-            unsigned short
-                orderGood; /* 0xac, of an order (event kind 2): the goods it makes (gm_UpdateTechTree) */
-            unsigned char
-                thiefClass; /* 0xac, of the thief event 0x16 (AIMSG.thiefClass, 0x54 further on): 2 / 3,
-                               the two thief rows of lc.c ai_TrainingWindow */
           };
           union {
-            int unkb0; /* 0xb0 */
             unsigned short
                 upgradeGood; /* 0xb0, of the room upgrade event 0x1f the good being built in
                                 (AIMSG.roomUpgrade.good; lc.c ai_RoomUpgradeWindow) */
             int salePrice; /* 0xb0, of a building sale event 0x1b the asking price (ai_BuyBuildingWindow
                               shows it, the buyer's money must cover it) */
             int partner2; /* 0xb0, of a pair event the second partner's netId */
-            int orderObj; /* 0xb0, of an order (event kind 2): the AIOBJ.objId of the workshop it is for */
             int id2; /* 0xb0, a second id: a building (kind 100) or a character (kind 0x89) as
                         sv_SpeakPicked looks them up */
             int dropSlot; /* 0xb0, of a promotion event 0x32 the cm slot handle gm_DropRank leaves, -1: none
                              (its alloc handler 0x55dd70 sets -1) */
-            int capacityOrder; /* 0xb0, of a kind 0x13 store capacity order (the type 0x13 message
-                                  ai_StorageWindow posts): the capacity levels it adds to AIOBJ.count */
-            int thief; /* 0xb0, of the thief event 0x16 the netId of the thief (AIMSG.arg[1];
-                          lc.c ai_TrainingWindow selects it) */
-            unsigned char
-                payer; /* 0xb0, of the payment event 0x27 the paying player's slot (AIMSG.payment.player;
-                          he.c AIJOB.payer, lc.c ai_MoneyExchangeWindow names it) */
           };
           int id3; /* 0xb4, a third word: of the blackmail event (he_AllocBlackmail) its variant 0 / 1 / 2 */
           int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
@@ -1465,7 +1451,8 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     };
     struct {             /* of the sale event 2 (he_AllocObjectUpgrade / he_RunObjectUpgrade); the
                             building is AIJOB.from */
-      char salePadac[2]; /* 0xac: AIJOB.orderGood */
+      unsigned short
+          saleGood; /* 0xac, the goods it makes / sells (gm_UpdateTechTree; its production time AIGOOD.workTime) */
       char salePadae[2];
       int saleObj; /* 0xb0, the object sold (its objId: gm_Query key 1 in the building's list) */
       int saleSlot; /* 0xb4, the send slot of the sale (cm_SendExSellObject), asked in stage 2 */
@@ -1505,7 +1492,8 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     struct { /* of the payment event 0x27 (he_AllocMoneyMessenger /
                 he_RunMoneyMessenger); the building is AIJOB.bldId */
       char ev27Padac[0x4];
-      char ev27Padb0[1]; /* 0xb0: AIJOB.payer */
+      unsigned char
+          ev27Payer; /* 0xb0, the paying player's slot (AIMSG.payment.player; lc.c ai_MoneyExchangeWindow names it) */
       char ev27Padb1[3];
       int ev27Amount; /* 0xb4, the amount paid */
     };
@@ -1652,7 +1640,8 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     struct { /* of the store extension event 19 (he_AllocSlotOrderStore /
                 he_RunStoreExtension) */
       int storeExtObj; /* 0xac, the objId of the store object (gm_FindById) */
-      int storeExtRounds; /* 0xb0, the extension rounds still to run, one capacity unit each */
+      int storeExtRounds; /* 0xb0, the extension rounds still to run, one capacity unit each (ai_StorageWindow
+                            adds the levels ordered) */
     };
     struct { /* of the herb gathering event 20 (he_AllocHerbGathering /
                 he_RunHerbGathering); the gatherers' netIds are AIJOB.ids[] */
@@ -1677,9 +1666,10 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     { /* of the study event 22 (he_AllocStudy / he_RunStudy;
          reasoned: a stay at a building that raises one skill of the character) */
       unsigned char
-          studySkill; /* 0xac, the skill raised: the character's byte 0x80 + skill, up to 252 */
+          studySkill; /* 0xac, the skill raised: the character's byte 0x80 + skill, up to 252 (AIMSG.thiefClass:
+                         2 / 3 the two thief rows of lcdom.c ai_TrainingWindow) */
       char studyPadad[3];
-      int studyChr;  /* 0xb0, the netId of the character (gm_FindChar) */
+      int studyChr;  /* 0xb0, the netId of the character (gm_FindChar; ai_TrainingWindow selects it) */
       int studyRoom; /* 0xb4, the objId of its room in the building (an object of type 1), -1: none */
       AITIME
       studyUntil; /* 0xb8, the latest end: 6 units after the first due clock */
@@ -2454,6 +2444,14 @@ extern int declpad_aijob_32;
 extern int declpad_aijob_33;
 extern int declpad_aijob_34;
 extern int declpad_aijob_35;
+extern int declpad_aijob_36;
+extern int declpad_aijob_37;
+extern int declpad_aijob_38;
+extern int declpad_aijob_39;
+extern int declpad_aijob_40;
+extern int declpad_aijob_41;
+extern int declpad_aijob_42;
+
 
 
 
