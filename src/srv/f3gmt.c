@@ -4060,7 +4060,7 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
       break;
     }
   ch = c;
-  if (((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) && ai_FindWeaponRecord(proto) != 0) ||
+  if ((AICHAR_IS_HUMAN(ch->kind) && ai_FindWeaponRecord(proto) != 0) ||
       proto == ob_KOERNERMAHZEIT || proto == ob_DUENNBIER || !found)
     return 0;
   o = gm_Query(ch->inventory, 1, 0, proto);

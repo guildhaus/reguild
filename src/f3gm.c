@@ -1994,7 +1994,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       GM_SENDDEATH(m, c);
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
-          (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
+          AICHAR_IS_HUMAN(ai_Chars[mst->owner].kind)) {
         txt_Format(buf, TXT_NEV_GEHILFE_TOT, c->id, mst);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     "");
@@ -2085,7 +2085,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       gm_NetMsgCount++;
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
-          (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
+          AICHAR_IS_HUMAN(ai_Chars[mst->owner].kind)) {
         txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     "");
@@ -2138,7 +2138,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     gm_NetMsgCount++;
     mst = c->bld;
     if (mst != 0 && mst->owner != 0xffff &&
-        (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
+        AICHAR_IS_HUMAN(ai_Chars[mst->owner].kind)) {
       if (c->flags1cc & 4) {
         txt_Format(buf, TXT_NEV_DOMIZIL_ALCHIMIST_TOT, c->first, c->family,
                    c->age);
@@ -2418,7 +2418,7 @@ void gm_PartnerStep(AICHAR *c) {
     clk.hour = util_Random(4) + 8;
     clk.min = 0;
     t = c->bld2 != 0 ? c->bld2->id : -1;
-    if (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(o->kind)) {
       kids = 0;
       for (k = 3; k < 7; k++)
         if (o->relatives[k] != -1)
@@ -2435,7 +2435,7 @@ void gm_PartnerStep(AICHAR *c) {
         t = c->bld2 != 0 ? c->bld2->id : -1;
         mate = o;
       }
-    } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+    } else if (AICHAR_IS_HUMAN(c->kind)) {
       kids = 0;
       for (k = 3; k < 7; k++)
         if (c->relatives[k] != -1)
@@ -2490,7 +2490,7 @@ void gm_PartnerStep(AICHAR *c) {
   }
   if (n == 4)
     return;
-  if (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER) {
+  if (AICHAR_IS_HUMAN(o->kind)) {
     m = 0;
     for (k = 3; k < 8; k++) {
       if (o->relatives[k] != -1) {
@@ -2516,14 +2516,14 @@ int gm_IsNoPlayerKin(AICHAR *c) {
   AICHAR *p;
   int id, i, k, n, found;
 
-  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+  if (AICHAR_IS_HUMAN(c->kind))
     return 0;
   id = c->netId;
   for (i = 0; i < 0x300; i++) {
     p = &ai_Chars[i];
     found = 0;
     n = 0;
-    if (p->netId != id && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER)) {
+    if (p->netId != id && AICHAR_IS_HUMAN(p->kind)) {
       if (p->relatives[0] == id || p->relatives[1] == id ||
           p->relatives[2] == id)
         return 0;

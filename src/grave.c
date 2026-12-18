@@ -1592,7 +1592,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
       if (c == pl) {
         h = gv_OrderExtendGrave(c, bld, e->size, gv_EntryIndex(bld->yard, e),
                                 10, 0);
-      } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+      } else if (AICHAR_IS_HUMAN(c->kind)) {
         memset(&m, 0, sizeof(m));
         m.to = c->netId;
         m.fromId = bld->id;
@@ -1624,7 +1624,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
   }
   if (gv_GravesInUse(bld) < 4)
     gv_OrderNewDead(bld, util_Random(2) + 1);
-  if (pl != 0 && (pl->kind == AICHAR_PLAYER || pl->kind == AICHAR_NETPLAYER)) {
+  if (pl != 0 && AICHAR_IS_HUMAN(pl->kind)) {
     if (paid > 0)
       ai_TellGravesPaid(pl, (int)bld, paid, sum);
     if (nrel != 0)

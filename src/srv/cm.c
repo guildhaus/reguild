@@ -597,7 +597,7 @@ int cm_CheckCutsceneReady(G17MSG *m) {
     return 1;
   for (i = 0; i < 0x10; i++) {
     c = gm_FindChar(m->ready.members[i]);
-    if (c != 0 && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c->partyId != -1 &&
+    if (c != 0 && AICHAR_IS_HUMAN(c->kind) && c->partyId != -1 &&
         c->partyId != m->ready.partyId)
       return 1;
   }
@@ -1016,7 +1016,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         o2->count++;
         if ((gd->type == 0x17 || gd->type == 0x25) &&
             (y2->type == ob_LAGERFLAECHE || y2->type == ob_LAGERFLAECHE_ALLGEMEIN) && r2 != 0 &&
-            (r2->kind == AICHAR_PLAYER || r2->kind == AICHAR_NETPLAYER))
+            AICHAR_IS_HUMAN(r2->kind))
           o2->reserve = 4;
       }
     }
@@ -1121,7 +1121,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
     if (y->type == ob_LAGERFLAECHE)
       o->count++;
     if ((g->type == 0x17 || g->type == 0x25) &&
-        (y->type == ob_LAGERFLAECHE || y->type == ob_LAGERFLAECHE_ALLGEMEIN) && (r->kind == AICHAR_PLAYER || r->kind == AICHAR_NETPLAYER))
+        (y->type == ob_LAGERFLAECHE || y->type == ob_LAGERFLAECHE_ALLGEMEIN) && AICHAR_IS_HUMAN(r->kind))
       o->reserve = 4;
   }
   v = (int)(gm_ItemPrice(m->make.item, 100) * n);

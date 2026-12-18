@@ -2104,7 +2104,7 @@ void he_InnReport(void) {
     if (owner != 0xffff && (b->flags5a & 1) == 0) {
       none = 0;
       noneW = 0;
-      if ((ai_Chars[owner].kind == AICHAR_PLAYER || ai_Chars[owner].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[owner].kind) &&
           b->inn.guests > 0) {
         served = b->inn.served;
         guests = b->inn.guests;
@@ -2348,7 +2348,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
   float half;
 
   if (value <= 0.0f) {
-    if (boss->kind == AICHAR_PLAYER || boss->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(boss->kind)) {
       txt_Format(buf, TXT_NEV_ARBEITER_KRANK_TOD, c->id, bld);
       he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1,
                              0, 0);

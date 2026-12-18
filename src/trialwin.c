@@ -717,7 +717,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       continue;
     if (ch->netId == offices[i].owner) {
       cm_SendRelations(me->netId, offices[i].owner, 100, 1);
-      if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(ch->kind)) {
         txt_Format(text, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_1, me->id);
         he_ShowNews(ch->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_NEU_05");
       }
@@ -726,7 +726,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       if (holder == 0)
         continue;
       cm_SendRelations(me->netId, offices[i].owner, -20, 1);
-      if (holder->kind == AICHAR_PLAYER || holder->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(holder->kind)) {
         txt_Format(news, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_2, me->id, ch->id,
                    me->id);
         he_ShowNews(holder->netId, -1, news, 0, 0x5fb, "_NACHRICHTEN_NEU_06");
@@ -894,7 +894,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
                           0xff);
     gm_SendMoneyDelta(me->netId, -8);
     cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
-    if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ch->kind)) {
       txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                  ch->sex == 0 ? TXT_AEMTER_MAENNLICH
                               : ch->officeKind + TXT_AEMTER_WEIBLICH);
@@ -936,7 +936,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = 0x91;
-        if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(ch->kind)) {
           txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                      ch->sex == 0 ? TXT_AEMTER_MAENNLICH
                                   : ch->officeKind + TXT_AEMTER_WEIBLICH);

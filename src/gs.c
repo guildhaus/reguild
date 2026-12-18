@@ -791,7 +791,7 @@ int gv_RetireCrimesOf(int culprit, int n) {
     for (i = 0; i < 0x300; i++) {
       if (m >= 8)
         break;
-      if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[i].kind) &&
           ai_Chars[i].netId != culprit) {
         told[m] = 0;
         who[m] = &ai_Chars[i];
@@ -836,7 +836,7 @@ int gv_RetireCrimeIds(int culprit, int n, int *ids) {
     for (i = 0; i < 0x300; i++) {
       if (m >= 8)
         break;
-      if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[i].kind) &&
           ai_Chars[i].netId != culprit) {
         told[m] = 0;
         who[m] = &ai_Chars[i];
@@ -1291,7 +1291,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     party.variant = (unsigned char)util_Random(5);
     party.quiet = 0;
     party.flags = 0x22;
-    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+    if (AICHAR_IS_HUMAN(c->kind))
       party.flags = 0xa2;
     cm_SendNewParty(&party);
     if (amt_FindOffice(c, &kind, &office) != 0)
@@ -1349,7 +1349,7 @@ void gv_CheckRankUp(unsigned i) {
     if (item == 0)
       return;
     cm_SendSetField(c->netId, 0x1c8, 4, 0x4000, 0);
-    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(c->kind)) {
       txt_Format(text, TXT_VERLEIHUNG_TITEL_BUERGERRECHT_KAUFEN, c->id);
       he_MessageBoxQuickjump(c->netId, -1, text, 0, 0x5fd, bld->id, item->objId,
                              0, "_NACHRICHTEN_HS_25");
@@ -1357,7 +1357,7 @@ void gv_CheckRankUp(unsigned i) {
     return;
   } else if (worth > gv_RankWorth[next] && rank < 9) {
     nb = rank + 1;
-    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(c->kind)) {
       AI_ZERO(&m, sizeof(m));
       m.type = HE_TITEL_VERGABE;
       m.to = c->netId;
@@ -1380,7 +1380,7 @@ void gv_CheckRankUp(unsigned i) {
     for (k = 0; k < 768; k++) {
       if (n >= ai_NumPlayers)
         return;
-      if ((ai_Chars[k].kind == AICHAR_PLAYER || ai_Chars[k].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[k].kind) &&
           &ai_Chars[k] != c) {
         AI_ZERO(&m, sizeof(m));
         m.type = HE_TITEL_VERGABE;

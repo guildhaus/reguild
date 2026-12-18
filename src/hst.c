@@ -137,7 +137,7 @@ int ai_IsLivingNonPlayer(unsigned short id) {
 
 int ai_IsLivingHuman(unsigned short id) {
   if (ai_Chars[id].id != 0xffff && ai_Chars[id].health > 0 &&
-      (ai_Chars[id].kind == AICHAR_PLAYER || ai_Chars[id].kind == AICHAR_NETPLAYER))
+      AICHAR_IS_HUMAN(ai_Chars[id].kind))
     return 1;
   return 0;
 }
@@ -1048,7 +1048,7 @@ int ai_CommandSiegeStart(G12ROW *row, int slot, char *fmt) {
   msg.time.min = 0;
   msg.flags = 1;
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ai_Chars[i].kind)) {
       msg.to = ai_Chars[i].netId;
       msg.car = ai_Chars[i].netId;
       cm_SendLongMessage(&msg);

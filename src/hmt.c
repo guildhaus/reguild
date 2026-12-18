@@ -374,7 +374,7 @@ void hmt_Update(void) {
         if (ce != 0) {
           txt_Format(text, TXT_NEW_KAISER_TOD, ce->id);
           for (i = 0; i < 768; i++) {
-            if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER)
+            if (AICHAR_IS_HUMAN(ai_Chars[i].kind))
               he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x602,
                           "_NACHRICHTEN_NEU_00");
           }
@@ -389,7 +389,7 @@ void hmt_Update(void) {
         if (cp != 0) {
           txt_Format(text, TXT_NEW_PAPST_TOD, cp->id);
           for (i = 0; i < 768; i++) {
-            if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER)
+            if (AICHAR_IS_HUMAN(ai_Chars[i].kind))
               he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x602,
                           "_NACHRICHTEN_NEU_02");
           }
@@ -510,7 +510,7 @@ void hmt_Election(void) {
           if (c == 0)
             return;
           cm_SendSetField(c->netId, 0x1cc, 4, office, 0);
-          if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(c->kind)) {
             txt_Format(text, TXT_NEW_AMT_ANNOUNCE,
                        (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) + type);
             he_ShowNews(c->netId, -1, text, 0, 0x5fd, "_NACHRICHTEN_NEU_14");
@@ -627,7 +627,7 @@ void hmt_DecideElection(void) {
             cm_SendLongMessage(&msg);
             for (i = 0; i < 768; i++) {
               if (ai_Chars[i].id != 0xffff && &ai_Chars[i] != win &&
-                  (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER)) {
+                  AICHAR_IS_HUMAN(ai_Chars[i].kind)) {
                 msg.to = ai_Chars[i].netId;
                 cm_SendLongMessage(&msg);
               }

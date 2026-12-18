@@ -26,6 +26,8 @@ typedef struct
 #define AICHAR_COMPUTER 5  /* a computer player */
 #define AICHAR_PLAYER 6    /* the player of this machine (the named character its own message created) */
 #define AICHAR_NETPLAYER 7 /* another machine's player in a network game */
+/* a human player's kind (AICHAR_PLAYER or AICHAR_NETPLAYER, tested in that order) */
+#define AICHAR_IS_HUMAN(k) ((k) == AICHAR_PLAYER || (k) == AICHAR_NETPLAYER)
 
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */

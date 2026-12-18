@@ -2046,8 +2046,8 @@ void ai_AmountLikingRows(AICHAR *me, unsigned count, int *rows) {
   for (; count > 0; count--) {
     chr = (AICHAR *)*rows;
     if (chr != 0 && chr->id != 0xffff && rows[2] != -1) {
-      if ((me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) &&
-          (chr->kind == AICHAR_PLAYER || chr->kind == AICHAR_NETPLAYER))
+      if (AICHAR_IS_HUMAN(me->kind) &&
+          AICHAR_IS_HUMAN(chr->kind))
         d2_SetObjValue(rows[2], 0, 100, 0);
       else
         d2_SetObjValue(rows[2], 0, 100, (int)gm_Liking(me->id, chr->id, 1));
@@ -3428,7 +3428,7 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
   if (mask & PF_ONE_OF) {
     any = 0;
     any |= (mask & PF_KIND67) &&
-           (ai_Chars[id].kind == AICHAR_PLAYER || ai_Chars[id].kind == AICHAR_NETPLAYER);
+           AICHAR_IS_HUMAN(ai_Chars[id].kind);
     any |= (mask & PF_KIND5) && ai_Chars[id].kind == AICHAR_COMPUTER;
     any |= (mask & PF_SERVANT) && ai_Chars[id].kind != AICHAR_COMPUTER &&
            ai_WorksForMaster(&ai_Chars[id]);
@@ -6594,7 +6594,7 @@ int ai_BewitchOrder(AICHAR *me, ORDMSG *m) {
   int n;
 
   ret = 0;
-  if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+  if (AICHAR_IS_HUMAN(me->kind)) {
     memset(&cfg, 0, sizeof(cfg));
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -6877,12 +6877,12 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
     cm_SendRelations(b->netId, a->netId, r2 - o2 - 0x7f, 1);
     cm_SendMoveGoods(-1, me->netId, ai_OwnPlayer, price);
     cm_SendMoneyDelta(me->netId, -4);
-    if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(a->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, b->id,
                  b->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
     }
-    if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(b->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, a->id,
                  a->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
@@ -6929,13 +6929,13 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
           cm_SendMoneyDelta(me->netId, -4);
           txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_JA, a->id, b->id);
           sv_MessageBox((intptr_t)text, 0);
-          if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(a->kind)) {
             txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
                        b->id, b->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5fb,
                         "_NACHRICHTEN_HS_20");
           }
-          if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(b->kind)) {
             txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
                        a->id, a->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5fb,
@@ -6986,7 +6986,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -2);
     cm_SendMoneyDelta(target->netId, -3);
     cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
-    if (target->kind == AICHAR_PLAYER || target->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(target->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id, 3);
       he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
                   "_NACHRICHTEN_HS_20");
@@ -7029,7 +7029,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
           txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_JA, target->id,
                      target->id, 3, target->id, 3);
           sv_MessageBox((intptr_t)text, 0);
-          if (target->kind == AICHAR_PLAYER || target->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(target->kind)) {
             txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id,
                        3);
             he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
@@ -7102,7 +7102,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
       return 0x60;
     cm_SendMoneyDelta(me->netId, -5);
     cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
-    if (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind)) {
       txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
                  me->id, bld, target->id);
       he_ShowNews(bld->owner, bld->owner, news, 0, 0x5fb, "_NACHRICHTEN_HS_20");
@@ -7165,7 +7165,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
             }
           }
           if (worker != 0) {
-            if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+            if (AICHAR_IS_HUMAN(owner->kind)) {
               txt_Format(news,
                          TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
                          me->id, bld, worker->id);
@@ -7223,12 +7223,12 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
     cm_SendRelations(a->netId, b->netId, r1, 1);
     cm_SendRelations(b->netId, a->netId, r2, 1);
     cm_SendMoneyDelta(me->netId, -3);
-    if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(a->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, b->id,
                  me->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, "");
     }
-    if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(b->kind)) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, a->id,
                  me->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, "");
@@ -7269,12 +7269,12 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
           txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_JA, a->id,
                      b->id);
           sv_MessageBox((intptr_t)text, 0);
-          if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(a->kind)) {
             txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
                        b->id, me->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, 0);
           }
-          if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(b->kind)) {
             txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
                        a->id, me->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, 0);
@@ -7518,12 +7518,12 @@ void ai_Miracle(AICHAR *me, int which) {
           cm_BeginFieldBlock(c, c->netId);
           cm_AddFieldDelta(4, 1, 0x24, &v);
           cm_SendFieldDeltas();
-          if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+          if (AICHAR_IS_HUMAN(c->kind))
             he_ShowNews(c->netId, -1, healed, 1, 0x601, 0);
-        } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+        } else if (AICHAR_IS_HUMAN(c->kind)) {
           he_ShowNews(c->netId, -1, unhealed, 1, 0x601, 0);
         }
-      } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+      } else if (AICHAR_IS_HUMAN(c->kind)) {
         he_ShowNews(c->netId, -1, title, 1, 0x601, 0);
       }
     }
@@ -7637,7 +7637,7 @@ void ai_Miracle(AICHAR *me, int which) {
   }
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
-    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+    if (AICHAR_IS_HUMAN(c->kind))
       he_ShowNews(c->netId, -1, title, 1, 0x5fe, 0);
   }
 }

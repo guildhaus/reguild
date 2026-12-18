@@ -184,14 +184,14 @@ int gm_IsNoPlayerKin(AICHAR *c) {
   AICHAR *p;
   int id, i, k, n, found;
 
-  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+  if (AICHAR_IS_HUMAN(c->kind))
     return 0;
   id = c->netId;
   for (i = 0; i < 0x300; i++) {
     p = &ai_Chars[i];
     found = 0;
     n = 0;
-    if (p->netId != id && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER)) {
+    if (p->netId != id && AICHAR_IS_HUMAN(p->kind)) {
       if (p->relatives[0] == id || p->relatives[1] == id ||
           p->relatives[2] == id)
         return 0;

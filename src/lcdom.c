@@ -4807,7 +4807,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b) {
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, ch->netId, relation, 1);
       while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
-      if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(ch->kind)) {
         txt_Format(news, TXT_MN_BESTECHEN_MB_OPFER, ai_PlayerId, amount);
         he_ShowNews(ch->netId, -1, news, 0, 0x5fb, "_NACHRICHTEN_HS_22");
       }
@@ -5582,7 +5582,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
               msg.arg[4] = 0;
               msg.fromId = bld->id;
               msg.inviteWhen = when;
-              if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)
+              if (AICHAR_IS_HUMAN(ch->kind))
                 msg.flags = 9;
               else
                 msg.flags = 1;

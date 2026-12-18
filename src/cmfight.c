@@ -262,7 +262,7 @@ char cm_FightWeaponLoss(AICHAR *ch) {
       cm_SendFieldDeltas();
       if (c->bld != 0 && c->bld->owner != 0xffff) {
         owner = &ai_Chars[c->bld->owner];
-        if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(owner->kind)) {
           w = cm_CharWeapon(c);
           if (w->id != 0) {
             txt_Format(buf, TXT_NEV_WAFFE_WEG, w->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, c->id,

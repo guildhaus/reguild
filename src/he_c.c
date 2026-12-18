@@ -684,7 +684,7 @@ void he_RunHireWorker(AIJOB *e) {
         owner = &ai_Chars[b->owner];
         cost = (int)gm_JobCost(owner, b->type, -1, 1);
         c->tourCounters[i]--;
-        if (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind)) {
           m = gm_FindCharacterByMaster(b);
           txt_Format(text, TXT_NEV_ARBEITER_PLUS, cost, p->id, b);
           if (m != 0 && (m->flags1b4 & 1) != 0)
@@ -806,7 +806,7 @@ void he_RunHireMaster(AIJOB *e) {
         owner = &ai_Chars[b->owner];
         cost = (int)gm_JobCost(owner, b->type, h->hireJob, -1);
         h->hireCount[i]--;
-        if (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind)) {
           txt_Format(text, TXT_NEV_MEISTER_PLUS, cost, p->id, b);
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, b->id, text, 0, 0x5f2,
                                  b->id, h->hireTarget, 0, "_NACHRICHTEN_HS_03");
@@ -1096,7 +1096,7 @@ void he_TransportFromHome(AIJOB *e) {
         else
           txt_Format(text, TXT_NEV_TRANSPORT_ANKUNFT, to);
       }
-      if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
           (sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            (ai_PlayerBuilding != to &&
             (gm_IsType10(to) == 0 || sv_PanelShown == 0 ||
@@ -1554,7 +1554,7 @@ void he_RunTransport(AIJOB *e) {
     else if (d3t_RainCur != 0 && d3t_RainCur->count > 200)
       chance -= 10.0f;
     if (util_Random(0x69) > o->fill * (float)(chance * 0.01)) {
-      if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
           (o->flags20 & 1) == 0) {
         txt_Format(text, TXT_NEV_TRANSPORT_PANNE);
         he_ShowNews(ai_Chars[e->chr].netId, -1, text, 0, 0x608, 0);
@@ -2276,7 +2276,7 @@ void he_RunHerbGathering(AIJOB *e) {
           txt_Format(line, TXT_MN_KRAEUTER_EVENT_GEFUNDEN + 1, got,
                      h->herbsGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           strcat(text, line);
-          if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
+          if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
               (m == 0 || (m->flags1b4 & 1) == 0))
             he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
                                    b->id, h->herbsRoom, 0, 0);
@@ -2284,7 +2284,7 @@ void he_RunHerbGathering(AIJOB *e) {
         }
         txt_Format(text, TXT_MN_KRAEUTER_EVENT_GEFUNDEN_KEIN_PLATZ,
                    TXT_MN_KRAEUTER_INFOZEILE, b);
-        if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
+        if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
             (m == 0 || (m->flags1b4 & 1) == 0))
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
                                  b->id, h->herbsRoom, 0, 0);
@@ -2386,7 +2386,7 @@ void he_RunAnimalHunt(AIJOB *e) {
       txt_Format(line, TXT_MN_GETIER_EVENT_GEFUNDEN + 1, amount,
                  h->huntGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       strcat(text, line);
-      if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
+      if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
           (m == 0 || (m->flags1b4 & 1) == 0)) {
         if (q != 0) {
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
@@ -2736,7 +2736,7 @@ void he_RunSabotage(AIJOB *e) {
                  b);
       he_MessageBoxQuickjump(me->netId, -1, text, 0, 0x5f0, b->id, -1, 0, 0);
       if (b->owner != 0xffff) {
-        if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(owner->kind)) {
           txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_SABOTAGE + 1, b);
           he_MessageBoxQuickjump(owner->netId, -1, text, 0, 0x5f0, b->id, -1, 0,
                                  "_NACHRICHTEN_HS_18");
@@ -2746,7 +2746,7 @@ void he_RunSabotage(AIJOB *e) {
                   b->id);
       }
       for (i = 0; i < 768; i++) {
-        if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
+        if (AICHAR_IS_HUMAN(ai_Chars[i].kind) &&
             ai_Chars[i].netId != owner->netId &&
             ai_Chars[i].netId != me->netId) {
           txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_SABOTAGE + 2,
@@ -2761,12 +2761,12 @@ void he_RunSabotage(AIJOB *e) {
       me = &ai_Chars[e->chr];
       if (ai_InventoryHas(owner, ob_DUFT_DER_MANIPULATION) != 0) {
         gm_SendMoneyDelta(me->netId, -1);
-        if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(me->kind)) {
           txt_Format(text, TXT_OBJ_SUB_MB_TAETER_DUFT_DER_MANIPULATION_SABOTAGE,
                      owner->id, b);
           he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
         }
-        if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(owner->kind)) {
           txt_Format(text, TXT_OBJ_SUB_MB_OPFER_DUFT_DER_MANIPULATION_SABOTAGE,
                      b);
           he_ShowNews(owner->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_HS_17");
@@ -3314,13 +3314,13 @@ void he_RunBrawl(AIJOB *e) {
     won = ai_BrawlWin(me, victim, &out);
     if (ai_InventoryHas(victim, ob_DUFT_DER_MANIPULATION) != 0) {
       gm_SendMoneyDelta(me->netId, -1);
-      if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(me->kind)) {
         txt_Format(text,
                    TXT_OBJ_SUB_MB_TAETER_DUFT_DER_MANIPULATION_VERPRUEGELN,
                    victim->id, 2);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
       }
-      if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(victim->kind)) {
         txt_Format(text,
                    TXT_OBJ_SUB_MB_OPFER_DUFT_DER_MANIPULATION_VERPRUEGELN);
         he_ShowNews(victim->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_HS_17");
@@ -3329,7 +3329,7 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     if (ai_InventoryHas(victim, ob_FAHNENBRAEU_PILSENER) != 0) {
-      if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(me->kind)) {
         txt_Format(text, TXT_OBJ_SUB_MB_TAETER_VERPRUEGELN);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
       }
@@ -3337,11 +3337,11 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     if (won != 0) {
-      if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(victim->kind)) {
         txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_VERPRUEGELN + 1, 2);
         he_ShowNews(victim->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_HS_17");
       }
-      if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(me->kind)) {
         txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_VERPRUEGELN,
                    victim->id);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
@@ -3351,18 +3351,18 @@ void he_RunBrawl(AIJOB *e) {
       else
         gm_SendMoneyDelta(br->brawlVictim, -2);
     } else {
-      if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(victim->kind)) {
         txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_VERPRUEGELN + 3);
         he_ShowNews(victim->netId, -1, text, 0, 0x5fb, 0);
       }
-      if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(me->kind)) {
         txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_VERPRUEGELN + 2,
                    victim->id);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
       }
     }
     gv_Accuse(0x15, 1, ai_Chars[e->chr].netId, br->brawlVictim, br->brawlPlace);
-    if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(victim->kind)) {
       e->stage++;
       return;
     }
@@ -3422,7 +3422,7 @@ void he_AllocTheft(AIJOB *e) {
     master = &ai_Chars[b->masterId];
     if (master != 0 && (e->opts & 2) != 0 && b->type != gb_RAUBRITTERFESTE) {
       for (i = 0; i < 768; i++) {
-        if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
+        if (AICHAR_IS_HUMAN(ai_Chars[i].kind) &&
             ai_Chars[i].netId != master->netId) {
           txt_Format(text, TXT_MN_GEBAEUDE_EVENT_ZU_VERKAUFEN, master->id, b,
                      t->theftLoot);
@@ -3473,7 +3473,7 @@ void he_RunTheft(AIJOB *e) {
       if ((e->opts & 2) != 0 &&
           (b->type != gb_RAUBRITTERFESTE ||
            (b->owner != 0xffff &&
-            (ai_Chars[b->owner].kind == AICHAR_PLAYER || ai_Chars[b->owner].kind == AICHAR_NETPLAYER)))) {
+            AICHAR_IS_HUMAN(ai_Chars[b->owner].kind)))) {
         value = (float)gm_EquipmentValue(b, b->level) + 256.0f;
         chance = (float)t->theftLoot / value;
         r = util_Random(100);
@@ -3578,7 +3578,7 @@ void he_RunRepair(AIJOB *e) {
     txt_Format(text, TXT_MN_GEBAEUDE_RENOVIEREN_FB_FERTIG,
                TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14);
     if (e->chr != 0xffff &&
-        (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER))
+        AICHAR_IS_HUMAN(ai_Chars[e->chr].kind))
       he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, news, b->id,
                              -1, 0, "_NACHRICHTEN_HS_68");
     e->stage = -1;
@@ -3656,7 +3656,7 @@ void he_RunUpgrade(AIJOB *e) {
       }
       if (me->kind == AICHAR_COMPUTER || me->kind == AICHAR_PLAYER) {
         for (i = 0; i < 768; i++) {
-          if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) && i != me->id) {
+          if (AICHAR_IS_HUMAN(ai_Chars[i].kind) && i != me->id) {
             txt_Format(text, TXT_NEV_GEGNER_UPGRADE_GEBAEUDE_AUFSTUFEN, e->chr,
                        e->chr, (TXT_GEB_KEIN_GEBAEUDE_NAME + 14) + b->type * 14);
             he_MessageBoxQuickjump(ai_Chars[i].netId, -1, text, 0, 0x607, b->id,
@@ -3816,7 +3816,7 @@ void he_RunDemolish(AIJOB *e) {
     if (b != 0 && ai_BTypesPtr[b->type].kind != gt_RATHAUS) {
       for (i = 0; i < 768; i++) {
         c = &ai_Chars[i];
-        if ((c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c->id != b->owner) {
+        if (AICHAR_IS_HUMAN(c->kind) && c->id != b->owner) {
           txt_Format(text, TXT_NEV_GEBAEUDE_ZERSTOERT, b->owner, b);
           he_ShowNews(c->netId, -1, text, 0, 0x5ed, "_NACHRICHTEN_HS_67");
         }
@@ -3872,7 +3872,7 @@ void he_RunBuyBuilding(AIJOB *ev) {
       he_FreeEvent(ev);
       return;
     }
-    if (ai_Chars[b->masterId].kind == AICHAR_PLAYER || ai_Chars[b->masterId].kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ai_Chars[b->masterId].kind)) {
       he_OpenEventSlot(ev, 0, 0, "misc\\EventMessagebox_NULL", 0x5ec);
       d2_SetForm(ev->slot->win, 0);
       io_PrintText(TXT_MN_GEBAEUDE_EVENT_KAUFANGEBOT, buyer->id, b,
@@ -4002,7 +4002,7 @@ void he_AllocKredit(AIJOB *e) {
     return;
   owner = &ai_Chars[b->owner];
   partner = gm_FindChar(l->loanPartner);
-  if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+  if (AICHAR_IS_HUMAN(owner->kind)) {
     cash = 0;
     o = gm_Query(b->objList, 1, 0, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood);
     if (o != 0)
@@ -4057,7 +4057,7 @@ void he_RunKredit(AIJOB *e) {
           txt_Format(text2, TXT_MN_KREDITE_EVENTS_ZINS_PFAENDUNG, n);
           paid = ai_LiquidateAssets(b->id, partner, n, text2);
           b->roundSums[2] += paid;
-          if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER)
+          if (AICHAR_IS_HUMAN(owner->kind))
             he_ShowNews(l->loanPartner, -1, text2, 0, 0x5ff, 0);
         } else {
           cm_SendMoveGoodsUnchecked(b->id, l->loanPartner, ai_OwnPlayer,
@@ -4090,7 +4090,7 @@ void he_RunKredit(AIJOB *e) {
       he_ShowNews(l->loanPartner, -1, text, 0, 0x5ff, "_NACHRICHTEN_HS_69");
     else
       he_ShowNews(l->loanPartner, -1, text, 0, 0x5ff, "");
-    if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(owner->kind)) {
       txt_Format(text2, TXT_MN_KREDITE_NEHMER_EVENTS_GETILGT, partner->id, b,
                  l->loanAmount);
       he_ShowNews(owner->netId, -1, text2, 0, 0x5ff, 0);
@@ -4129,7 +4129,7 @@ void he_RunMasterExam(AIJOB *e) {
     w->ev24DaysLeft--;
     c = gm_FindChar(e->ownerCh);
     if (w->ev24DaysLeft < 0 && c != 0) {
-      if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(c->kind)) {
         memset(&msg, 0, sizeof(msg));
         msg.type = HE_MEISTER_BESTANDEN;
         msg.to = e->ownerCh;
@@ -4296,7 +4296,7 @@ void he_RunMasterExamPassed(AIJOB *e) {
                  x->examPassJob + sexText, x->examPassNewJob + sexText);
       for (i = 0; i < 768; i++) {
         o = &ai_Chars[i];
-        if ((o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER) && o->netId != c->netId)
+        if (AICHAR_IS_HUMAN(o->kind) && o->netId != c->netId)
           he_ShowNews(o->netId, -1, text, 0, 0x5fe, 0);
       }
       c->flags1c8 &= 0x7fffffff;
@@ -4919,7 +4919,7 @@ void he_RunCarousal(AIJOB *e) {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == b)
         cm_SendRelations(ai_Chars[e->chr].netId, ai_Chars[i].netId, d, 0);
     }
-    if (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind)) {
       txt_Format(text, TXT_MN_GELAGE_EVENT, b);
       he_MessageBoxQuickjump(ai_Chars[e->chr].netId, ai_Chars[e->chr].netId,
                              text, 0, 0x5ec, b->id, -1, 0, (char *)0);
@@ -5782,7 +5782,7 @@ void he_RunKidnap(AIJOB *ev) {
     if (util_RandomF() + 0.5f < ratio)
       ok = 1;
     if (ai_InventoryHas(victim, ob_FAHNENBRAEU_PILSENER) != 0) {
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(text, TXT_OBJ_SUB_MB_TAETER_ENTFUEHRUNG);
         he_ShowNews(master->netId, -1, text, 0, 0x5fa, 0);
       }
@@ -5800,14 +5800,14 @@ void he_RunKidnap(AIJOB *ev) {
         cm_RequestChrMoveToUniverse(victim->netId, b->id, cell->objId,
                                     "dummy_EINGANG_ZELLE");
       }
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_SPIELERVERSUCH_GELUNGEN,
                    TXT_MN_DIEBESGILDE_ENTFUEHRUNG_DIEB, victim->id, victim->id, b);
         he_MessageBoxQuickjump(master->netId, master->netId, text, 0, 0x5fa,
                                b->id, cell->objId, 0, "_NACHRICHTEN_HS_71");
       }
-      if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(victim->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_NPCVERSUCH_GELUNGEN);
         he_ShowNews(victim->netId, victim->netId, text, 0, 0x5fb,
@@ -5815,7 +5815,7 @@ void he_RunKidnap(AIJOB *ev) {
       }
       if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_COMPUTER) {
         for (k = 0; k < 768; k++) {
-          if ((ai_Chars[k].kind == AICHAR_PLAYER || ai_Chars[k].kind == AICHAR_NETPLAYER) &&
+          if (AICHAR_IS_HUMAN(ai_Chars[k].kind) &&
               ai_Chars[k].netId != victim->netId &&
               ai_Chars[k].netId != master->netId) {
             txt_Format(text, TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_ALLE_GELUNGEN,
@@ -5844,7 +5844,7 @@ void he_RunKidnap(AIJOB *ev) {
         cm_SendLongMessage(&m);
       }
     } else {
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(
             text,
             TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_SPIELERVERSUCH_MISSLUNGEN,
@@ -5852,7 +5852,7 @@ void he_RunKidnap(AIJOB *ev) {
         he_ShowNews(master->netId, master->netId, text, 1, 0x5f0,
                     "_NACHRICHTEN_HS_72");
       }
-      if (victim->kind == AICHAR_PLAYER || victim->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(victim->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_NPCVERSUCH_MISSLUNGEN,
                    master->id);
@@ -6409,7 +6409,7 @@ void he_RunBurglary(AIJOB *ev) {
       if (fin != 0)
         fin->burglaryTakings += money;
       g->roundSums[0] += money;
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_SPIELERVERSUCH_GELUNGEN,
                    TXT_MN_DIEBESGILDE_ENTFUEHRUNG_DIEB, owner->id, b);
@@ -6417,7 +6417,7 @@ void he_RunBurglary(AIJOB *ev) {
         he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
                                b->id, -1, 0, "_NACHRICHTEN_HS_74");
       }
-      if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(owner->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_OPFERVERSUCH_GELUNGEN, b,
                    money);
@@ -6427,14 +6427,14 @@ void he_RunBurglary(AIJOB *ev) {
     } else {
       b = gm_BuildQuery(1, 1, x->targetBld);
       if (b != 0) {
-        if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(master->kind)) {
           txt_Format(
               text, TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_SPIELERVERSUCH_MISSLUNGEN,
               owner->id, b, TXT_MN_DIEBESGILDE_ENTFUEHRUNG_DIEB);
           he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
                                  b->id, -1, 0, "_NACHRICHTEN_HS_75");
         }
-        if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+        if (AICHAR_IS_HUMAN(owner->kind)) {
           txt_Format(text,
                      TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_OPFERVERSUCH_MISSLUNGEN,
                      b);
@@ -6612,7 +6612,7 @@ void he_RunBuildingSpying(AIJOB *ev) {
       rec.know = know;
       cm_SendSpyReport(g, &rec);
     }
-    if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(master->kind)) {
       p = gm_FindCharacterByMaster(g);
       if (spy != 0 && (p == 0 || (p->flags1b4 & 1) == 0)) {
         txt_Format(text,
@@ -7022,7 +7022,7 @@ void he_RunAttack(AIJOB *ev) {
                b->owner, b, role);
     he_MessageBoxQuickjump(ai_Chars[ev->chr].netId, -1, text, 0, 0x5f0, b->id,
                            -1, 0, (char *)0);
-    if (ai_Chars[b->owner].kind == AICHAR_PLAYER || ai_Chars[b->owner].kind == AICHAR_NETPLAYER) {
+    if (AICHAR_IS_HUMAN(ai_Chars[b->owner].kind)) {
       txt_Format(text, TXT_NEV_KAMPF_TARNUNG, b);
       he_MessageBoxQuickjump(ai_Chars[b->owner].netId, -1, text, 0, 0x5f0,
                              b->id, -1, 0, (char *)0);
@@ -7669,7 +7669,7 @@ void he_RunInitBusiness(AIJOB *ev) {
       if (w->newWorkerShare != 0) {
         own = &ai_Chars[o->masterId];
         if (own != 0) {
-          if (own->kind == AICHAR_PLAYER || own->kind == AICHAR_NETPLAYER) {
+          if (AICHAR_IS_HUMAN(own->kind)) {
             txt_Format(text, TXT_MN_GEBAEUDE_EVENT_VERKAUFT, o, r->id,
                        w->newWorkerShare);
             he_MessageBoxQuickjump(own->netId, -1, text, 0, 0x5ec, o->id, -1, 0,
@@ -7838,7 +7838,7 @@ void he_RunKillPlayer(AIJOB *ev) {
       evt_Stop(evt_FindById(p->scene->scriptId));
     sv_MoveToGroup(0, 0, p->id, 0);
     if ((ev->opts & 2) != 0 && (q = p->bld) != 0 &&
-        (ai_Chars[q->owner].kind == AICHAR_PLAYER || ai_Chars[q->owner].kind == AICHAR_NETPLAYER)) {
+        AICHAR_IS_HUMAN(ai_Chars[q->owner].kind)) {
       txt_Format(text, TXT_NEV_EMPLOYEE_DIES, p->id, q);
       he_MessageBoxQuickjump(ai_Chars[p->bld->owner].netId, p->bld->id, text, 0,
                              0x60a, p->bld->id, -1, "", "");
@@ -8297,13 +8297,13 @@ void he_RunRobbery(AIJOB *ev) {
       fin = gm_PlayerRecord(master);
       if (fin != 0)
         fin->burglaryTakings += money;
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(text, TXT_MN_RAEUBER_RAUBZUG_EVENT_GELUNGEN, owner->id, b);
         strcat(text, loot);
         he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
                                b->id, -1, 0, "");
       }
-      if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(owner->kind)) {
         txt_Format(text, TXT_MN_RAEUBER_RAUBZUG_EVENT_OPFERVERSUCH_GELUNGEN, b,
                    money);
         he_MessageBoxQuickjump(owner->netId, owner->netId, text, 0, 0x5f0,
@@ -8313,14 +8313,14 @@ void he_RunRobbery(AIJOB *ev) {
       b = gm_BuildQuery(1, 1, x->robberyTarget);
       if (b == 0)
         break;
-      if (master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(master->kind)) {
         txt_Format(text,
                    TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_SPIELERVERSUCH_MISSLUNGEN,
                    owner->id, b, TXT_MN_DIEBESGILDE_ENTFUEHRUNG_DIEB);
         he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
                                b->id, -1, 0, "");
       }
-      if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(owner->kind)) {
         txt_Format(
             text, TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_OPFERVERSUCH_MISSLUNGEN, b);
         he_MessageBoxQuickjump(owner->netId, owner->netId, text, 1, 0x5f0,

@@ -1282,7 +1282,7 @@ void he_RunPettyLoss(AIJOB *e) {
   else
     x = per->money;
   gm_SendMoneyDelta(per->netId, -x);
-  if (per->kind == AICHAR_PLAYER || per->kind == AICHAR_NETPLAYER) {
+  if (AICHAR_IS_HUMAN(per->kind)) {
     txt_Format(text, TXT_OBJ_SUB_MB_OPFER_VOODOOPUPPE_ERFOLG, x);
     he_ShowNews(per->netId, -1, text, 0, 0x5fb, 0);
   }

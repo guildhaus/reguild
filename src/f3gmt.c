@@ -2346,7 +2346,7 @@ int gm_MayTakeJob(int k, int c) {
   if (c == 0xffff)
     return 0;
   ch = &ai_Chars[c];
-  if (gm_AllowAll != 0 && (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER))
+  if (gm_AllowAll != 0 && AICHAR_IS_HUMAN(ch->kind))
     return 1;
   if (cls == 1) {
     JOB_FIND(p, v, 1);
@@ -4915,7 +4915,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
         heir == ai_PlayerChar) {
       for (i = 0; i < 0x300; i++) {
         c = &ai_Chars[i];
-        if ((c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c->netId != dead->netId) {
+        if (AICHAR_IS_HUMAN(c->kind) && c->netId != dead->netId) {
           txt_Format(t1, TXT_NEV_DYNASTIE_TOD, dead->id);
           he_ShowNews(c->netId, -1, t1, 0, 0x5fe, "_NACHRICHTEN_HS_70");
         }
@@ -4924,7 +4924,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
     }
     for (i = 0; i < 0x300; i++) {
       for (j = 0; j < 8; j++) {
-        if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
+        if (AICHAR_IS_HUMAN(ai_Chars[i].kind) &&
             ai_Chars[i].relatives[j] == dead->netId) {
           txt_Format(t1, TXT_NEV_DYNASTIE_MITGLIED_TOD, dead->id);
           he_ShowNews(ai_Chars[i].netId, -1, t1, 0, 0x5f4,
@@ -5142,7 +5142,7 @@ int gm_MayRemoveChar(AICHAR *c) {
       p = &ai_Chars[i];
       found = 0;
       n = 0;
-      if (p->netId != id && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER)) {
+      if (p->netId != id && AICHAR_IS_HUMAN(p->kind)) {
         if (p->relatives[0] == id)
           return 0;
         if (p->relatives[1] == id)
@@ -5644,7 +5644,7 @@ float gm_JobWage(AICHAR *c, int k, int a, int b) {
     f = (unsigned char)p[0x229 + a] * 0x380;
   else if (b != -1)
     f = (unsigned char)p[0x233 + b] * 0x380;
-  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+  if (AICHAR_IS_HUMAN(c->kind))
     f = (1.0 - (2 - ai_Difficulty) * 0.25) * f;
   return f;
 }
@@ -6612,7 +6612,7 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
         (int)(bank->interest * 0.7 +
               (bank->interest * 1.5 - bank->interest * 0.7) * (term / 6.0f));
     if (ai_Chars[bank->owner].kind != AICHAR_PLAYER && ai_Chars[bank->owner].kind != AICHAR_NETPLAYER &&
-        (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)) {
+        AICHAR_IS_HUMAN(ch->kind)) {
       interest =
           (int)((float)interest -
                 (float)((gm_Liking(p->id, bank->owner, 1) - 50.0f) * 0.01) *
@@ -6910,7 +6910,7 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
       break;
     }
   ch = c;
-  if (((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) && ai_FindWeaponRecord(proto) != 0) ||
+  if ((AICHAR_IS_HUMAN(ch->kind) && ai_FindWeaponRecord(proto) != 0) ||
       proto == ob_KOERNERMAHZEIT || proto == ob_DUENNBIER || !found)
     return 0;
   o = gm_Query(ch->inventory, 1, 0, proto);
@@ -7744,7 +7744,7 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
       bt->kind != gt_RAEUBERLAGER) {
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
-      if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(c->kind)) {
         if (c->id != bld->owner) {
           txt_Format(other, TXT_NEV_GEBAEUDE_ZERSTOERT, bld->owner, bld);
           he_ShowNews(c->netId, -1, other, 0, 0x5fe, "_NACHRICHTEN_HS_67");
@@ -7831,7 +7831,7 @@ float gm_StaffFactor(AIBLD *b, int n, int *ids) {
   c = gm_FindCharacterByMaster(b);
   if (c == 0)
     c = &ai_Chars[bld->owner];
-  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
+  if (AICHAR_IS_HUMAN(c->kind))
     f = c->skills[1] * 0.000992063492063492;
   else
     f = 0.0f;

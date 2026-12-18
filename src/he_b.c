@@ -724,7 +724,7 @@ void he_RunProduktion(AIJOB *ev) {
     }
     mainObj = gm_BuildingMainObject(bld);
     if (p->productionLacking == 0 &&
-        (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_NETPLAYER)) {
+        AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind)) {
       news = 0x5f1;
       master = gm_FindCharacterByMaster(bld);
       if (master != 0 && (master->flags1b4 & 1))
@@ -1987,7 +1987,7 @@ void he_RunConstruction(AIJOB *e) {
         if (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_COMPUTER) {
           for (ch = ai_Chars;
                (intptr_t)&ch->netId < (intptr_t)&ai_Chars[0x300].netId; ch++) {
-            if ((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) &&
+            if (AICHAR_IS_HUMAN(ch->kind) &&
                 ch->netId != ai_Chars[bld->owner].netId) {
               txt_Format(text, TXT_NEV_GEGNER_UPGRADE_NEUBAU, bld->owner,
                          bld->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);

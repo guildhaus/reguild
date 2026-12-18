@@ -755,7 +755,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
     k = 4.0f;
   cm_SendRelations(p->netId, c->netId, (int)((s2->arg2 + 1) * k), 1);
   cm_SendSetField(p->netId, 0x1e8, 4, 0x400, 0);
-  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
+  if (AICHAR_IS_HUMAN(c->kind)) {
     txt_Format(buf, TXT_MN_BESTECHEN_MB_OPFER, p->id, s2->arg);
     he_ShowNews(c->netId, -1, buf, 0, 0x5fb, "_NACHRICHTEN_HS_22");
   }
@@ -2102,7 +2102,7 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
     for (i = 0; i < 768; i++) {
       if (n >= (int)ai_NumPlayers)
         break;
-      if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) {
+      if (AICHAR_IS_HUMAN(ai_Chars[i].kind)) {
         AI_ZERO(&m, 0xf8);
         m.to = ai_Chars[i].netId;
         m.type = HE_TITEL_VERGABE;

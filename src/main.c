@@ -4249,7 +4249,7 @@ void main_UpdateFigure(int i) {
         gm_SendMoneyDelta(c->netId, -4);
       }
     }
-  } else if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) {
+  } else if (AICHAR_IS_HUMAN(ai_Chars[i].kind)) {
     int one = 1;
 
     c = &ai_Chars[i];
@@ -5094,7 +5094,7 @@ void main_GameLoop(int ctl) {
         iv = (5 - ai_Difficulty) * 0xfa;
       for (i = 0; i < 0x300; i++) {
         if (ai_Chars[i].health != 0 &&
-            (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER))
+            AICHAR_IS_HUMAN(ai_Chars[i].kind))
           cm_SendMoveGoods(ai_Chars[i].netId, -1, ai_OwnPlayer,
                            gm_PlayerFactor(iv, ai_OwnPlayer));
       }
