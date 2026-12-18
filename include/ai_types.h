@@ -1199,28 +1199,21 @@ typedef struct
                 payer; /* 0xb0, of the payment event 0x27 the paying player's slot (AIMSG.payment.player;
                           he.c AIJOB.payer, lc.c ai_MoneyExchangeWindow names it) */
           };
-          union { /* 0xb4..0xe7: the words, or the kind-specific times sv_RefreshPanel measures the progress to / from */
-            struct {
-              union {
-                int unkb4; /* 0xb4 */
-              };
-              int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
-                            plant it works (veg_FindPlantId, ai_SendJobOrders), else a counter / an
-                            id / a news id (he.c per kind); no single role name */
-              int wordbc; /* 0xbc, a job-kind specific word */
-              int wordc0; /* 0xc0, a job-kind specific word */
-              int workTotal; /* 0xc4, of a building job 0xd the total that argc8 counts up to (sv_RefreshPanel: progress argc8 / workTotal) */
-              int argc8; /* 0xc8, a job-kind specific word (he.c: a random table entry, a task, an
-                            object); a workshop's chimney smokes only while its job has none
-                            (sv.c 0x528490) */
-              int wordcc; /* 0xcc, a job-kind specific word; of a kind 0x78 cleared with argc8
-                             after a load (ls_FixupAfterLoad) */
-              unsigned short in[3];  /* 0xd0, the workshop kinds */
-              unsigned short out[3]; /* 0xd6 */
-              int amount[3];         /* 0xdc */
-            };
-            int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
-          };
+          int id3; /* 0xb4, a third word: of the blackmail event (he_AllocBlackmail) its variant 0 / 1 / 2 */
+          int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
+                        plant it works (veg_FindPlantId, ai_SendJobOrders), else a counter / an
+                        id / a news id (he.c per kind); no single role name */
+          int wordbc; /* 0xbc, a job-kind specific word */
+          int wordc0; /* 0xc0, a job-kind specific word */
+          int workTotal; /* 0xc4, of a building job 0xd the total that argc8 counts up to (sv_RefreshPanel: progress argc8 / workTotal) */
+          int argc8; /* 0xc8, a job-kind specific word (he.c: a random table entry, a task, an
+                        object); a workshop's chimney smokes only while its job has none
+                        (sv.c 0x528490) */
+          int wordcc; /* 0xcc, a job-kind specific word; of a kind 0x78 cleared with argc8
+                         after a load (ls_FixupAfterLoad) */
+          unsigned short in[3];  /* 0xd0, the workshop kinds */
+          unsigned short out[3]; /* 0xd6 */
+          int amount[3];         /* 0xdc */
           int worde8; /* 0xe8, a job-kind specific word */
         };
         struct
@@ -2457,6 +2450,12 @@ extern int declpad_aijob_28;
 extern int declpad_aijob_29;
 extern int declpad_aijob_30;
 extern int declpad_aijob_31;
+extern int declpad_aijob_32;
+extern int declpad_aijob_33;
+extern int declpad_aijob_34;
+extern int declpad_aijob_35;
+
+
 
 
 
