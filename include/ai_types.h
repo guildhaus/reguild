@@ -1216,7 +1216,8 @@ typedef struct
               int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
                             plant it works (veg_FindPlantId, ai_SendJobOrders), else a counter / an
                             id / a news id (he.c per kind); no single role name */
-              char padbc[8];
+              int wordbc; /* 0xbc, a job-kind specific word */
+              int wordc0; /* 0xc0, a job-kind specific word */
               int workTotal; /* 0xc4, of a building job 0xd the total that argc8 counts up to (sv_RefreshPanel: progress argc8 / workTotal) */
               int argc8; /* 0xc8, a job-kind specific word (he.c: a random table entry, a task, an
                             object); a workshop's chimney smokes only while its job has none
@@ -1235,7 +1236,7 @@ typedef struct
                                graveyard): the grave entry the order names (gv_OrderSetGraveHolder's
                                entry, a byte) */
           };
-          char pade8[4];
+          int worde8; /* 0xe8, a job-kind specific word */
         };
         struct
         { /* 0xac, of the reaper event ("Sensenmann"; alloc handler 0x5509f0, run handler 0x550b60:
@@ -1249,9 +1250,9 @@ typedef struct
           int reaperLeft; /* 0xc0, the targets left to visit (reasoned: the run handler goes on while it is > 0) */
           int reaperPlaced; /* 0xc4, 1 once the object was created: reaperPos / reaperRot hold where */
           struct D3OBJECT *reaper; /* 0xc8, the reaper object, 0: none */
-          char padreapercc[4];
+          int reaperWcc; /* 0xcc, no use known */
           D3VECTOR reaperPos; /* 0xd0, the object's position (D3OBJECT.pos) */
-          char padreaperdc[4];
+          int reaperWdc; /* 0xdc, no use known */
           D3VECTOR
           reaperRot; /* 0xe0, its rotation angles (D3OBJECT.rotation) */
         };
@@ -2461,7 +2462,7 @@ extern int declpad_aijob_22;
 extern int declpad_aijob_23;
 extern int declpad_aijob_24;
 extern int declpad_aijob_25;
-extern int declpad_aijob_26;
+
 
 
 
