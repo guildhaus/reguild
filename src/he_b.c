@@ -2096,9 +2096,9 @@ void he_RunMissionCheck(AIJOB *e) {
   case 2:
     h = cm_GetSlotState(m->missionCheckSlot);
     gm_AddTime(&e->end, 0, 1, 0);
-    if (h == 0)
+    if (h == CM_SLOT_PENDING)
       return;
-    if (h == 1) {
+    if (h == CM_SLOT_DONE) {
       e->stage = 0;
       gm_AddTime(&e->end, 0x18, 0, 0);
       return;

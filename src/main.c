@@ -5084,7 +5084,7 @@ void main_GameLoop(int ctl) {
       gm_SetTime(&clk.time, 6, 0, 0);
       w = cm_SendExSysMessage(CMSYS_CLOCK, &clk.time);
       iv = cm_GetSlotState(w);
-      while (iv == 0) {
+      while (iv == CM_SLOT_PENDING) {
         sv_PumpNet();
         iv = cm_GetSlotState(w);
       }
@@ -5169,7 +5169,7 @@ void main_GameLoop(int ctl) {
         gm_SetTime(&clk.time, 6, 0, 0);
         w = cm_SendExSysMessage(CMSYS_CLOCK, &clk.time);
         iv = cm_GetSlotState(w);
-        while (iv == 0) {
+        while (iv == CM_SLOT_PENDING) {
           sv_PumpNet();
           iv = cm_GetSlotState(w);
         }
@@ -5234,7 +5234,7 @@ void main_GameLoop(int ctl) {
           strcpy(m.save.name, "AUTOSAVE");
           w = cm_SendExSysMessage(CMSYS_SAVE_REQUEST, &m.save);
           iv = cm_GetSlotState(w);
-          while (iv == 0) {
+          while (iv == CM_SLOT_PENDING) {
             sv_PumpNet();
             iv = cm_GetSlotState(w);
           }
@@ -5301,7 +5301,7 @@ void main_GameLoop(int ctl) {
           party.time = ai_Time_rec;
           w = cm_SendNewParty(&party);
           iv = cm_GetSlotState(w);
-          while (iv == 0) {
+          while (iv == CM_SLOT_PENDING) {
             sv_PumpNet();
             iv = cm_GetSlotState(w);
           }

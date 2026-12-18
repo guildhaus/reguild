@@ -7906,9 +7906,9 @@ void he_RunKillPlayer(AIJOB *ev) {
     return;
   case 6:
     r = cm_GetSlotState(x->killSlot);
-    if (r == 0)
+    if (r == CM_SLOT_PENDING)
       return;
-    if (r == 2) {
+    if (r == CM_SLOT_REFUSED) {
       ev->end = ai_Time_rec;
       ev->stage = 4;
       return;

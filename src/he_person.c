@@ -638,7 +638,7 @@ void he_RunTrial(AIJOB *e) {
   switch (e->stage) {
   case 0:
     ok = cm_GetSlotState(e->offerHandle);
-    if (ok == 0)
+    if (ok == CM_SLOT_PENDING)
       return;
     partner = gm_FindChar(e->offerWho[1]);
     suitor = gm_FindChar(e->offerWho[0]);
@@ -646,7 +646,7 @@ void he_RunTrial(AIJOB *e) {
     g3 = gm_FindChar(e->offerWho[3]);
     g4 = gm_FindChar(e->offerWho[4]);
     g5 = gm_FindChar(e->offerWho[5]);
-    if (ok == 1) {
+    if (ok == CM_SLOT_DONE) {
       e->end = e->offerAt.clock;
       if (AICHAR_IS_HUMAN(partner->kind)) {
         txt_Format(buf, TXT_NEV_PROZESS_NACHRICHT_AN_OPFER, suitor->id, &e->end,
@@ -675,7 +675,7 @@ void he_RunTrial(AIJOB *e) {
       cm_SendExSetHE(1, e);
       return;
     }
-    if (ok == 2) {
+    if (ok == CM_SLOT_REFUSED) {
       if (suitor->kind == AICHAR_PLAYER || partner->kind == AICHAR_NETPLAYER) {
         txt_Format(buf, TXT_NEV_PROZESS_NACHRICHT_KLAGE_ABGE, partner->id);
         he_ShowNews(suitor->netId, suitor->netId, buf, 0, 0x5f5, 0);
@@ -5589,14 +5589,14 @@ void he_RunLover(AIJOB *e) {
   }
   if (e->stage == 2) {
     h = cm_GetSlotState(e->exSlot);
-    if (h == 0)
+    if (h == CM_SLOT_PENDING)
       return;
-    if (h == 1) {
+    if (h == CM_SLOT_DONE) {
       gm_AddTime(&e->end, 0, 2, 0);
       cm_SendExSetHE(0, e);
       return;
     }
-    if (h == 2) {
+    if (h == CM_SLOT_REFUSED) {
       gm_AddTime(&e->end, 0, 2, 0);
       cm_SendExSetHE(-1, e);
     }
@@ -7446,12 +7446,12 @@ void he_RunApplicants(AIJOB *e) {
       done = 1;
     } else {
       r = cm_GetSlotState(ap->applicantsApplicant[0]);
-      if (r == 1) {
+      if (r == CM_SLOT_DONE) {
         done = r;
         c = (AICHAR *)cm_GetSlotValue(ap->applicantsApplicant[0]);
         amt_InitApplicant(c, ap->applicantsOffice);
         ap->applicantsApplicant[0] = -1;
-      } else if (r == 2) {
+      } else if (r == CM_SLOT_REFUSED) {
         ap->applicantsApplicant[0] = -1;
         done = 1;
       }
@@ -7460,12 +7460,12 @@ void he_RunApplicants(AIJOB *e) {
       done++;
     } else {
       r = cm_GetSlotState(ap->applicantsApplicant[1]);
-      if (r == 1) {
+      if (r == CM_SLOT_DONE) {
         done++;
         c = (AICHAR *)cm_GetSlotValue(ap->applicantsApplicant[1]);
         amt_InitApplicant(c, ap->applicantsOffice);
         ap->applicantsApplicant[1] = -1;
-      } else if (r == 2) {
+      } else if (r == CM_SLOT_REFUSED) {
         ap->applicantsApplicant[1] = -1;
         done++;
       }

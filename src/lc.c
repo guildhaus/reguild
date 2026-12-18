@@ -6506,11 +6506,11 @@ void ai_StammtischJoinWindow(AIBLD *bld, AIOBJ *table) {
         h = cm_SendTableRequest(&msg);
         cm_EndGroup("stammtisch join H-Plr");
         i = cm_GetSlotState(h);
-        while (i == 0) {
+        while (i == CM_SLOT_PENDING) {
           sv_RunFrame(0, 0x20007);
           i = cm_GetSlotState(h);
         }
-        if (i == 1)
+        if (i == CM_SLOT_DONE)
           txt_Format(text, TXT_MN_STAMMTISCH_FB_MBER_ADD, bld);
         else
           txt_Format(text, TXT_MN_STAMMTISCH_FB_MBER_NOP, bld);

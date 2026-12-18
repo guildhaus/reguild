@@ -1481,7 +1481,7 @@ void init_OpenBuilding(AIBLD *b) {
       h = cm_SendMessage3d(b, 0, p[0x230], 0);
     }
     r = cm_GetSlotState(h);
-    while (r == 0) {
+    while (r == CM_SLOT_PENDING) {
       sv_PumpNet();
       r = cm_GetSlotState(h);
     }
@@ -2887,7 +2887,7 @@ int init_StartNetworkGame(char *name) {
         init_PlayerProfileData.familyName);
   }
   r = cm_GetSlotState(h);
-  while (r == 0) {
+  while (r == CM_SLOT_PENDING) {
     sv_PumpMessages();
     sv_PumpNet();
     r = cm_GetSlotState(h);

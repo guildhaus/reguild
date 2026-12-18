@@ -1241,11 +1241,11 @@ void ai_Quicksave(void) {
     strcpy(rec.name, "QUICKSAVE");
     msg = cm_SendExSysMessage(CMSYS_SAVE_REQUEST, &rec);
     r = cm_GetSlotState(msg);
-    if (r == 0) {
+    if (r == CM_SLOT_PENDING) {
       do {
         sv_PumpNet();
         r = cm_GetSlotState(msg);
-      } while (r == 0);
+      } while (r == CM_SLOT_PENDING);
     }
     return;
   }
