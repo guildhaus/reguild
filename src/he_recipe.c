@@ -578,7 +578,7 @@ int he_RoomBusy(AIBLD *b, unsigned short kind) {
 
   if (kind == 0x24b || kind == 0x256 || kind == 0x266) {
     o = gm_Query(b->objList, 2, 6, 0, kind);
-    if (o != 0 && o->locked > 0)
+    if (o != 0 && o->room.locked > 0)
       return 1;
   }
   return 0;

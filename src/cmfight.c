@@ -195,7 +195,7 @@ AIWEAPON *cm_CharWeaponAny(AICHAR *c) {
   }
   return ai_FindWeaponRecord(0);
 }
-/* 0x4cda50, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.usesLeft) is not taken */
+/* 0x4cda50, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.weapon.usesLeft) is not taken */
 
 AIWEAPON *cm_CharWeapon(AICHAR *c) {
   AIOBJ *q;
@@ -204,7 +204,7 @@ AIWEAPON *cm_CharWeapon(AICHAR *c) {
   for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
     r = ai_FindWeaponRecord(q->id);
     if (r != 0) {
-      if ((r->kind == 1 || r->kind == 2) && q->usesLeft <= 0)
+      if ((r->kind == 1 || r->kind == 2) && q->weapon.usesLeft <= 0)
         return ai_FindWeaponRecord(0);
       return r;
     }
@@ -220,7 +220,7 @@ AIOBJ *cm_CharWeaponItem(AICHAR *c) {
   for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
     r = ai_FindWeaponRecord(q->id);
     if (r != 0) {
-      if ((r->kind == 1 || r->kind == 2) && q->usesLeft <= 0)
+      if ((r->kind == 1 || r->kind == 2) && q->weapon.usesLeft <= 0)
         return 0;
       return q;
     }
@@ -1212,7 +1212,7 @@ void cm_UpdatePortraits() {
     if (cm_arPortraits[i].countText != -1 && (w->kind == 1 || w->kind == 2)) {
       item = cm_CharWeaponItem(cm_arPortraits[i].c);
       if (item != 0) {
-        sprintf(buf, "%i", item->usesLeft);
+        sprintf(buf, "%i", item->weapon.usesLeft);
         d2_SetObjText(cm_arPortraits[i].countText, buf);
       } else if (cm_arPortraits[i].countText != -1)
         d2_SetObjText(cm_arPortraits[i].countText, "");
@@ -1364,7 +1364,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
     order.state = 2;
   } else if (w->id == ob_PISTOLE || w->id == ob_ARMBRUST) {
     item = cm_CharWeaponItem(c);
-    if (item != 0 && item->usesLeft <= 0) {
+    if (item != 0 && item->weapon.usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_MUNITION]);
       return -1;
     }
@@ -1375,7 +1375,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
     order.state = 2;
   } else if (w->id == ob_BOMBE) {
     item = cm_CharWeaponItem(c);
-    if (item != 0 && item->usesLeft <= 0) {
+    if (item != 0 && item->weapon.usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_BOMBEN]);
       return -1;
     }
@@ -1386,7 +1386,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
     order.state = 2;
   } else if (w->id == ob_TOPFGRANATE) {
     item = cm_CharWeaponItem(c);
-    if (item != 0 && item->usesLeft <= 0) {
+    if (item != 0 && item->weapon.usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_GRANATEN]);
       return -1;
     }
@@ -1670,9 +1670,9 @@ struct AICHAR *cm_AddFighter(int id, char *dummy) {
       item = cm_CharWeaponItem(c);
       if (item != 0) {
         if (w->kind == 2)
-          item->usesLeft = 6;
+          item->weapon.usesLeft = 6;
         else
-          item->usesLeft = 0xf;
+          item->weapon.usesLeft = 0xf;
       }
       return &cm_FightersTbl[i];
     }
@@ -2008,11 +2008,11 @@ void cm_SetupFightScene(G28REC *rec) {
              w = gm_QueryNext())
           goods[n++] = w;
         d3_PointToWorld(o, &o->pos, &pos.v);
-        if (obj->type == ob_KARREN)
+        if (obj->id == ob_KARREN)
           sprintf(name, "%s*ob_KARREN_KLEIN_KAMPF.ogr", ai_aDataPathname);
-        else if (obj->type == ob_KARREN_MITTEL)
+        else if (obj->id == ob_KARREN_MITTEL)
           sprintf(name, "%s*ob_KARREN_MITTEL_KAMPF.ogr", ai_aDataPathname);
-        else if (obj->type == ob_KARREN_GROSS)
+        else if (obj->id == ob_KARREN_GROSS)
           sprintf(name, "%s*ob_KARREN_GROSS_KAMPF.ogr", ai_aDataPathname);
         o = d3_LoadGroup(name, 0, 0);
         d3_SetObjectPos(o, &pos.v);
@@ -2413,7 +2413,7 @@ char cm_CollectWareObject(D3OBJECT *o, void *ctx) {
   AICHAR *side = c->side;
 
   if (strncmp(o->name, "WARE_", 5) == 0 &&
-      ((AIOBJ *)o->owner)->fightSide != side->id)
+      ((AIOBJ *)o->owner)->holderId != side->id)
     cm_PointList[cm_PointCount++] = o;
   return 1;
 }
@@ -2735,7 +2735,7 @@ float cm_OrderRating(AICHAR *c, int order) {
     else
       f = 0.5f;
     kind = cm_CharWeapon(c)->kind;
-    if ((kind == 1 || kind == 2) && cm_CharWeaponItem(c)->usesLeft <= 0)
+    if ((kind == 1 || kind == 2) && cm_CharWeaponItem(c)->weapon.usesLeft <= 0)
       f = 0.2f;
     r = cm_FightStrength(c) * f;
     break;
@@ -2749,7 +2749,7 @@ float cm_OrderRating(AICHAR *c, int order) {
         f = 0.5f;
     }
     kind = cm_CharWeapon(c)->kind;
-    if ((kind == 1 || kind == 2) && cm_CharWeaponItem(c)->usesLeft <= 0)
+    if ((kind == 1 || kind == 2) && cm_CharWeaponItem(c)->weapon.usesLeft <= 0)
       f = 1.0f;
     r = f / cm_FightStrength(c);
     break;
@@ -2862,7 +2862,7 @@ void cm_CarryOutOrder(CMCUTINFO *rec, AICHAR *c) {
   switch (c->formation) {
   case 0:
     k = cm_CharWeapon(c);
-    if ((k->kind == 1 || k->kind == 2) && cm_CharWeaponItem(c)->usesLeft <= 0)
+    if ((k->kind == 1 || k->kind == 2) && cm_CharWeaponItem(c)->weapon.usesLeft <= 0)
       return;
     if (k->kind == 2) {
       sc = d3_DefaultScene->hmap;
@@ -2951,7 +2951,7 @@ int cm_CheckDeath(AICHAR *c) {
       d3_SetWorldPosRot(ware, &c->scene->obj->pos, &c->scene->obj->matrix);
       d3if_Show(ware, 1);
       c->fightWare = 0;
-      ((AIOBJ *)cm_ObjectOwner(ware))->fightSide = cm_FightDefender->id;
+      ((AIOBJ *)cm_ObjectOwner(ware))->holderId = cm_FightDefender->id;
     }
     sv_SetStatusText(buf);
     return 1;
@@ -2965,7 +2965,7 @@ int cm_CheckDeath(AICHAR *c) {
     int vv = -1;                                                               \
     cm_BeginFieldBlock(r, r->objId);                                           \
     cm_AddFieldValues(                                                         \
-        4, 1, (unsigned short)((char *)&r->usesLeft - cm_FieldObject), &vv);   \
+        4, 1, (unsigned short)((char *)&r->weapon.usesLeft - cm_FieldObject), &vv);   \
     cm_SendFieldDeltas();                                                      \
   }
 
@@ -3003,7 +3003,7 @@ void cm_HitAction(CHACTION *a) {
       int v = -1;
       cm_BeginFieldBlock(item, item->objId);
       cm_AddFieldValues(
-          4, 1, (unsigned short)((char *)&item->usesLeft - cm_FieldObject), &v);
+          4, 1, (unsigned short)((char *)&item->weapon.usesLeft - cm_FieldObject), &v);
       cm_SendFieldDeltas();
     }
   }
@@ -3102,7 +3102,7 @@ void cm_CheerAction(CHACTION *ev) {
   ch_SetVisible(b->cheer.fighter->scene, 0);
 }
 /* 0x4d3ae0, the end of a pick-up (fight command 4, cm_FightSlotPickUp): the object picked up gets the fight's
-   attacker side as its owner (AIOBJ.fightSide), is carried by the fighter (AICHAR.v1ac) and hidden on the ground */
+   attacker side as its owner (AIOBJ.holderId), is carried by the fighter (AICHAR.v1ac) and hidden on the ground */
 
 void cm_PickUpAction(CHACTION *ev) {
   CHACTION *b = ev;
@@ -3112,7 +3112,7 @@ void cm_PickUpAction(CHACTION *ev) {
 
   p = cm_ObjectOwner(o);
   if (p != 0) {
-    p->fightSide = cm_FightAttacker->id;
+    p->holderId = cm_FightAttacker->id;
     att->fightWare = o;
   }
   d3if_ShowTree(o, 0);
@@ -3287,8 +3287,8 @@ int cm_LootList(int x, int y, int mode) {
     q = gm_Query(0, 2, 7, 1, cm_FightRecord->fight.carts[i]);
     q = gm_Query(q->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
     for (q = gm_Query(q->list, 1, 5); q != 0; q = gm_QueryNext()) {
-      if (mode != 0 && !(mode == 1 && q->fightSide == ai_PlayerId) &&
-          !(mode == 2 && q->fightSide != ai_PlayerId))
+      if (mode != 0 && !(mode == 1 && q->holderId == ai_PlayerId) &&
+          !(mode == 2 && q->holderId != ai_PlayerId))
         continue;
       px = x + (j % 5) * 120;
       py = y + (j / 5) * 96;
@@ -3464,7 +3464,7 @@ int cm_FightStartDialog(G28REC *a) {
         st++;
     }
     job = (gm_Query(0, 2, 7, 1, a->fight.carts[0]))
-              ->job24; /* the job the first cart runs */
+              ->cart.job24; /* the job the first cart runs */
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
     if (job != 0) {
@@ -3682,7 +3682,7 @@ void cm_FightEndDialog(G28REC *a) {
                  cm_FightAttacker->id);
     if (a->fight.flags & 1) {
       p = gm_Query(0, 2, 7, 1, a->fight.carts[0]);
-      if (p->job24 != 0 && gm_FindBuildingById(p->job24->cartBld) != 0)
+      if (p->cart.job24 != 0 && gm_FindBuildingById(p->cart.job24->cartBld) != 0)
         io_PrintText(TXT_K_D1_VERTEIDIGER_NIEDERLAGE_TRANSPORT);
     }
   } else
@@ -3753,8 +3753,8 @@ void cm_FightEndDialog(G28REC *a) {
       p = gm_Query(p->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
       for (q = gm_Query(p->list, 1, 5); q != 0; q = gm_QueryNext()) {
         if (side == cm_FightAttacker)
-          q->fightSide = cm_FightAttacker->id;
-        if (q->fightSide == cm_FightAttacker->id) {
+          q->holderId = cm_FightAttacker->id;
+        if (q->holderId == cm_FightAttacker->id) {
           if (obj != 0 && cm_FightOwner == ai_Chars[ai_PlayerId].netId) {
             gm_ObjectBuildingOwner(q);
             cm_SendExSellObject(obj->objId, q->ownerId, q->id, q->count,
@@ -4387,7 +4387,7 @@ void cm_FightSlotCheer(CMCUTENTRY *f) {
   }
 }
 /* 0x4d7000, the fighter slot f picks up the object lying at its place (dummy): the object (0x449690) is marked as
-   owned by the character's side (AIOBJ.fightSide), event 0x4d3ae0 */
+   owned by the character's side (AIOBJ.holderId), event 0x4d3ae0 */
 
 void cm_FightSlotPickUp(CMCUTENTRY *f) {
   AICHAR *c, *side;
@@ -4400,7 +4400,7 @@ void cm_FightSlotPickUp(CMCUTENTRY *f) {
     ch_StopActions(c->scene);
     o = d3_FindObject(0, 0x40, 0, f->dummy);
     if (o != 0) {
-      ((AIOBJ *)o->owner)->fightSide = side->id;
+      ((AIOBJ *)o->owner)->holderId = side->id;
       ev = ch_AddActionCB(c->scene, cm_PickUpAction, 5, 0x2e, 1);
       ev->pickUp.fighter = c;
       ev->pickUp.object = o;
@@ -4525,7 +4525,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
   k = cm_CharWeapon(c);
   if (k->kind == 1 || k->kind == 2) {
     item = cm_CharWeaponItem(c);
-    if (item != 0 && item->usesLeft <= 0)
+    if (item != 0 && item->weapon.usesLeft <= 0)
       return -1;
   }
   if (!(k->id == ob_DOLCH || k->id == ob_RAPIER || k->id == ob_GROSSSCHWERT || k->id == ob_GIFTDOLCH ||
@@ -4564,7 +4564,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
         e->orderSlot = -1;
         if (state == 0) {
           item = cm_CharWeaponItem(g);
-          if (item != 0 && item->usesLeft > 0)
+          if (item != 0 && item->weapon.usesLeft > 0)
             e->orderSlot = cm_OrderAttack(other, g, c, 0, 0);
         }
       }

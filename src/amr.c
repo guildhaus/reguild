@@ -583,7 +583,7 @@ int ai_ChooseObjectTarget(AICHAR *p, AIOBJ *o) {
     v = (signed char)util_Random(8);
     cm_AddFieldDelta(1, 1, 0x1c, &v);
     v = (signed char)util_Random(8);
-    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &v);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, level.lvl1d), &v);
     cm_SendFieldDeltas();
     return 1;
   }
@@ -600,7 +600,7 @@ release:
     cm_AddFieldDelta(1, 1, 0x22, &v);
     v = -1;
     cm_AddFieldDelta(1, 1, 0x1c, &v);
-    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &v);
+    cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, level.lvl1d), &v);
     cm_SendFieldDeltas();
   }
   return 1;

@@ -1373,7 +1373,7 @@ void he_ClearInnDarkCorner(void) {
   while (f != 0) {
     r = gm_Query(f->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
     if (r != 0 && (r = gm_Query(r->list, 1, 0, ob_DUNKLE_ECKE)) != 0 &&
-        ai_Time_rec.year - r->cornerYear > 1) {
+        ai_Time_rec.year - r->corner.cornerYear > 1) {
       int arg
           [5]; /* the 0x14-byte record cm_SendScriptMessage copies; arg[4] left unset */
 

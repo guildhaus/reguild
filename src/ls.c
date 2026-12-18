@@ -393,11 +393,11 @@ int ls_WriteObjects(VFSFILE *f) {
       LS_W(&o->id, 2)
       LS_W(&o->objId, 4)
       LS_W(&o->ownerId, 4)
-      LS_W(&o->fightSide, 4)
+      LS_W(&o->holderId, 4)
       LS_W(&o->count, 4)
       LS_W(&o->fill, 1)
       LS_W(&o->flags13, 1)
-      LS_W(&o->bldId, 0x1f) /* 0x1c .. 0x3a, the kind-specific fields */
+      LS_W(&o->cart.bldId, 0x1f) /* 0x1c .. 0x3a, the kind-specific fields */
     }
   }
   return 1;
@@ -2378,7 +2378,7 @@ int ls_FixupAfterLoad(void) {
 
     o = &ai_Objects[i];
     if (ai_Goods[o->id].type == 0x1d)
-      o->job24 = 0;
+      o->cart.job24 = 0;
     if (o->ownerId != -1 && gm_FindById(&bld, &obj, &chr, o->ownerId) != 0) {
       if (bld != 0) {
         if (bld->objList == 0) {
@@ -2437,7 +2437,7 @@ int ls_FixupAfterLoad(void) {
     } else if (j->kind == HE_TRANSPORT) {
       o = gm_FindObjectInst(j->from);
       if (o != 0)
-        o->job24 = j;
+        o->cart.job24 = j;
     } else if (j->kind == HE_SENSENMANN) {
       j->argc8 = 0;
       j->wordcc = 0;

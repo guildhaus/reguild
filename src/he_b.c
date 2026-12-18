@@ -641,7 +641,7 @@ void he_RunProduktion(AIJOB *ev) {
          (bld->workRate - 2) * 0.1) *
         p->productionStaff;
     if (gm_FindById(0, &store, 0, p->productionStore) == 0 ||
-        (store->type != ob_LAGERFLAECHE && store->type != ob_LAGERFLAECHE_ALLGEMEIN)) {
+        (store->id != ob_LAGERFLAECHE && store->id != ob_LAGERFLAECHE_ALLGEMEIN)) {
       he_FreeEvent(ev);
       return;
     }
@@ -1091,7 +1091,7 @@ void he_RunTrade(AIJOB *ev) {
     return;
   }
   cargo = gm_Query(cart->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
-  slots = cargo->lvl1c < 3 ? cargo->lvl1c : 3;
+  slots = cargo->level.lvl1c < 3 ? cargo->level.lvl1c : 3;
   found = 0;
   for (i = 0; found == 0 && i < slots; i++) {
     if (t->tradeSell[i] != 0 || t->tradeBuy[i] != 0)

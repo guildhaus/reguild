@@ -148,7 +148,7 @@ AIWEAPON *cm_CharWeaponAny(AICHAR *c) {
 }
 
 
-/* server:0x1000b960, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.usesLeft) is not taken */
+/* server:0x1000b960, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.weapon.usesLeft) is not taken */
 
 AIWEAPON *cm_CharWeapon(AICHAR *c) {
   AIOBJ *q;
@@ -157,7 +157,7 @@ AIWEAPON *cm_CharWeapon(AICHAR *c) {
   for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
     r = ai_FindWeaponRecord(q->id);
     if (r != 0) {
-      if ((r->kind == 1 || r->kind == 2) && q->usesLeft <= 0)
+      if ((r->kind == 1 || r->kind == 2) && q->weapon.usesLeft <= 0)
         return ai_FindWeaponRecord(0);
       return r;
     }
@@ -174,7 +174,7 @@ AIOBJ *cm_CharWeaponItem(AICHAR *c) {
   for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
     r = ai_FindWeaponRecord(q->id);
     if (r != 0) {
-      if ((r->kind == 1 || r->kind == 2) && q->usesLeft <= 0)
+      if ((r->kind == 1 || r->kind == 2) && q->weapon.usesLeft <= 0)
         return 0;
       return q;
     }

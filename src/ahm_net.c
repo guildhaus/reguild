@@ -166,8 +166,8 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   o->ahm->slots[0].id = m->proto.plr.id;
   place = gm_Query(o->objList, 2, 6, 0, ob_POTENTIAL);
   if (place != 0) {
-    while (place->items != 0)
-      gm_RemoveObject(&place->list, *place->items);
+    while (place->list != 0)
+      gm_RemoveObject(&place->list, place->list->id);
   }
   o->ahm->slots[0].v = m->value;
   if (place != 0)

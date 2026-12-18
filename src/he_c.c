@@ -517,7 +517,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    ty = p->type;
+    ty = p->id;
     if (ty == ob_GRAEBER_KLEIN)
       gv_OrderOpenSize(&ai_Chars[b->owner], b, 1);
     else if (ty == ob_GRAEBER_MITTEL)
@@ -542,7 +542,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
 
       q = gm_Query(b->objList, 1, 1, s->saleObj);
       g = (&ai_Goods[s->orderGood]);
-      if (q != 0 && q->type != ob_AUSSEN_RAUM) {
+      if (q != 0 && q->id != ob_AUSSEN_RAUM) {
         tid = 0x606;
         if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
           AICHAR *m = gm_FindCharacterByMaster(b);
@@ -847,7 +847,7 @@ int gm_LevelPayout(int v, int kind);
 
 /* 0x554cb0, he_AllocTransport (its error texts), the allocation handler of the transport event 15 (AIJOB.transport*): due
    now (the start clock) with the second clock, the start building, the cart and the goal building looked up (any
-   missing: the event is freed). An escorted cart (AIOBJ.flags20 bit 0) bound for a kind 0xa building goes to the
+   missing: the event is freed). An escorted cart (AIOBJ.cart.flags20 bit 0) bound for a kind 0xa building goes to the
    nearest kind 0xa building instead (d3_PointToWorld of their objects), which replaces the old goal in the ordering
    event's ids too. The mode by gm_IsHomeType of the two (start and goal both homes and the same building: the error
    "Start and goal are the same!" and the event is freed), the travel sum, due an hour later; the cart's walk speed
@@ -884,7 +884,7 @@ void he_AllocTransport(AIJOB *e) {
   to = gm_BuildQuery(1, 1, t->transportGoal);
   if (to == 0)
     goto fail;
-  if (ai_BTypesPtr[to->type].kind == gt_MARKTPLATZ && o != 0 && (o->flags20 & 1) != 0) {
+  if (ai_BTypesPtr[to->type].kind == gt_MARKTPLATZ && o != 0 && (o->cart.flags20 & 1) != 0) {
     best = to;
     mind = 1e8f;
     d3_PointToWorld(from->object, &from->object->pos, &p1.v);
@@ -940,12 +940,12 @@ void he_AllocTransport(AIJOB *e) {
   t->transportStarted = 0;
   gm_AddTime(&e->end, 0, 0, 1);
   if (o != 0) {
-    drv = gm_FindBuildingById(o->bldId);
+    drv = gm_FindBuildingById(o->cart.bldId);
     ch = o->sceneObj;
     ch->walkSpeed = o->fill * 0.01f * 0.5 + 0.9;
-    if (o->type == ob_KARREN_GROSS)
+    if (o->id == ob_KARREN_GROSS)
       ch->walkSpeed = ch->walkSpeed - 0.4;
-    else if (o->type == ob_KARREN_MITTEL)
+    else if (o->id == ob_KARREN_MITTEL)
       ch->walkSpeed = ch->walkSpeed + 0.3;
     if (drv != 0) {
       skill = gm_BuildingSkill(drv, 0x11, 1);
@@ -955,9 +955,9 @@ void he_AllocTransport(AIJOB *e) {
     o->flags13 |= 0x40;
     if ((e->opts & 2) != 0)
       cm_SendSetField(o->objId, AI_FIELD(AIOBJ, flags13), 1, 0x40, 0);
-    o->job24 = e;
+    o->cart.job24 = e;
     e->from = o->objId;
-    if ((o->flags20 & 1) != 0) {
+    if ((o->cart.flags20 & 1) != 0) {
       gm_StallGoodsList(o, &goods);
       if (goods.value > 0) {
         t->transportEscorts = goods.value / 16000 + util_Random(2);
@@ -967,13 +967,13 @@ void he_AllocTransport(AIJOB *e) {
       if (t->transportEscorts != 0) {
         sprintf(text, "he_AllocTransport(): master choose eskorte type %i",
                 t->transportEscorts);
-        o->escort = (char)t->transportEscorts;
-        pay = gm_LevelPayout(goods.value, o->escort);
+        o->cart.escort = (char)t->transportEscorts;
+        pay = gm_LevelPayout(goods.value, o->cart.escort);
         if ((e->opts & 2) != 0)
           cm_SendMoveGoodsUnchecked(-1, ai_Chars[e->chr].netId, ai_OwnPlayer,
                                     pay);
       } else
-        o->escort = 0;
+        o->cart.escort = 0;
     }
     e->exSlot = -1;
     t->transportRoute = -1;
@@ -1100,9 +1100,9 @@ void he_TransportFromHome(AIJOB *e) {
           (sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            (ai_PlayerBuilding != to &&
             (gm_IsType10(to) == 0 || sv_PanelShown == 0 ||
-             ((sv_PanelShown->type < 0x92 || sv_PanelShown->type > 0x97) &&
-              sv_PanelShown->type != ob_MARKTSTAND_OKKULT)))) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
+             ((sv_PanelShown->id < 0x92 || sv_PanelShown->id > 0x97) &&
+              sv_PanelShown->id != ob_MARKTSTAND_OKKULT)))) &&
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0) {
         o = gm_BuildingMainObject(to);
         if (o != 0)
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
@@ -1162,7 +1162,7 @@ void he_TransportToHome(AIJOB *e) {
                  ai_PlayerSlotsArr[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
     } else if (from->type == gb_KONTOR) {
@@ -1171,7 +1171,7 @@ void he_TransportToHome(AIJOB *e) {
                  ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_60");
     } else {
@@ -1197,7 +1197,7 @@ void he_TransportToHome(AIJOB *e) {
       }
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0) {
         if (quick[0] != 0)
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                  icon, to->id, -1, 0, quick);
@@ -1323,8 +1323,8 @@ void he_TransportStadtStadt(AIJOB *ev) {
                      && (gm_IsType10(to) == 0 || sv_PanelShown == 0
                          || (ai_PlayerBuilding != to
                              && (gm_IsType10(to) == 0
-                                 || ((sv_PanelShown->type < 0x92 || sv_PanelShown->type > 0x97) && sv_PanelShown->type != ob_MARKTSTAND_OKKULT))))))
-                && (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
+                                 || ((sv_PanelShown->id < 0x92 || sv_PanelShown->id > 0x97) && sv_PanelShown->id != ob_MARKTSTAND_OKKULT))))))
+                && (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0) {
                 AIOBJ *mo = gm_BuildingMainObject(to);
 
                 if (mo != 0)
@@ -1398,7 +1398,7 @@ void he_TransportHomeHome(AIJOB *e) {
                  ai_PlayerSlotsArr[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
     } else if (from->type == gb_KONTOR) {
@@ -1407,7 +1407,7 @@ void he_TransportHomeHome(AIJOB *e) {
                  ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_60");
     } else {
@@ -1429,7 +1429,7 @@ void he_TransportHomeHome(AIJOB *e) {
         txt_Format(text, TXT_NEV_TRANSPORT_ANKUNFT, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
-          (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
+          (tr->cart.flags20 & 1) == 0 && t->transportQuiet == 0) {
         if (quick[0] != 0)
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                  0x609, to->id, -1, 0, quick);
@@ -1546,7 +1546,7 @@ void he_RunTransport(AIJOB *e) {
       return;
     chance = 0;
     gm_FindById(0, &o, 0, t->transportCart);
-    b = gm_FindBuildingById(o->bldId);
+    b = gm_FindBuildingById(o->cart.bldId);
     if (b != 0)
       chance = gm_BuildingSkill(b, 2, 1) + 100.0f;
     if (d3t_SnowfallCurrent != 0 && d3t_SnowfallCurrent->count > 100)
@@ -1555,7 +1555,7 @@ void he_RunTransport(AIJOB *e) {
       chance -= 10.0f;
     if (util_Random(0x69) > o->fill * (float)(chance * 0.01)) {
       if (AICHAR_IS_HUMAN(ai_Chars[e->chr].kind) &&
-          (o->flags20 & 1) == 0) {
+          (o->cart.flags20 & 1) == 0) {
         txt_Format(text, TXT_NEV_TRANSPORT_PANNE);
         he_ShowNews(ai_Chars[e->chr].netId, -1, text, 0, 0x608, 0);
       }
@@ -1603,7 +1603,7 @@ void he_RunTransport(AIJOB *e) {
   case 5:
     if ((e->opts & 2) == 0)
       return;
-    p = rt_PointAt(tr->route, tr->routeIdx);
+    p = rt_PointAt(tr->cart.route, tr->cart.routeIdx);
     if (p == 0 || (b = gm_FindBuildingById(p->buildingId)) == 0) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
@@ -1637,7 +1637,7 @@ void he_RunTransport(AIJOB *e) {
         d2_RemoveWindow(t->transportSlotE8);
     }
     if (c != 0) {
-      c->job24 = 0;
+      c->cart.job24 = 0;
       c->flags13 &= ~0x40;
     }
     he_FreeEvent(e);
@@ -1974,7 +1974,7 @@ void he_RunSlotOrder(AIJOB *e) {
     if (b == 0)
       break;
     bt = &ai_BTypesPtr[b->type];
-    if (o->type != ob_LAGERFLAECHE_ALLGEMEIN) {
+    if (o->id != ob_LAGERFLAECHE_ALLGEMEIN) {
       lim0 = bt->min0;
       lim1 = bt->min1;
     } else {
@@ -1983,16 +1983,16 @@ void he_RunSlotOrder(AIJOB *e) {
     }
     if (s->slotOrder1c > 0) {
       s->slotOrder1c--;
-      if (o->lvl1c < lim0) {
+      if (o->level.lvl1c < lim0) {
         cm_BeginFieldBlock(o, o->objId);
-        cm_AddFieldValues(1, 1, (char *)&o->lvl1c - cm_FieldObject, &one);
+        cm_AddFieldValues(1, 1, (char *)&o->level.lvl1c - cm_FieldObject, &one);
         cm_SendFieldDeltas();
       }
     } else if (s->slotOrder1d > 0) {
       s->slotOrder1d--;
-      if (o->lvl1d < lim1) {
+      if (o->level.lvl1d < lim1) {
         cm_BeginFieldBlock(o, o->objId);
-        cm_AddFieldValues(1, 1, (char *)&o->lvl1d - cm_FieldObject, &one);
+        cm_AddFieldValues(1, 1, (char *)&o->level.lvl1d - cm_FieldObject, &one);
         cm_SendFieldDeltas();
       }
     }
@@ -5043,7 +5043,7 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
       goto done;
     if (o->objId == p->scene->scriptGroup)
       return 0;
-    if (o->type == ob_AUSSEN_RAUM)
+    if (o->id == ob_AUSSEN_RAUM)
       goto done;
   }
   id = o->objId;
@@ -6344,11 +6344,11 @@ void he_RunBurglary(AIJOB *ev) {
       }
       for (report = gm_Query(g->objList, 1, 0, ob_WEIHPLAKETTE_1); report != 0;
            report = gm_QueryNext()) {
-        if (report->reportBld == b->id)
+        if (report->report.bld == b->id)
           break;
       }
       if (report != 0)
-        know = (float)(report->reportKnow * 0.01);
+        know = (float)(report->report.know * 0.01);
       else
         know = 0.0f;
       if (0.001f > know)
@@ -6814,11 +6814,11 @@ void he_RunAmbush(AIJOB *ev) {
             party.fight.carts[k] = -1;
         }
         for (k = 0; k < n; k++) {
-          if (cartObj[k]->escort == 2 && n == 1) {
-            ai_ArmGateGuards(&party, cartObj[k]->escort);
+          if (cartObj[k]->cart.escort == 2 && n == 1) {
+            ai_ArmGateGuards(&party, cartObj[k]->cart.escort);
             ai_ArmGateGuards(&party, 1);
           } else
-            ai_ArmGateGuards(&party, cartObj[k]->escort);
+            ai_ArmGateGuards(&party, cartObj[k]->cart.escort);
         }
         party.fight.attackerBld = b->id;
         memcpy(party.fight.attackers, ev->ids, sizeof(ev->ids));
@@ -6949,10 +6949,10 @@ void he_RunAttack(AIJOB *ev) {
     home = gm_BuildQuery(1, 1, ev->raidStart);
     o = gm_Query(home->objList, 1, 0, ob_WEIHPLAKETTE_1);
     for (; o != 0; o = gm_QueryNext())
-      if (o->reportBld == b->id)
+      if (o->report.bld == b->id)
         break;
     if (o != 0)
-      chance = (float)((o->reportKnow + 100.0) * 0.01);
+      chance = (float)((o->report.know + 100.0) * 0.01);
     if (gm_AllowAll != 0)
       chance = 10.0f;
     if ((float)util_Random(0x4b) + chance * 100.0f > defence * 125.0f) {
@@ -8641,7 +8641,7 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
   int waits[5];
   float price;
 
-  if (c->job24 != 0)
+  if (c->cart.job24 != 0)
     return;
   owner = gm_ObjectBuildingOwner(c);
   if (c->fill < util_Random(0x20) + 0x28) {
@@ -8662,27 +8662,27 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     cm_SendLongMessage(&m);
     return;
   }
-  p = rt_PointAt(c->route, c->routeIdx);
+  p = rt_PointAt(c->cart.route, c->cart.routeIdx);
   if (p == 0 || (at = gm_FindBuildingById(p->buildingId)) == 0)
     return;
-  if (c->routeIdx == 0) {
+  if (c->cart.routeIdx == 0) {
     waits[0] = 12;
     waits[1] = 8;
     waits[2] = 4;
     waits[3] = 2;
     waits[4] = 0;
-    if (++c->patrolWait < waits[c->patrolLevel])
+    if (++c->cart.patrolWait < waits[c->cart.patrolLevel])
       return;
-    c->patrolWait = 0;
+    c->cart.patrolWait = 0;
   }
   if (sv_IsCartAtDoor(c, at) != 0 &&
       (gm_IsType10(at) == 0 || c->ownerId == he_PatrolBuilding->id)) {
-    count = rt_PointCount(c->route);
-    n = c->routeIdx + 1;
+    count = rt_PointCount(c->cart.route);
+    n = c->cart.routeIdx + 1;
     if (n >= count)
       n = 0;
     cm_BeginFieldBlock(c, c->objId);
-    cm_AddFieldValue(4, 1, (char *)&c->routeIdx - cm_FieldObject, &n);
+    cm_AddFieldValue(4, 1, (char *)&c->cart.routeIdx - cm_FieldObject, &n);
     ev->exSlot = cm_SendFieldValues();
     return;
   }
@@ -8736,8 +8736,8 @@ void he_RunPatrolEvent(AIJOB *e) {
       return;
     he_PatrolBuilding = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
     for (g = gm_Query(0, 2, 7, 4, 0x1d); g != 0; g = gm_QueryNext()) {
-      if (g->route != 0 && (g->flags20 & 1) == 0 && (g->flags13 & 0x20) == 0 &&
-          g->patrolOn != 0)
+      if (g->cart.route != 0 && (g->cart.flags20 & 1) == 0 && (g->flags13 & 0x20) == 0 &&
+          g->cart.patrolOn != 0)
         he_PatrolStep(e, g);
     }
     e->end = ai_Time_rec;

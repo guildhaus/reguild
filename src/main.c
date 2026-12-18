@@ -3721,7 +3721,7 @@ void main_EndRound(void) {
     obj = gm_Query(b->objList, 1, 4, 0x1d);
     while (obj != 0) {
       scene = obj->sceneObj;
-      b = gm_BuildQuery(1, 1, obj->bldId);
+      b = gm_BuildQuery(1, 1, obj->cart.bldId);
       if (b != 0 && (ch = &ai_Chars[b->owner]) != 0 && ai_CanAct(ch) != 0)
         ch_SetVisible(scene, 1);
       else
@@ -4327,18 +4327,18 @@ void main_SettleRound(unsigned short pl) {
           o = gm_Query(c->objList, 1, 0, ob_WEIHPLAKETTE_1);
           while (o != 0) {
             cnt++;
-            if (o->reportKnow <= 5)
+            if (o->report.know <= 5)
               cm_SendMoveObject(c->id, -1, o->objId);
             else {
-              AIBLD *t = gm_FindBuildingById(o->reportBld);
+              AIBLD *t = gm_FindBuildingById(o->report.bld);
 
               if (t != 0) {
                 signed char age =
-                    o->reportKnow - (signed char)gm_BuildingRank(t) * 2;
+                    o->report.know - (signed char)gm_BuildingRank(t) * 2;
 
                 age = age < 0 ? 0 : age;
                 cm_BeginFieldBlock(o, o->objId);
-                cm_AddFieldDelta(1, 1, (char *)&o->reportKnow - cm_FieldObject,
+                cm_AddFieldDelta(1, 1, (char *)&o->report.know - cm_FieldObject,
                                  &age);
                 cm_SendFieldDeltas();
               } else
@@ -5127,7 +5127,7 @@ void main_GameLoop(int ctl) {
     inst = gm_FindObjectInst(ls_LoadedHeader.startObject);
     ai_FrameWait = 2;
     if (bld != 0 && inst != 0) {
-      init_LoadObjectScene(inst->type);
+      init_LoadObjectScene(inst->id);
       sv_SelectPanelObject(bld, inst->objId, "");
     } else {
       init_LoadBuildingScene(bld->type);

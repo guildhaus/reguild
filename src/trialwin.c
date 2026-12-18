@@ -276,7 +276,7 @@ typedef struct
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */
   int slider;    /* 0x14, the fill bar (AIOBJ.fill) */
-  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.escort, its caption the escort's fee */
+  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.cart.escort, its caption the escort's fee */
   int label; /* 0x1c, the route label (patrol on / off text); a click edits the route */
   AIRECIPE goods; /* 0x20, not read by the window */
   int goodsCtl

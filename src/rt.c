@@ -797,18 +797,18 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
   io_PrintText(TXT_ROUTING_SETTINGS);
   sl = d2_GetWinObj(w, 2, 0);
   d2_SetForm(w, 4);
-  io_PrintText(c->patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
+  io_PrintText(c->cart.patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
   d2_SetForm(w, 3);
   sv_ButtonRow(d2_LastWindow, 0, btns, 3,
                txt_Ptrs[TXT_ROUTING_BUTTONS_CONTINUE],
                txt_Ptrs[TXT_ROUTING_SETTINGS_KILL_ROUT],
-               txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->patrolOn]);
+               txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->cart.patrolOn]);
   ok = btns[0];
   renew = btns[1];
   toggle = btns[2];
   d2_SetCaption(toggle,
-                txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->patrolOn]);
-  d2_SetObjValue(sl, 0, 4, c->patrolLevel);
+                txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->cart.patrolOn]);
+  d2_SetObjValue(sl, 0, 4, c->cart.patrolLevel);
   d2_SetSliderFlags(sl, 0x82);
   d2_SetList(sl, 5, txt_Ptrs[TXT_ROUTING_SETTINGS_INTERVALL_PHASE],
              txt_Ptrs[TXT_ROUTING_SETTINGS_INTERVALL_PHASE + 1],
@@ -819,9 +819,9 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
     if (dm_L.rup != 0 || d2_ClickId != -1 && d2_PointerObj == ok)
       sv_PopRequest = 1;
     d2_SetForm(w, 4);
-    io_PrintText(c->patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
+    io_PrintText(c->cart.patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
     d2_SetCaption(toggle,
-                  txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->patrolOn]);
+                  txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->cart.patrolOn]);
     if (d2_ClickId != -1) {
       if (d2_PointerObj == renew) {
         int i;
@@ -835,7 +835,7 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
         rt_MarkCount = 0;
         rt_ClearMarkGroup();
         rt_EditRoute = rt_AddPoint(0);
-        rt_EditRoute->buildingId = c->bldId;
+        rt_EditRoute->buildingId = c->cart.bldId;
         rt_EditRoute->cartId = c->objId;
         rt_PutRouteMark(win, (int)c, rt_EditRoute, rt_EditRoute);
         d2_RadioSelect(rt_MarkGroup, 0);
@@ -844,19 +844,19 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
       if (d2_ClickId != -1 && d2_PointerObj == toggle) {
         unsigned char v;
 
-        v = c->patrolOn == 0;
+        v = c->cart.patrolOn == 0;
         cm_BeginFieldBlock(c, c->objId);
-        cm_AddFieldValue(1, 1, (char *)&c->patrolOn - cm_FieldObject, &v);
+        cm_AddFieldValue(1, 1, (char *)&c->cart.patrolOn - cm_FieldObject, &v);
         cm_SendFieldValues();
       }
     }
   }
-  if ((unsigned int)d2_GetObjValue(sl) != c->patrolLevel) {
+  if ((unsigned int)d2_GetObjValue(sl) != c->cart.patrolLevel) {
     unsigned char v;
 
     v = (unsigned char)d2_GetObjValue(sl);
     cm_BeginFieldBlock(c, c->objId);
-    cm_AddFieldValue(1, 1, (char *)&c->patrolLevel - cm_FieldObject, &v);
+    cm_AddFieldValue(1, 1, (char *)&c->cart.patrolLevel - cm_FieldObject, &v);
     cm_SendFieldValues();
   }
   d2_CloseView(w);
@@ -959,7 +959,7 @@ void rt_EditCartRoute(AIOBJ *c) {
   rt_PickedBuilding = 0;
   if (c == 0)
     return;
-  rt_EditRoute = rt_CopyPoints(c->route);
+  rt_EditRoute = rt_CopyPoints(c->cart.route);
   memset(&m.req, 0, sizeof(m.req));
   m.req.mode = 0x400;
   m.req.kind = 0;
@@ -981,10 +981,10 @@ void rt_EditCartRoute(AIOBJ *c) {
   if (rt_EditRoute == 0) {
     v = 1;
     cm_BeginFieldBlock(c, c->objId);
-    cm_AddFieldValue(1, 1, (char *)&c->patrolOn - cm_FieldObject, &v);
+    cm_AddFieldValue(1, 1, (char *)&c->cart.patrolOn - cm_FieldObject, &v);
     cm_SendFieldValues();
     rt_EditRoute = rt_AddPoint(0);
-    rt_EditRoute->buildingId = c->bldId;
+    rt_EditRoute->buildingId = c->cart.bldId;
     rt_EditRoute->cartId = c->objId;
     rt_PutRouteMark(&m, (int)c, rt_EditRoute, rt_EditRoute);
     d2_RadioSelect(rt_MarkGroup, 0);
@@ -1052,7 +1052,7 @@ void rt_EditCartRoute(AIOBJ *c) {
     v = 0;
     cm_SendClearRoute(c);
     cm_BeginFieldBlock(c, c->objId);
-    cm_AddFieldValue(1, 1, (char *)&c->patrolOn - cm_FieldObject, &v);
+    cm_AddFieldValue(1, 1, (char *)&c->cart.patrolOn - cm_FieldObject, &v);
     cm_SendFieldValues();
   }
   ai_CloseMapWindow(&m);

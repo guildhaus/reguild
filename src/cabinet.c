@@ -771,7 +771,7 @@ void ai_AlchemistLabContact(AIBLD *rec, AIOBJ *room) {
       ai_OpenTransport(rec);
     else if (ai_ClickedObject == storage)
       ai_StorageWindow(rec, rec->objList);
-    else if (room->locked != 0)
+    else if (room->room.locked != 0)
       ai_UnlockRoomWindow(rec, room);
     else if (ai_ClickedObject == production) {
       r = ahm_ResearchState(rec, &a, &b, 0);
@@ -802,7 +802,7 @@ void ai_UnlockRoomWindow(AIBLD *rec, AIOBJ *room) {
   int k;
   int zero;
 
-  price = room->unlockPrice;
+  price = room->room.unlockPrice;
   win = d2_OpenForm(0, 0, "Locations\\Domizil\\kabinett");
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
@@ -857,7 +857,7 @@ void ai_CannonContact(AIBLD *rec, AIOBJ *room) {
       sv_PopRequest = 1;
     if (ai_ClickedObject == 0)
       continue;
-    if (room->locked != 0)
+    if (room->room.locked != 0)
       ai_UnlockRoomWindow(rec, room);
     else if (ai_ClickedObject == cannon)
       ai_CannonScene(rec);
@@ -899,7 +899,7 @@ void ai_CabinetContact(AIBLD *rec, AIOBJ *room) {
       sv_PopRequest = 1;
     if (ai_ClickedObject == 0)
       continue;
-    if (room->locked != 0)
+    if (room->room.locked != 0)
       ai_UnlockRoomWindow(rec, room);
     else if (ai_ClickedObject == poison)
       ai_CabinetSpyByMoney(rec);

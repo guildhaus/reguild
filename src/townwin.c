@@ -1959,7 +1959,7 @@ void ai_SermonWindow(AIBLD *bld) {
           cm_AddFieldDelta(1, 1, 0x1c, &text1);
           cm_SendFieldDeltas();
           cm_BeginFieldBlock(sermon, sermon->objId);
-          cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &text2);
+          cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, level.lvl1d), &text2);
           slot = cm_SendFieldDeltas();
           state = 2;
           changed = 1;
@@ -1981,7 +1981,7 @@ void ai_SermonWindow(AIBLD *bld) {
         cm_AddFieldDelta(1, 1, 0x1c, &noText1);
         cm_SendFieldDeltas();
         cm_BeginFieldBlock(sermon, sermon->objId);
-        cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &noText2);
+        cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, level.lvl1d), &noText2);
         slot = cm_SendFieldDeltas();
         changed = 1;
         state = 1;

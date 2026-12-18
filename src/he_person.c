@@ -547,7 +547,7 @@ void he_RunChurchService(AIJOB *e) {
       cm_BeginFieldBlock(t, t->objId);
       cm_AddFieldDelta(1, 1, 0x22, &no);
       cm_AddFieldDelta(1, 1, 0x1c, &none);
-      cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, lvl1d), &none);
+      cm_AddFieldDelta(1, 1, AI_FIELD(AIOBJ, level.lvl1d), &none);
       cm_AddFieldDelta(4, 1, 0x1e, &noId);
       cm_SendFieldDeltas();
       if (gm_HandOutMoney(bld, &out) != 0) {
@@ -939,18 +939,18 @@ void he_RunFeast(AIJOB *e) {
     n = 0;
     g.leader = &ai_Chars[e->chr];
     if (table != 0) {
-      g.essen = table->festEssen;
-      g.musik = table->festMusik;
+      g.essen = table->feast.essen;
+      g.musik = table->feast.musik;
       for (k = 0; k < 4; k++) {
-        if (table->festGuests[k] != -1 &&
-            (c = gm_FindChar(table->festGuests[k])) != 0)
+        if (table->feast.guests[k] != -1 &&
+            (c = gm_FindChar(table->feast.guests[k])) != 0)
           g.mem[n++].ch = c;
       }
     } else {
       g.essen = e->festEssen;
       g.musik = e->festMusik;
       for (k = 0; k < 4; k++) {
-        if (table->festGuests[k] != -1 &&
+        if (table->feast.guests[k] != -1 &&
             (c = gm_FindChar(e->festGuests[k])) != 0)
           g.mem[n++].ch = c;
       }
@@ -1089,7 +1089,7 @@ void he_RunFeastInvitation(AIJOB *e) {
     if (d2_ClickId == D2CLICK_TEXT) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
-          if (table->festGuests[i] == cand->netId)
+          if (table->feast.guests[i] == cand->netId)
             break;
       } else {
         for (i = 0; i < 4; i++)
@@ -1103,7 +1103,7 @@ void he_RunFeastInvitation(AIJOB *e) {
     } else if (d2_ClickId == 1) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
-          if (table->festGuests[i] == cand->netId) {
+          if (table->feast.guests[i] == cand->netId) {
             cm_BeginFieldBlock(table, table->objId);
             cm_AddFieldDelta(4, 1, 0x1c + i * 4,
                              &none); /* table->festGuests[i] = -1 */
@@ -1130,7 +1130,7 @@ void he_RunFeastInvitation(AIJOB *e) {
     if (ai_MasterExamPassed(master, cand) == 1) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
-          if (table->festGuests[i] == cand->netId)
+          if (table->feast.guests[i] == cand->netId)
             break;
       } else {
         for (i = 0; i < 4; i++)
@@ -1145,7 +1145,7 @@ void he_RunFeastInvitation(AIJOB *e) {
       none = -1;
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
-          if (table->festGuests[i] == cand->netId) {
+          if (table->feast.guests[i] == cand->netId) {
             cm_BeginFieldBlock(table, table->objId);
             cm_AddFieldDelta(4, 1, 0x1c + i * 4,
                              &none); /* table->festGuests[i] = -1 */
@@ -2019,10 +2019,10 @@ void he_RunRaid(AIJOB *e) {
     home = gm_BuildQuery(1, 1, e->raidStart);
     o = gm_Query(home->objList, 1, 0, ob_WEIHPLAKETTE_1);
     for (; o != 0; o = gm_QueryNext())
-      if (o->reportBld == b->id)
+      if (o->report.bld == b->id)
         break;
     if (o != 0)
-      chance = (float)((o->reportKnow + 100.0) * 0.01);
+      chance = (float)((o->report.know + 100.0) * 0.01);
     if (gm_AllowAll != 0)
       chance = 5.0f;
     if ((float)util_Random(0x4b) + chance * 100.0f > defence * 125.0f) {
@@ -4331,7 +4331,7 @@ void he_RunAudit(AIJOB *e) {
     shortfall = (100.0f - gm_BuildingLevel(b)) * 0.01f;
     found = 0;
     for (o = gm_Query(0, 2, 7, 4, 0x1d); o != 0; o = gm_QueryNext()) {
-      if (o->bldId == b->id && o->fill < 0x50) {
+      if (o->cart.bldId == b->id && o->fill < 0x50) {
         found = 1;
         break;
       }
@@ -5779,7 +5779,7 @@ void he_StartDarkCorner(AIJOB *e) {
 
     year = ai_Time_rec.year;
     cm_BeginFieldBlock(jt, jt->objId);
-    cm_AddFieldDelta(4, 1, (char *)&jt->cornerYear - cm_FieldObject, &year);
+    cm_AddFieldDelta(4, 1, (char *)&jt->corner.cornerYear - cm_FieldObject, &year);
     cm_SendFieldDeltas();
   }
   cm_BeginGroup("Dunkle Ecke");
@@ -5955,7 +5955,7 @@ void he_RunDarkCorner(AIJOB *e) {
       if (jt != 0) {
         cm_BeginFieldBlock(jt, jt->objId);
         for (k = 0; k < 3; k++)
-          cm_AddFieldDelta(4, 1, (char *)&jt->recs[k] - cm_FieldObject,
+          cm_AddFieldDelta(4, 1, (char *)&jt->corner.recs[k] - cm_FieldObject,
                            &loot[k]);
         cm_SendFieldDeltas();
       }
@@ -6007,7 +6007,7 @@ void he_RunDarkCorner(AIJOB *e) {
       if (jt != 0) {
         cm_BeginFieldBlock(jt, jt->objId);
         for (k = 0; k < 3; k++)
-          cm_AddFieldDelta(4, 1, (char *)&jt->recs[k] - cm_FieldObject,
+          cm_AddFieldDelta(4, 1, (char *)&jt->corner.recs[k] - cm_FieldObject,
                            &loot[k]);
         cm_SendFieldDeltas();
       }

@@ -1206,7 +1206,7 @@ typedef struct
                              (its alloc handler 0x55dd70 sets -1) */
             int slotOrder1c; /* 0xb0, of a kind 0x12 slot order event (the type 0x12 message
                                 ai_BuySlots posts): the number of first-kind slots it adds, added
-                                to AIOBJ.lvl1c and checked against AIBTYPE.min0 */
+                                to AIOBJ.level.lvl1c and checked against AIBTYPE.min0 */
             int capacityOrder; /* 0xb0, of a kind 0x13 store capacity order (the type 0x13 message
                                   ai_StorageWindow posts): the capacity levels it adds to AIOBJ.count */
             int thief; /* 0xb0, of the thief event 0x16 the netId of the thief (AIMSG.arg[1];
@@ -1220,7 +1220,7 @@ typedef struct
               union {
                 int unkb4; /* 0xb4 */
                 int slotOrder1d; /* 0xb4, of a kind 0x12 slot order event: the number of
-                                    second-kind slots it adds, added to AIOBJ.lvl1d and checked
+                                    second-kind slots it adds, added to AIOBJ.level.lvl1d and checked
                                     against AIBTYPE.min1 (ai_BuySlots) */
               };
               int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
@@ -1239,7 +1239,7 @@ typedef struct
             };
             AITIME end6c; /* 0xb4, of a job kind 0x6c: the end time */
             int research; /* 0xb4, of a research job (event kind 0xc): the goods researched (gm_UpdateTechTree) */
-            int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.job24): the building (sv_RefreshPanel prints its kind) */
+            int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
             struct {
               char padid4[0x10];
@@ -1383,7 +1383,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
         };
         struct
         { /* 0xac, of the feast event (its run handler 0x5437c0), read when its
-             building has no feast table object (AIOBJ.festGuests) */
+             building has no feast table object (AIOBJ.feast.guests) */
           int festGuests[4];       /* 0xac, the guests' character ids */
           unsigned char festEssen; /* 0xbc, the menu pick (AIGRP.essen) */
           unsigned char festMusik; /* 0xbd, the musician pick (AIGRP.musik) */
@@ -2565,134 +2565,64 @@ typedef struct
     HESPYREPORT { /* 0x1c bytes, the words 0x1c .. 0x37 of a spy report (AIOBJ kind 0xca, AIOBJ.report) that message
                      0x5e (cm_SendSpyReport) sends for a building (he.c's report) */
   AITIME when;    /* 0x00 (0x1c), the time of the report */
-  int bld;        /* 0x0e (0x2a, AIOBJ.reportBld), the building it reports on */
+  int bld;        /* 0x0e (0x2a, AIOBJ.report.bld), the building it reports on */
   int worth; /* 0x12 (0x2e), a tenth of the owner's worth (at most 1.6 million) */
   int goods; /* 0x16 (0x32), the price of the goods of the building's stall */
   unsigned char skill; /* 0x1a (0x36), the building's skill 7 */
   unsigned char
-      know; /* 0x1b (0x37, AIOBJ.reportKnow), how much it knows, 2 .. 100 percent */
+      know; /* 0x1b (0x37, AIOBJ.report.know), how much it knows, 2 .. 100 percent */
 } HESPYREPORT;
 typedef struct
     AIOBJ { /* 0x43 bytes, an object (table behind ai_Objects): carts, stores, the
                goods in a store, a workshop's level object; what gm_Query finds */
-  union {
-    unsigned short id;   /* 0x00, index into ai_Goods */
-    unsigned short type; /* 0x00, 0x116: ... */
-  };
+  unsigned short id; /* 0x00, the object's kind: the goods id (index into ai_Goods) or the gm_Query kind
+                        (0x1d a cart, 0x116 ..., 300 a dark corner) */
   int objId; /* 0x02, the object's own id (0x500190 gives a new one; messages name the
                 object by it, 0x4fea50 finds it by it) */
   int ownerId; /* 0x06, the id of the building / object / character holding it (gv.h AIOBJ.ownerId) */
-  union {
-    int holderId; /* 0x0a, set at creation (gm_CreateObject): the holder's building id, the holding
-                     object's holderId or the holding character's netId (a cart: its owner
-                     character's netId) */
-    int fightSide; /* 0x0a, a good shown as a fight scene's "WARE_" object: the id (AICHAR.id) of the
-                      fight side's leader holding it (cm.c: cm_CheckDeath hands it to the defender) */
-  };
-  union {
-    int unk0e; /* 0x0e */
-    int count; /* 0x0e */
-  };
+  int holderId; /* 0x0a, set at creation (gm_CreateObject): the holder's building id, the holding
+                   object's holderId or the holding character's netId (a cart: its owner
+                   character's netId); a good shown as a fight scene's "WARE_" object: the id (AICHAR.id)
+                   of the fight side's leader holding it (cm.c: cm_CheckDeath hands it to the defender) */
+  int count; /* 0x0e */
   unsigned char
       fill; /* 0x12, how full the cart is in percent (msg.n = 100 - fill; below 0x21 a cart is free for a load, ai_MeisterTrade / ai_UnloadCarts) */
   signed char
       flags13; /* 0x13, flags: 0x20 (the guard patrol 0xa6 skips such a cart), 0xa0 set on a sold object (he_RunObjectUpgrade) */
-  union {
-    int unk14; /* 0x14, the object list it holds */
-    struct AIOBJ *
-        list; /* 0x14, the head of the objects it holds (AIOBJ.next chains them) */
-    unsigned short *
-        items; /* 0x14, the same as the item ids it points to (ahm_CreateAlchemist removes the first until none is left) */
-  };
+  struct AIOBJ *
+      list; /* 0x14, the head of the objects it holds (AIOBJ.next chains them); of the alchemist's
+               object the item ids it points to (ahm_CreateAlchemist removes the first until none is left) */
   struct D3OBJECT *
       obj; /* 0x18, the scene object that shows it (sv_DrawItemNames draws its name above it) */
-  union {  /* 0x1c..0x3a, per kind */
-    struct {
-      union {
-        struct {
-          union {
-            int unk1c; /* 0x1c, a building id / a state / a count */
-            int reportStamp; /* 0x1c, of a spy report: the start of the record its text 0x19fc shows (the
-                                reports window passes its address; reasoned: when it was made) */
-            int bldId; /* 0x1c, of a cart (gm_Query kind 0x1d): the id of its building (main_EndRound looks it up with gm_BuildQuery(1, 1, id)) */
-            int cnt;   /* 0x1c */
-            unsigned int
-                reserve; /* 0x1c, of goods in a store: the quarters of the store's stock (gm_ListStock)
-                            kept from buyers other than its owner (cm.c 0x4c70b0); 4 when created
-                            there for a character of kind 6 / 7 */
-            struct {
-              unsigned char
-                  lvl1c; /* 0x1c, a workshop's levels, compared with AIENTRY need1c / need20 */
-              unsigned char lvl1d; /* 0x1d */
-            };
-            unsigned char cap
-                [2]; /* 0x1c, of the objects 0x2a / 0x116: two capacities from the building
-                        kind (gm_SetCapacities) */
-            unsigned char
-                kindData; /* 0x1c, the first byte of the per-kind data 0x1c .. 0x3a that
-                             gm_CreateObject clears (0x1f bytes) before it sets them by kind */
-            struct {
-              int pad1c20;
-              unsigned int
-                  flags20; /* 0x20, of a cart (kind 0x1d): bit 1 (2) is cleared for the carts of the current building when the selection resets (sv_ResetSelection) */
-            };
-            struct {
-              int pad1c20w;
-              int usesLeft; /* 0x20, of a weapon item (kind 5 in a character's inventory): the uses left of
-                               a kind 1 / 2 weapon (cm_CharWeapon refuses it at 0; the portrait box shows it) */
-            };
-            struct {
-              int pad1c24[2];
-              struct AIJOB *
-                  job24; /* 0x24, of a cart: a job whose cartBld names a building (sv_RefreshPanel prints that building's kind; reasoned: the job the cart runs) */
-            };
-            int recs
-                [3]; /* 0x1c..0x27, of a gm_Query kind 300 object in a shop: three record ids for gv_EvidencePrice (0x4ab080 tries them in turn) */
-            struct
-            { /* of a room of a building (the objects of AIBLD.objList the enter-building driver walks) */
-              int locked; /* 0x1c, nonzero: the room's contacts open ai_UnlockRoomWindow, which clears it when paid */
-              int unlockPrice; /* 0x20, the money ai_UnlockRoomWindow asks; cleared with locked */
-            };
-            struct
-            { /* of an alchemist's laboratory device (kinds 0x24b / 0x256 / 0x266 in the
-                 building's objList, he_LabIncident) */
-              int broken; /* 0x1c, 0 while it works; the laboratory incident adds 1 (reasoned name) */
-              int repair; /* 0x20, the incident adds 3 .. 6 (reasoned guess: the repair time) */
-            } lab;
-            AISERMON
-            sermon; /* 0x1c..0x22, of a church's sermon object (gm_Query kind 0x1b5 in its
-                       objList; cm_SendCreateSermon makes it) */
-          };
-          signed char
-              escort; /* 0x28, of a cart: its escort kind 0 .. 2 (he_AllocTransport picks it by the goods'
-                         value, gm_LevelPayout prices it) */
-          char pad29;
-          int reportBld; /* 0x2a, of a spy report (gm_Query kind 0xca in a building): the id of the
-                            building it reports on (ai.c 0x4817a0, he.c's raid 0x5461c0) */
-        };
-        struct {
-          char pad1c29[0xd];
-          struct RTPOINT *
-              route; /* 0x29, of a cart: its route, a list of rt.c's RTPOINT (rt_CopyPoints; message 0x68 sets it) */
-          int routeIdx; /* 0x2d, of a cart: the index of its current point in that route (rt_PointAt; he_RunTransport, rt.c) */
-        };
-        int seats
-            [4]; /* 0x1c..0x2b, of a table (kind 0x12d in a building): the ids of the characters at its
-                    four seats, -1 free (message 0x54 'join' / 'leav' / 'cler', cm_SendTableRequest) */
-        struct
-        { /* of a dark corner (kind 300 in a tavern room; its recs[] are the three evidence offers) */
-          int pad1c28[3];
-          int cornerYear; /* 0x28, the dark-corner menu offers its order 0x74 (0x18a7) only while this is below
-                             ai_Time_rec.year (ai_DarkCornerMenu; reasoned: the year of the last order) */
-        };
-        struct
-        { /* of a feast table object (gm_Query kind 0x17 in a building, he.c 0x5437c0) */
-          int festGuests
-              [4]; /* 0x1c..0x2b, the guests' netIds (gm_FindChar; ai_FeastWindow writes them), -1: none */
-          unsigned char festEssen; /* 0x2c, the menu pick (AIGRP.essen) */
-          unsigned char festMusik; /* 0x2d, the musician pick (AIGRP.musik) */
-        };
-      };
+  union { /* 0x1c .. 0x3a, the per-kind data */
+    unsigned char
+        kindData[0x1f]; /* 0x1c, the per-kind data that gm_CreateObject clears before it sets them by kind */
+    struct
+    { /* a workshop's level object; a stall (its capacity), a cargo (its slots) */
+      unsigned char
+          lvl1c; /* 0x1c, a workshop's levels, compared with AIENTRY need1c / need20 */
+      unsigned char lvl1d; /* 0x1d */
+    } level;
+    unsigned char cap
+        [2]; /* 0x1c, of the objects 0x2a / 0x116: two capacities from the building
+                kind (gm_SetCapacities) */
+    unsigned int
+        reserve; /* 0x1c, of goods in a store: the quarters of the store's stock (gm_ListStock)
+                    kept from buyers other than its owner (cm.c 0x4c70b0); 4 when created
+                    there for a character of kind 6 / 7 */
+    struct
+    { /* of a cart (gm_Query kind 0x1d) */
+      int bldId; /* 0x1c, the id of its building (main_EndRound looks it up with gm_BuildQuery(1, 1, id)) */
+      unsigned int
+          flags20; /* 0x20, bit 1 (2) is cleared for the carts of the current building when the selection resets (sv_ResetSelection) */
+      struct AIJOB *
+          job24; /* 0x24, a job whose cartBld names a building (sv_RefreshPanel prints that building's kind; reasoned: the job the cart runs) */
+      signed char
+          escort; /* 0x28, its escort kind 0 .. 2 (he_AllocTransport picks it by the goods'
+                     value, gm_LevelPayout prices it) */
+      struct RTPOINT *
+          route; /* 0x29, its route, a list of rt.c's RTPOINT (rt_CopyPoints; message 0x68 sets it) */
+      int routeIdx; /* 0x2d, the index of its current point in that route (rt_PointAt; he_RunTransport, rt.c) */
       unsigned char
           patrolLevel; /* 0x31, of a guard cart: picks the steps it waits at its route's start, 12, 8, 4, 2, 0
                           for 0 .. 4 (he_PatrolStep; reasoned: a level) */
@@ -2700,17 +2630,13 @@ typedef struct
           patrolWait; /* 0x32, of a guard cart: the steps waited so far at its route's start (he_PatrolStep) */
       unsigned char
           patrolOn; /* 0x33, of a guard cart: nonzero for the carts the patrol event 0xa6 steps (he_RunPatrolEvent) */
-      char pad34[2];
-      unsigned char
-          reportGuard; /* 0x36, of a spy report: (reasoned) the guard level it found: the AI burgles only
-                          when reportKnow reaches util_Random(20) + twice it (ai.c 0x481ef0); the reports
-                          window shows it after reportKnow (text 0x19fc) */
-      unsigned char
-          reportKnow; /* 0x37, of a spy report: how much it knows, in percent (ai.c spies again below a
-                         random 50 .. 99; the round settlement lowers it by twice the building's rank and
-                         drops the report at 5 or less, main.c; the raid adds it to its chance) */
-      char pad38[3];
-    };
+    } cart;
+    struct
+    { /* of a weapon item (kind 5 in a character's inventory) */
+      int unk1c; /* 0x1c */
+      int usesLeft; /* 0x20, the uses left of a kind 1 / 2 weapon (cm_CharWeapon refuses it at 0; the portrait
+                       box shows it) */
+    } weapon;
     struct
     { /* of a good held in a character's inventory (ai_InventoryHas, ai_BuildingHasItem,
          the inventory window, the Domizil goods' clock lc_UpdateGoodsReserves) */
@@ -2724,14 +2650,50 @@ typedef struct
                      when minutesLeft runs out; the name is a reasoned guess) */
       int placeBldId; /* 0x25, the id of the building the object stands in (reasoned guess:
                          ai_BuildingHasItem compares it with AIBLD.id) */
-      char pad29g[4];
+      int unk29; /* 0x29 */
       AITIME
       since; /* 0x2d, of a Domizil good in use: when minutesLeft was last counted down */
-    };
+    } good;
+    struct
+    { /* of a dark corner (gm_Query kind 300 in a shop / a tavern room) */
+      int recs
+          [3]; /* 0x1c .. 0x27, three record ids for gv_EvidencePrice (0x4ab080 tries them in turn), the three
+                  evidence offers */
+      int cornerYear; /* 0x28, the dark-corner menu offers its order 0x74 (0x18a7) only while this is below
+                         ai_Time_rec.year (ai_DarkCornerMenu; reasoned: the year of the last order) */
+    } corner;
+    struct
+    { /* of a room of a building (the objects of AIBLD.objList the enter-building driver walks) */
+      int locked; /* 0x1c, nonzero: the room's contacts open ai_UnlockRoomWindow, which clears it when paid */
+      int unlockPrice; /* 0x20, the money ai_UnlockRoomWindow asks; cleared with locked */
+    } room;
+    struct
+    { /* of an alchemist's laboratory device (kinds 0x24b / 0x256 / 0x266 in the
+         building's objList, he_LabIncident) */
+      int broken; /* 0x1c, 0 while it works; the laboratory incident adds 1 (reasoned name) */
+      int repair; /* 0x20, the incident adds 3 .. 6 (reasoned guess: the repair time) */
+    } lab;
+    AISERMON
+    sermon; /* 0x1c .. 0x22, of a church's sermon object (gm_Query kind 0x1b5 in its
+               objList; cm_SendCreateSermon makes it) */
     HESPYREPORT
-    report; /* 0x1c..0x37, of a spy report (kind 0xca) its record as message 0x5e sends it (the
-               cm_ExSpyReport handler writes it; reportBld / reportGuard / reportKnow above)
-               name some of its words */
+    report; /* 0x1c .. 0x37, of a spy report (gm_Query kind 0xca in a building) its record as message 0x5e
+               sends it (the cm_ExSpyReport handler writes it): when is the record the reports window passes
+               (text 0x19fc), bld the building it reports on (ai.c 0x4817a0, he.c's raid 0x5461c0), skill
+               (reasoned: the guard level it found: the AI burgles only when know reaches util_Random(20) +
+               twice it, ai.c 0x481ef0), know how much it knows, in percent (ai.c spies again below a random
+               50 .. 99; the round settlement lowers it by twice the building's rank and drops the report at 5
+               or less, main.c; the raid adds it to its chance) */
+    int seats
+        [4]; /* 0x1c .. 0x2b, of a table (kind 0x12d in a building): the ids of the characters at its
+                four seats, -1 free (message 0x54 'join' / 'leav' / 'cler', cm_SendTableRequest) */
+    struct
+    { /* of a feast table object (gm_Query kind 0x17 in a building, he.c 0x5437c0) */
+      int guests
+          [4]; /* 0x1c .. 0x2b, the guests' netIds (gm_FindChar; ai_FeastWindow writes them), -1: none */
+      unsigned char essen; /* 0x2c, the menu pick (AIGRP.essen) */
+      unsigned char musik; /* 0x2d, the musician pick (AIGRP.musik) */
+    } feast;
   };
   struct CHARACTER *
       sceneObj; /* 0x3b, the scene character (ch.h CHARACTER) that shows a cart (gm_CreateObject
@@ -2740,6 +2702,31 @@ typedef struct
       *next; /* 0x3f, the next object of its list (an inventory, a store) */
 } AIOBJ;
 #pragma pack(pop)
+
+/* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
+   period 64) of every unit that includes this header as before: the overlay unions of AIOBJ were 21 declarations
+   more than the plain fields and the per-kind union. Never defined nor used. */
+extern int declpad_aiobj_00;
+extern int declpad_aiobj_01;
+extern int declpad_aiobj_02;
+extern int declpad_aiobj_03;
+extern int declpad_aiobj_04;
+extern int declpad_aiobj_05;
+extern int declpad_aiobj_06;
+extern int declpad_aiobj_07;
+extern int declpad_aiobj_08;
+extern int declpad_aiobj_09;
+extern int declpad_aiobj_10;
+extern int declpad_aiobj_11;
+extern int declpad_aiobj_12;
+extern int declpad_aiobj_13;
+extern int declpad_aiobj_14;
+extern int declpad_aiobj_15;
+extern int declpad_aiobj_16;
+extern int declpad_aiobj_17;
+extern int declpad_aiobj_18;
+extern int declpad_aiobj_19;
+extern int declpad_aiobj_20;
 
 typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
   int unk00;

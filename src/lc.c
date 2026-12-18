@@ -890,7 +890,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
   }
 }
 /* 0x58d720, fills the goods grids of the production window from the store of the building bld: the rows open by
-   the store's levels (AIOBJ.lvl1c: the four rows of ai_ProductionRows, lvl1d: the two of ai_ProdRows2); each goods of the
+   the store's levels (AIOBJ.level.lvl1c: the four rows of ai_ProductionRows, lvl1d: the two of ai_ProdRows2); each goods of the
    store (gm_Query 1, 5) gets its slot or the first free one, in ai_ProdGoods (the types 0x17 / 0x25; a building of
    class 2 only 0x17) or ai_ProdGoods2, with its reserved part, amount and stock; slots whose goods left the store
    are cleared. A left click (with the permission 0x200, nothing on the pointer) on a slot's reserve button cycles
@@ -908,9 +908,9 @@ int ai_UpdateProdGoodsList(AIBLD *bld, AIOBJ *store) {
 
   value = gm_BuildingClass(bld->type);
   for (i = 0; i < 4; i++)
-    ai_ProductionRows[i].slots = rows[store->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[store->level.lvl1c][i];
   for (i = 0; i < 2; i++)
-    ai_ProdRows2[i].slots = rows2[store->lvl1d][i];
+    ai_ProdRows2[i].slots = rows2[store->level.lvl1d][i];
   for (item = gm_Query(store->list, 1, 5); item != 0; item = gm_QueryNext()) {
     if (value == 2 && ai_Goods[item->id].type == 0x17 ||
         value != 2 && (ai_Goods[item->id].type == 0x17 ||
@@ -1115,7 +1115,7 @@ void ai_LayoutProdGoodsList(int view, int part, int pointer, AIBLD *bld) {
 }
 
 /* 0x58e130, fills the goods grid of the transport (market) window from the market object market for the stall:
-   the stall's level (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the market
+   the stall's level (AIOBJ.level.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the market
    (gm_Query 1, 5) keeps its slot in ai_ProdGoods (its amount cleared) or gets the first free one (the goods, its
    reserved part, amount and stock 0); then every slot takes the amount and stock of its goods in the stall.
    Returns 1 when a slot's check box (an object of type 0x41) is set, as ai_UpdateProdGoodsList does */
@@ -1130,7 +1130,7 @@ int ai_UpdateMarketGoodsList(AIOBJ *stall, AIOBJ *market) {
   int i;
 
   for (i = 0; i < 4; i++)
-    ai_ProductionRows[i].slots = rows[stall->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[stall->level.lvl1c][i];
   for (item = gm_Query(market->list, 1, 5); item != 0; item = gm_QueryNext()) {
     for (i = 0; i < 16; i++)
       if (ai_ProdGoods[i].good == item->id)
@@ -1401,7 +1401,7 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
 }
 
 /* 0x58ee30, fills the goods grid of the store window from the store store of the building bld: the store's level
-   (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the store (gm_Query 1, 5) keeps its
+   (AIOBJ.level.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the store (gm_Query 1, 5) keeps its
    slot in ai_ProdGoods (its amount refreshed) or gets the first free one; a market stall (0x1db / 0x1dc) takes
    only goods the player of bld (AIBLD.playerSlot) holds (gm_FindGoods). Then every slot takes its reserved part,
    amount and stock (a stall: amount and stock of the goods the player holds), or is cleared when its goods left
@@ -1420,7 +1420,7 @@ int ai_UpdateStoreGoods(AIBLD *bld, AIOBJ *store) {
   int i;
 
   for (i = 0; i < 4; i++)
-    ai_ProductionRows[i].slots = rows[store->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[store->level.lvl1c][i];
   for (item = gm_Query(store->list, 1, 5); item != 0; item = gm_QueryNext()) {
     for (i = 0; i < 16; i++)
       if (ai_ProdGoods[i].good == item->id)
@@ -1531,9 +1531,9 @@ void ai_LayoutStoreGoods(int view, int part, int pointer, AIBLD *bld,
     }
     ai_ProdGoods[k].x = ai_ProductionRows[row].x + n * 0x44 - 0x44;
     ai_ProdGoods[k].y = ai_ProductionRows[row].y;
-    if (obj->type == ob_IMPORTLAGER)
+    if (obj->id == ob_IMPORTLAGER)
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 1, bld);
-    else if (obj->type == ob_EXPORTLAGER)
+    else if (obj->id == ob_EXPORTLAGER)
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 2, bld);
     else
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 3, bld);
@@ -2698,7 +2698,7 @@ void ai_GameFrame(void) {
       /* the building the info panel picked */
       b = sv_QuickJump.object;
       if (sv_QuickJump.record != 0) {
-        b->mainRoom = sv_QuickJump.record->type;
+        b->mainRoom = sv_QuickJump.record->id;
         if ((b->flags5a & 1) != 0) {
           sv_QuickJump.panelFlag = 0;
         } else {
@@ -4196,12 +4196,12 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
     bld = ai_FallbackBuilding;
   if (bld != 0)
     for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
-      if (o->reportBld != target->id)
+      if (o->report.bld != target->id)
         reports[n++] = o;
   for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_GEB_SPIONAGE); ev != 0;
        ev = he_NextEvent()) {
     for (i = 0; i < n; i++)
-      if (ev->bldId == reports[i]->reportBld)
+      if (ev->bldId == reports[i]->report.bld)
         break;
     if (i >= n)
       uncovered++;
@@ -6590,13 +6590,13 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
       int price;
       unsigned short who;
 
-      if (gv_EvidencePrice(corner->recs[i], &ai_Chars[bld->owner], &price, &who,
+      if (gv_EvidencePrice(corner->corner.recs[i], &ai_Chars[bld->owner], &price, &who,
                            &law[i]) != 0) {
-        if (cur[i] != corner->recs[i])
+        if (cur[i] != corner->corner.recs[i])
           changed = 1;
         rows[i].rec = &ai_Chars[who];
         vals[i] = price;
-        cur[i] = corner->recs[i];
+        cur[i] = corner->corner.recs[i];
       } else if (cur[i] != -1) {
         changed = 1;
         rows[i].rec = 0;
@@ -6637,7 +6637,7 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
       io_PrintText((intptr_t)"$C");
       if (found)
         io_PrintText(TXT_MN_DUNKLE_ECKE_STATUS + 1);
-      else if (corner->cornerYear < ai_Time_rec.year)
+      else if (corner->corner.cornerYear < ai_Time_rec.year)
         ctl = d2_GetWinObj(win, 2, io_PrintText(TXT_MN_DUNKLE_ECKE_STATUS));
     }
     if (d2_ClickId != -1 && d2_PointerObj == ctl) {
@@ -6699,12 +6699,12 @@ void ai_DarkCornerBuy(AIBLD *bld, AIOBJ *corner) {
   changed = 1;
   do {
     for (i = 0; i < 3; i++) {
-      if (gv_EvidencePrice(corner->recs[i], &ai_Chars[bld->owner], &price, &who,
+      if (gv_EvidencePrice(corner->corner.recs[i], &ai_Chars[bld->owner], &price, &who,
                            &law[i]) != 0) {
-        if (cur[i] != corner->recs[i])
+        if (cur[i] != corner->corner.recs[i])
           changed = 1;
         rows[i].rec = &ai_Chars[who];
-        cur[i] = corner->recs[i];
+        cur[i] = corner->corner.recs[i];
         vals[i] = price;
       } else if (cur[i] != -1) {
         changed = 1;
@@ -6745,7 +6745,7 @@ void ai_DarkCornerBuy(AIBLD *bld, AIOBJ *corner) {
       }
       if (sel != -1) {
         for (i = 0; i < 3; i++) {
-          if (corner->recs[i] == cur[sel]) {
+          if (corner->corner.recs[i] == cur[sel]) {
             id = cur[sel];
             cost = vals[sel];
             if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost,
@@ -8887,7 +8887,7 @@ void ai_SwitchRoom(int index, unsigned room) {
       if (p == 0)
         return;
     }
-    ai_PlayerBuilding->mainRoom = p->type;
+    ai_PlayerBuilding->mainRoom = p->id;
   } else
     ai_PlayerBuilding->mainRoom = room;
   sv_PopRequest = (sv_FrameDepth - sv_FrameBase) + 1;
@@ -9028,13 +9028,13 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
     sv_FrameBase = sv_FrameDepth + 1;
     room = gm_Query(b->objList, 1, 0, b->mainRoom);
     if (room != 0) {
-      universe = init_ObjectUniverse[room->type];
+      universe = init_ObjectUniverse[room->id];
       if (universe != -2) {
         if (universe == -1 || d3_Scenes_afa5[universe].dirty != 0) {
           d2_CutsceneActive = 1;
           sv_RunFrame(0, 0x603c7);
           sv_RunFrame(0, 0x603c7);
-          init_LoadObjectScene(room->type);
+          init_LoadObjectScene(room->id);
           d2_CutsceneActive = 0;
         }
         if (d3_CurrentScene != 0)
@@ -9044,8 +9044,8 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
         evt_NoGroup = room->objId;
         ch_CurrentGroup = b->id;
         ch_CurrentScriptGroup = room->objId;
-        b->mainRoom = room->type;
-        d3if_SelectScene(init_ObjectUniverse[room->type], 0);
+        b->mainRoom = room->id;
+        d3if_SelectScene(init_ObjectUniverse[room->id], 0);
         d3_InflateScene(3);
         d3_ForEachObject2(d3_DefaultScene, 0, 0xe0, d3s_ResetShadows);
         init_SetCharacterAnimations(b);
@@ -9077,7 +9077,7 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
         sv_BorderViewY = 0;
       }
       ai_CampaignStep(0x19, room, 0, 0);
-      switch (room->type) {
+      switch (room->id) {
       case ob_ARBEITSZIMMER:
         ai_StudyContact(ai_PlayerBuilding, room);
         break;
@@ -9331,7 +9331,7 @@ void ai_EnterOwnBuilding(AIBLD *b) {
       }
 #endif
     }
-    init_ShowBuildingScene(ai_FallbackBuilding, room->type);
+    init_ShowBuildingScene(ai_FallbackBuilding, room->id);
     init_FinishBuildingScene(ai_FallbackBuilding, room);
     if (d3_DefaultScene != 0 && d3_DefaultScene->events != 0 &&
         d3_DefaultScene->events[4].fn != 0)
@@ -9471,17 +9471,17 @@ void ai_RunObjectRoom(AIOBJ *room) {
   view.rot.z = sv_ViewRotEntries.z;
   sv_ResetSelection();
   sv_ClearSelection();
-  universe = init_ObjectUniverse[room->type];
+  universe = init_ObjectUniverse[room->id];
   if (universe != -2) {
     if (universe == -1 || d3_Scenes_afa5[universe].dirty != 0) {
       d2_CutsceneActive = 1;
-      init_LoadObjectScene(room->type);
+      init_LoadObjectScene(room->id);
       d2_CutsceneActive = 0;
     }
-    ai_FallbackBuilding->mainRoom = room->type;
-    d3if_SelectScene(init_ObjectUniverse[room->type], 0);
+    ai_FallbackBuilding->mainRoom = room->id;
+    d3if_SelectScene(init_ObjectUniverse[room->id], 0);
     d3_InflateScene(3);
-    init_ShowBuildingScene(ai_FallbackBuilding, room->type);
+    init_ShowBuildingScene(ai_FallbackBuilding, room->id);
     init_FinishBuildingScene(ai_FallbackBuilding, room);
     if (d3_DefaultScene != 0 && d3_DefaultScene->events != 0 &&
         d3_DefaultScene->events[4].fn != 0)
@@ -9502,7 +9502,7 @@ void ai_RunObjectRoom(AIOBJ *room) {
     sv_BorderViewY = 0;
   }
   snd_AmbientOn = 0;
-  switch (room->type) {
+  switch (room->id) {
   case ob_VORARBEITERHUETTE:
     ai_BookContact(ai_FallbackBuilding);
     break;
@@ -9650,7 +9650,7 @@ typedef struct
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */
   int slider;    /* 0x14, the fill bar (AIOBJ.fill) */
-  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.escort, its caption the escort's fee */
+  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.cart.escort, its caption the escort's fee */
   int label; /* 0x1c, the route label (patrol on / off text); a click edits the route */
   AIRECIPE goods; /* 0x20, not read by the window */
   int goodsCtl

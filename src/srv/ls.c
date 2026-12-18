@@ -601,7 +601,7 @@ int ls_FixupAfterLoad(void) {
 
     o = &ai_Objects[i];
     if (ai_Goods[o->id].type == 0x1d)
-      o->job24 = 0;
+      o->cart.job24 = 0;
     if (o->ownerId != -1 && gm_FindById(&bld, &obj, &chr, o->ownerId) != 0) {
       if (bld != 0) {
         if (bld->objList == 0) {

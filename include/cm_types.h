@@ -710,7 +710,7 @@ typedef struct
   int op;    /* 0x00, the four-character command, 'cler' / 'buy ' (MSB first) */
   int netId; /* 0x04, the character the command names (gm_FindChar) */
   int bldId; /* 0x08, the building */
-  int offer; /* 0x0c, the offer (a crime id, the dark corner's AIOBJ.recs) the command takes */
+  int offer; /* 0x0c, the offer (a crime id, the dark corner's AIOBJ.corner.recs) the command takes */
   int price; /* 0x10, the price (ai_ShowPurchaseNews) */
 } G17SCRIPTMSG;
 

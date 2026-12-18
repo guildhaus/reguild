@@ -51,9 +51,9 @@ void rt_UnloadAtPoint(AIOBJ *c, char pl) {
   AIRECIPE ci;
   AIRECIPE bi;
 
-  if (c->route == 0)
+  if (c->cart.route == 0)
     return;
-  q = rt_PointAt(c->route, c->routeIdx);
+  q = rt_PointAt(c->cart.route, c->cart.routeIdx);
   b = gm_FindBuildingById(q->buildingId);
   if (b == 0)
     return;
@@ -117,9 +117,9 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
   AIRECIPE ci = {0};
   char buf[0x400];
 
-  if (c->route == 0)
+  if (c->cart.route == 0)
     return;
-  q = rt_PointAt(c->route, c->routeIdx);
+  q = rt_PointAt(c->cart.route, c->cart.routeIdx);
   o = gm_ObjectBuildingOwner(c);
   b = gm_FindBuildingById(q->buildingId);
   if (b == 0)
@@ -174,14 +174,14 @@ int rt_SaveRoutes(void *f) {
 
   n = 0;
   for (c = gm_Query(0, 2, 7, 4, 0x1d); c != 0; c = gm_QueryNext()) {
-    if (c->route != 0)
-      n += rt_PointCount(c->route);
+    if (c->cart.route != 0)
+      n += rt_PointCount(c->cart.route);
   }
   if (vfs_fwrite(&n, sizeof(n), 1, f) <= 0)
     return 0;
   for (c = gm_Query(0, 2, 7, 4, 0x1d); c != 0; c = gm_QueryNext()) {
-    if (c->route != 0) {
-      for (q = c->route; q != 0; q = q->next) {
+    if (c->cart.route != 0) {
+      for (q = c->cart.route; q != 0; q = q->next) {
         if (vfs_fwrite(&q->cartId, sizeof(q->cartId), 1, f) <= 0)
           return 0;
         if (vfs_fwrite(&q->buildingId, sizeof(q->buildingId), 1, f) <= 0)
@@ -223,11 +223,11 @@ int rt_LoadRoutes(void *f) {
   for (i = 0; i < n;) {
     r = &buf[i];
     c = gm_FindObjectInst(r->cartId);
-    c->route = 0;
+    c->cart.route = 0;
     do {
-      q = rt_AddPoint(c->route);
-      if (c->route == 0)
-        c->route = q;
+      q = rt_AddPoint(c->cart.route);
+      if (c->cart.route == 0)
+        c->cart.route = q;
       q->buildingId = r->buildingId;
       q->cartId = r->cartId;
       memcpy(q->loadSlots, r->loadSlots, sizeof(q->loadSlots));

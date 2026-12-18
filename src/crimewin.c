@@ -429,12 +429,12 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
   type = &ai_BTypesPtr[ai_PlayerBuilding->type];
   if (bld != 0)
     for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
-      if (o->reportBld != target->id)
+      if (o->report.bld != target->id)
         reports[n++] = o;
   for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_GEB_SPIONAGE); ev != 0;
        ev = he_NextEvent()) {
     for (i = 0; i < n; i++)
-      if (ev->bldId == reports[i]->reportBld)
+      if (ev->bldId == reports[i]->report.bld)
         break;
     if (i >= n)
       uncovered++;
@@ -521,7 +521,7 @@ void ai_EspionageStart(AIBLD *bld) {
 /* 0x5a45c0, the spy reports window "locations\diebesgilde\diebesgilde_informationen" of the guild building bld: the
    text 0x19fb, the delete button 0x1ba6 and the scrolled list (d2_GetViewWin 0x767). On a rebuild the list shows up
    to eight of bld's spy reports (objects 0xca) whose building still has an owner, each a radio row with the text
-   0x19fc (the building type's name 0x427 + kind, the owner, the building, AIOBJ.reportStamp, its two
+   0x19fc (the building type's name 0x427 + kind, the owner, the building, AIOBJ.report.when, its two
    gm_BuildingValues, reportKnow, reportGuard) and the building as the row's data; a report whose building is gone is
    deleted (cm_SendDeleteObject). The button moves the selected report out of bld (cm_SendMoveObject to -1),
    waits for its slot (sv_PumpNet) and rebuilds the list. The row counter is not reset by a rebuild */
@@ -568,7 +568,7 @@ void ai_SpyReportsWindow(AIBLD *bld) {
       n = 0;
       for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0 && n < 8;
            o = gm_QueryNext()) {
-        target = gm_BuildQuery(1, 1, o->reportBld);
+        target = gm_BuildQuery(1, 1, o->report.bld);
         if (target != 0 && target->owner != 0xffff)
           reports[n++] = o;
       }
@@ -576,7 +576,7 @@ void ai_SpyReportsWindow(AIBLD *bld) {
         o = reports[j];
         if (o == 0)
           continue;
-        target = gm_BuildQuery(1, 1, o->reportBld);
+        target = gm_BuildQuery(1, 1, o->report.bld);
         if (target != 0) {
           if (target->owner != 0xffff) {
             gm_BuildingValues(target, values);
@@ -584,8 +584,8 @@ void ai_SpyReportsWindow(AIBLD *bld) {
                 win, 2,
                 io_PrintText(TXT_MN_DIEBESGILDE_INFORMATIONEN_MENUE,
                              target->type + 0x427, target->owner, target,
-                             &o->reportStamp, values[0], values[1],
-                             o->reportKnow, o->reportGuard));
+                             &o->report.when, values[0], values[1],
+                             o->report.know, o->report.skill));
             rows[nRows] = row;
             d2_Objs_ptr[row].user = target;
             if (radio == -1) {

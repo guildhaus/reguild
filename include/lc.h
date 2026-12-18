@@ -266,7 +266,7 @@ extern struct AICHAR *
    ai_TransportEscort / lc_ReserveTime / lc_ReserveCursor / ai_EquipRowCount views of the gap block) */
 typedef struct LCSETTINGS {
   signed char
-      escort; /* +0x00, the escort kind of the last transport order (ai_TransportWindow clears it, the order sets it to the cart's AIOBJ.escort) */
+      escort; /* +0x00, the escort kind of the last transport order (ai_TransportWindow clears it, the order sets it to the cart's AIOBJ.cart.escort) */
   char pad01[3];
   AITIME
   reserveTime; /* +0x04, when lc_UpdateGoodsReserves ran last (set to ai_Time_rec at its end) */

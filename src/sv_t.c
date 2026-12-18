@@ -571,7 +571,7 @@ int ai_QueryDefault(TUTEVENT *args) {
   if (args->event != 0x1a || !args->obj)
     return 1;
   bld = args->obj;
-  if (ai_BTypesPtr[bld->type].kind == gt_SCHMIEDE && sv_PanelShown->type == ob_SCHMIEDE_ARBEITSRAUM)
+  if (ai_BTypesPtr[bld->type].kind == gt_SCHMIEDE && sv_PanelShown->id == ob_SCHMIEDE_ARBEITSRAUM)
     return 0;
   return 1;
 }
@@ -587,7 +587,7 @@ int ai_QueryBuilding0f(TUTEVENT *args) {
   }
   if (args->event == 0x1a && args->obj) {
     if (ai_BTypesPtr[((AIBLD *)args->obj)->type].kind == gt_RATHAUS &&
-        sv_PanelShown->type == ob_RATHAUS_HALLE)
+        sv_PanelShown->id == ob_RATHAUS_HALLE)
       return 0;
     return 1;
   }
@@ -1138,7 +1138,7 @@ int ai_MarkerChapter5Step2(int mode) {
   int r;
 
   if (sv_PanelShown) {
-    room = sv_PanelShown->type;
+    room = sv_PanelShown->id;
     r = room;
     if (r >= 0x92 && (r <= 0x97 || r == ob_MARKTSTAND_OKKULT) && !ai_Tutorial->goalDone)
       return room != ob_MARKTSTAND_TISCHLER_SCHMIEDE;
@@ -1188,7 +1188,7 @@ int ai_MarkerChapter3Step8(int mode) {
   int done;
 
   if (sv_PanelShown) {
-    room = sv_PanelShown->type;
+    room = sv_PanelShown->id;
     r = room;
     if (r >= 0x92 && r <= 0x97) {
       done = ai_Tutorial->goalDone;

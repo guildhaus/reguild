@@ -276,7 +276,7 @@ typedef struct
   int pic;       /* 0x0c, the cart picture (0x4ae + the cart's kind) */
   int win;       /* 0x10, the child window its goods sit in */
   int slider;    /* 0x14, the fill bar (AIOBJ.fill) */
-  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.escort, its caption the escort's fee */
+  int escortPic; /* 0x18, the escort picture 0x5e8 + AIOBJ.cart.escort, its caption the escort's fee */
   int label; /* 0x1c, the route label (patrol on / off text); a click edits the route */
   AIRECIPE goods; /* 0x20, not read by the window */
   int goodsCtl
@@ -423,27 +423,27 @@ int ai_UseGood(AICHAR *ch, G8USE *use) {
       cm_BeginFieldBlock(use->obj, use->obj->objId);
       cm_AddFieldDelta(
           4, 1,
-          (unsigned short)((char *)&use->obj->minutesLeft - cm_FieldObject),
+          (unsigned short)((char *)&use->obj->good.minutesLeft - cm_FieldObject),
           &minutes);
       cm_AddFieldDelta(
-          4, 1, (unsigned short)((char *)&use->obj->active - cm_FieldObject),
+          4, 1, (unsigned short)((char *)&use->obj->good.active - cm_FieldObject),
           &one);
       cm_AddFieldDelta(
-          1, 1, (unsigned short)((char *)&use->obj->inUse - cm_FieldObject),
+          1, 1, (unsigned short)((char *)&use->obj->good.inUse - cm_FieldObject),
           &flag);
       cm_AddFieldDelta(
           4, 1,
-          (unsigned short)((char *)&use->obj->since.year - cm_FieldObject),
+          (unsigned short)((char *)&use->obj->good.since.year - cm_FieldObject),
           &ai_Time_rec.year);
       cm_AddFieldDelta(
           2, 1,
-          (unsigned short)((char *)&use->obj->since.hour - cm_FieldObject),
+          (unsigned short)((char *)&use->obj->good.since.hour - cm_FieldObject),
           &ai_Time_rec.hour);
       cm_AddFieldDelta(
-          4, 1, (unsigned short)((char *)&use->obj->since.min - cm_FieldObject),
+          4, 1, (unsigned short)((char *)&use->obj->good.since.min - cm_FieldObject),
           &ai_Time_rec.min);
       cm_AddFieldDelta(
-          4, 1, (unsigned short)((char *)&use->obj->since.sec - cm_FieldObject),
+          4, 1, (unsigned short)((char *)&use->obj->good.since.sec - cm_FieldObject),
           &ai_Time_rec.sec);
       cm_SendFieldDeltas();
     }
@@ -529,7 +529,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       cm_BeginFieldBlock(use->obj, use->obj->objId);
       cm_AddFieldDelta(
           4, 1,
-          (unsigned short)((char *)&use->obj->placeBldId - cm_FieldObject), id);
+          (unsigned short)((char *)&use->obj->good.placeBldId - cm_FieldObject), id);
       cm_SendFieldDeltas();
       gm_CatchDisease(&ai_Chars[bld->owner], 0, 0);
       if (AICHAR_IS_HUMAN(ai_Chars[bld->owner].kind)) {
@@ -557,7 +557,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       cm_BeginFieldBlock(use->obj, use->obj->objId);
       cm_AddFieldDelta(
           4, 1,
-          (unsigned short)((char *)&use->obj->placeBldId - cm_FieldObject), id);
+          (unsigned short)((char *)&use->obj->good.placeBldId - cm_FieldObject), id);
       cm_SendFieldDeltas();
       if (ai_InventoryHas(&ai_Chars[bld->owner], ob_ANTIDOT) == 0 ||
           util_RandomF() > 0.75f)
@@ -635,7 +635,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
       cm_BeginFieldBlock(use->obj, use->obj->objId);
       cm_AddFieldDelta(
           4, 1,
-          (unsigned short)((char *)&use->obj->placeBldId - cm_FieldObject), id);
+          (unsigned short)((char *)&use->obj->good.placeBldId - cm_FieldObject), id);
       cm_SendFieldDeltas();
       cm_SendSetField(*id, 0x5a, 2, 0x20, 0);
       if (bld->owner != 0xffff &&
@@ -682,7 +682,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
     }
     cm_BeginFieldBlock(use->obj, use->obj->objId);
     cm_AddFieldDelta(
-        4, 1, (unsigned short)((char *)&use->obj->placeBldId - cm_FieldObject),
+        4, 1, (unsigned short)((char *)&use->obj->good.placeBldId - cm_FieldObject),
         id);
     cm_SendFieldDeltas();
     cm_SendSetField(*id, 0x5a, 2, 0x20, 0);
