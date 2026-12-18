@@ -618,7 +618,7 @@ void he_RunProduktion(AIJOB *ev) {
             if (worker->flags1b4 & 1)
               fv = 0.01f;
           }
-          if (worker->flags1cc & 4)
+          if (worker->flags1cc & AI_CHF2_ALCHEMIST)
             fv = ahm_PlaceFactor(worker, p->productionGood) * fv;
           sum +=
               ai_InventoryHas(&ai_Chars[bld->owner], ob_TRUNK_DER_ARBEITSFREUDE) ? fv * 1.25f : fv;

@@ -1448,13 +1448,13 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
   r = 0;
   m->text[0] = 0;
   if (m->kind == 3 || m->kind == 1) {
-    if ((c->flags1cc & 0x800) == 0)
+    if ((c->flags1cc & AI_CHF2_OFFICE25) == 0)
       return 1;
     if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_EINFLUSS_ERZEUGEN_LISTE);
     if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
-    if ((c->flags1cc & 0x80000) != 0)
+    if ((c->flags1cc & AI_CHF2_INTERROGATED) != 0)
       return 1;
     if (m->kind == 3)
       r = ai_InterrogationWindow(c, m);
@@ -1463,9 +1463,9 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 4 || m->kind == 2) {
     if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
-    if ((t->flags1cc & 0x800) == 0)
+    if ((t->flags1cc & AI_CHF2_OFFICE25) == 0)
       return 1;
-    if ((t->flags1cc & 0x80000) != 0)
+    if ((t->flags1cc & AI_CHF2_INTERROGATED) != 0)
       return 1;
     if (m->kind == 4) {
       r = ai_InterrogationWindow(c, m);
@@ -1484,13 +1484,13 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
   r = 0;
   m->text[0] = 0;
   if (m->kind == 3 || m->kind == 1) {
-    if ((c->flags1cc & 0x800) == 0)
+    if ((c->flags1cc & AI_CHF2_OFFICE25) == 0)
       return 1;
     if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_AMTSRAUSWURF_LISTE);
     if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
-    if ((c->flags1cc & 0x40000) != 0)
+    if ((c->flags1cc & AI_CHF2_DISMISSAL_USED) != 0)
       return 1;
     if (m->kind == 3)
       r = ai_DismissalHandler(c, m);
@@ -1499,9 +1499,9 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 4 || m->kind == 2) {
     if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
-    if ((t->flags1cc & 0x800) == 0)
+    if ((t->flags1cc & AI_CHF2_OFFICE25) == 0)
       return 1;
-    if ((t->flags1cc & 0x40000) != 0)
+    if ((t->flags1cc & AI_CHF2_DISMISSAL_USED) != 0)
       return 1;
     if (m->kind == 4) {
       r = ai_DismissalHandler(c, m);
@@ -1518,7 +1518,7 @@ int ord_Flag800Order(AICHAR *c, ORDMSG *m) {
 
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1cc & 0x800) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE25) == 0)
     return 1;
   if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(
@@ -1538,7 +1538,7 @@ int ord_Flag800Order2(AICHAR *c, ORDMSG *m) {
 
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1cc & 0x800) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE25) == 0)
     return 1;
   if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_MEISTERSCHLEICHER_HILFE,
@@ -1561,7 +1561,7 @@ int ord_InterrogationOrder2(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 1;
-  if ((c->flags1cc & 0x200) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE23) == 0)
     return 1;
   if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_STADTRAT_EINFLUSS_LISTE);
@@ -1580,7 +1580,7 @@ int ord_Flag200Order(AICHAR *c, ORDMSG *m) {
 
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1cc & 0x200) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE23) == 0)
     return 1;
   if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(
@@ -1605,7 +1605,7 @@ int ord_InterrogationOrder3(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 1;
-  if ((c->flags1cc & 0x400) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE24) == 0)
     return 1;
   if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_KIRCHE_EINFLUSS_LISTE);
@@ -1624,7 +1624,7 @@ int ord_Flag400Order(AICHAR *c, ORDMSG *m) {
 
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1cc & 0x400) == 0)
+  if ((c->flags1cc & AI_CHF2_OFFICE24) == 0)
     return 1;
   if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(

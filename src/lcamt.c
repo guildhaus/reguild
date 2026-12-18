@@ -3422,7 +3422,7 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
       goto reject;
     if ((mask & 0x80) && ai_Chars[id].v1f0 == 0)
       goto reject;
-    if (!(mask & 0x40000) && (ai_Chars[id].flags1cc & 0x3000))
+    if (!(mask & 0x40000) && (ai_Chars[id].flags1cc & (AI_CHF2_HISTEVENT | AI_CHF2_HISTPERSON)))
       goto reject;
   }
   if (mask & PF_ONE_OF) {

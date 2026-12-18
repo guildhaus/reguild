@@ -247,7 +247,7 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
           cm_SendProofExecuted(ids[i], ai_Chars[ai_PlayerId].netId);
         cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -1);
         cm_SendMoneyDelta(req->netId, -1);
-        cm_SendSetField(rec->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x20000, 0);
+        cm_SendSetField(rec->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_CHAT_HELD, 0);
         txt_Format(buf, TXT_MN_PLAUSCH_HALTEN_EVENT_SPIELER, req->id);
         he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, buf, 0, 0x5ec, 0);
         if (AICHAR_IS_HUMAN(req->kind)) {
@@ -276,7 +276,7 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
 void ai_TailorContact(AIBLD *building, AIOBJ *arg) {
   AMOUNTCFG req;
 
-  if ((ai_Chars[ai_PlayerId].flags1cc & 0x20000) != 0) {
+  if ((ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_CHAT_HELD) != 0) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_BEREITS_ANGEWENDET],
                   4);
     return;
@@ -393,7 +393,7 @@ void ai_BloodRevengeWindow(AIBLD *building) {
   memset(sel, 0xff, sizeof(sel));
   total = 0;
   tick = 0;
-  if (ai_Chars[ai_PlayerId].flags1cc & 8) {
+  if (ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_BLOODFEUD_USED) {
     sv_MessageBoxGreen((intptr_t)txt_Ptrs[TXT_MN_BLUTRACHE_UEBERSCHRIFT],
                        (intptr_t)txt_Ptrs[TXT_MN_BLUTRACHE_BEREITS_ANGEWENDET],
                        0);
@@ -476,7 +476,7 @@ void ai_BloodRevengeWindow(AIBLD *building) {
             }
           }
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -total);
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 8, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_BLOODFEUD_USED, 0);
           ai_GypsyDeliveryText(av, k, chosen);
           txt_Format(msg, TXT_MN_BLUTRACHE_EVENT,
                      TXT_MN_BLUTRACHE_UEBERSCHRIFT);
@@ -548,7 +548,7 @@ void ai_CurseWindow(AIBLD *building) {
   AICHAR *target;
   int limit, v;
 
-  if (ai_Chars[ai_PlayerId].flags1cc & 0x10) {
+  if (ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_CURSE_USED) {
     snd_PlayVoice(-7, 0, "RAUSWURF", -1);
     sv_MessageBoxGreen(
         (intptr_t)txt_Ptrs[TXT_MN_FLUCH_WIRKEN_UEBERSCHRIFT],
@@ -610,7 +610,7 @@ void ai_CurseWindow(AIBLD *building) {
           char name[100];
           AIMSG msg;
 
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 0x10, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_CURSE_USED, 0);
           if (ai_PlayerId != building->owner)
             cm_SendMoveGoodsUnchecked(-1, ai_Chars[ai_PlayerId].netId,
                                       ai_OwnPlayer, (v > 1 ? v : 1) * 32000);
@@ -774,7 +774,7 @@ void ai_HomageWindow(AIBLD *building) {
     sv_CameraFollow();
     return;
   }
-  if (ai_Chars[ai_PlayerId].flags1cc & 0x20) {
+  if (ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_HOMAGE_USED) {
     sv_MessageBoxGreen(
         (intptr_t)txt_Ptrs[TXT_MN_EHRERBIETUNG_UEBERSCHRIFT],
         (intptr_t)txt_Ptrs[TXT_MN_EHRERBIETUNG_BEREITS_ANGEWENDET], 0);
@@ -814,7 +814,7 @@ void ai_HomageWindow(AIBLD *building) {
     } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], value) == 1) {
-          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, 0x20, 0);
+          cm_SendSetField(ai_Chars[ai_PlayerId].netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_HOMAGE_USED, 0);
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -value);
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, target->netId,
                            value * 5, 1);

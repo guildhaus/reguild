@@ -733,7 +733,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       }
     }
   }
-  cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x80000, 0);
+  cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_INTERROGATED, 0);
 }
 
 /* 0x5ce610, the interrogation order's ask (ord.c, the callers push (c, m)): the AI (not kind 6) interrogates the
@@ -753,7 +753,7 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   int ret;
 
   if (me->kind != AICHAR_PLAYER) {
-    if ((me->flags1cc & 0x80000) != 0)
+    if ((me->flags1cc & AI_CHF2_INTERROGATED) != 0)
       return 0x20;
     ch = gm_FindChar(m->target);
     if (ch == 0)
@@ -765,7 +765,7 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   }
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
-  if ((me->flags1cc & 0x80000) != 0) {
+  if ((me->flags1cc & AI_CHF2_INTERROGATED) != 0) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
@@ -879,7 +879,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   int ret;
 
   if (me->kind != AICHAR_PLAYER) {
-    if ((me->flags1cc & 0x40000) != 0)
+    if ((me->flags1cc & AI_CHF2_DISMISSAL_USED) != 0)
       return 0x20;
     if (me->money < 8)
       return 0x20;
@@ -893,7 +893,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
     amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                           0xff);
     gm_SendMoneyDelta(me->netId, -8);
-    cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000, 0);
+    cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DISMISSAL_USED, 0);
     if (AICHAR_IS_HUMAN(ch->kind)) {
       txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                  ch->sex == 0 ? TXT_AEMTER_MAENNLICH
@@ -904,7 +904,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   }
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
-  if ((me->flags1cc & 0x40000) != 0) {
+  if ((me->flags1cc & AI_CHF2_DISMISSAL_USED) != 0) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
@@ -931,7 +931,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
         amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
         gm_SendMoneyDelta(me->netId, -8);
-        slot = cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000, 0);
+        slot = cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DISMISSAL_USED, 0);
         while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;

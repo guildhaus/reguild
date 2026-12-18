@@ -328,11 +328,11 @@ int amt_ExecuteOfficeMessage(AMTMSG *p) {
       o->secondOffice = 0;
     else {
       if (amt_Table_tbl[i].kind == 0x23)
-        f = o->flags1cc & 0xfffffdff;
+        f = o->flags1cc & ~AI_CHF2_OFFICE23;
       else if (amt_Table_tbl[i].kind == 0x24)
-        f = o->flags1cc & 0xfffffbff;
+        f = o->flags1cc & ~AI_CHF2_OFFICE24;
       else if (amt_Table_tbl[i].kind == 0x25)
-        f = o->flags1cc & 0xfffff7ff;
+        f = o->flags1cc & ~AI_CHF2_OFFICE25;
       else
         goto next;
       o->flags1cc = f;
@@ -388,15 +388,15 @@ next:
     c->secondOffice = amt_Table_tbl[i].kind;
   } else {
     m = 0;
-    c->flags1cc &= 0xfffff1ff;
+    c->flags1cc &= ~(AI_CHF2_OFFICE23 | AI_CHF2_OFFICE24 | AI_CHF2_OFFICE25);
     if (amt_Table_tbl[i].kind == 0x23) {
-      c->flags1cc |= 0x200;
+      c->flags1cc |= AI_CHF2_OFFICE23;
       m = 0x4000;
     } else if (amt_Table_tbl[i].kind == 0x24) {
-      c->flags1cc |= 0x400;
+      c->flags1cc |= AI_CHF2_OFFICE24;
       m = 0x8000;
     } else if (amt_Table_tbl[i].kind == 0x25) {
-      c->flags1cc |= 0x800;
+      c->flags1cc |= AI_CHF2_OFFICE25;
       m = 0x10000;
     }
     for (j = 0; j < 768; j++) /* the 0x300 character records */

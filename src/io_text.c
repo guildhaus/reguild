@@ -241,16 +241,16 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
     break;
   case 9:
     if (((AICHAR *)rec)->flags1cc & 0x3e00) {
-      if (((AICHAR *)rec)->flags1cc & 0x1000)
+      if (((AICHAR *)rec)->flags1cc & AI_CHF2_HISTEVENT)
         v = 0x26;
-      else if (((AICHAR *)rec)->flags1cc & 0x2000)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_HISTPERSON)
         v = 0x27;
-      else if (((AICHAR *)rec)->flags1cc & 0x800)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE25)
         v = 0x25;
-      else if (((AICHAR *)rec)->flags1cc & 0x400)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE24)
         v = 0x24;
       else
-        v = (((AICHAR *)rec)->flags1cc & 0x200) ? 0x23 : 0;
+        v = (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE23) ? 0x23 : 0;
     } else {
       v = rec[0x166];
     }
@@ -458,16 +458,16 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
     break;
   case 9:
     if (((AICHAR *)rec)->flags1cc & 0x3e00) {
-      if (((AICHAR *)rec)->flags1cc & 0x1000)
+      if (((AICHAR *)rec)->flags1cc & AI_CHF2_HISTEVENT)
         v = 0x26;
-      else if (((AICHAR *)rec)->flags1cc & 0x2000)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_HISTPERSON)
         v = 0x27;
-      else if (((AICHAR *)rec)->flags1cc & 0x800)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE25)
         v = 0x25;
-      else if (((AICHAR *)rec)->flags1cc & 0x400)
+      else if (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE24)
         v = 0x24;
       else
-        v = (((AICHAR *)rec)->flags1cc & 0x200) ? 0x23 : 0;
+        v = (((AICHAR *)rec)->flags1cc & AI_CHF2_OFFICE23) ? 0x23 : 0;
     } else {
       v = rec[0x166];
     }

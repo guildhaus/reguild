@@ -1697,7 +1697,7 @@ int ai_SeanceWindow(AIBLD *unused, GVDETAILWIN *w, GVSEANCE *out) {
   cost[2] = 8;
   out->graveId = w->items[w->selected].grave->id;
   out->grave = *w->items[w->selected].grave;
-  if (ai_Chars[ai_PlayerId].flags1cc & 8) {
+  if (ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_BLOODFEUD_USED) {
     sv_MessageBoxGreen((intptr_t)txt_Ptrs[TXT_MN_SEANCE_UEBERSCHRIFT],
                        (intptr_t)txt_Ptrs[TXT_MN_SEANCE_BEREITS_ANGEWENDET], 0);
     return 0;

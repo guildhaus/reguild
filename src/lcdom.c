@@ -4801,7 +4801,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b) {
                        amount);
       relation =
           (int)(amount *
-                ((ai_Chars[ai_PlayerId].flags1cc & 0x800) ? 6.0f : 4.0f) *
+                ((ai_Chars[ai_PlayerId].flags1cc & AI_CHF2_OFFICE25) ? 6.0f : 4.0f) *
                 500.0f / (gm_GetWorth(ai_PlayerId) + gm_GetWorth(ch->id)));
       slot =
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, ch->netId, relation, 1);

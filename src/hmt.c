@@ -770,10 +770,10 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   int i, j, k;
 
   if (type == 0x15) {
-    c->flags1cc |= 0x1000;
+    c->flags1cc |= AI_CHF2_HISTEVENT;
     amt_SetEventOwner(c->netId);
   } else {
-    c->flags1cc |= 0x2000;
+    c->flags1cc |= AI_CHF2_HISTPERSON;
     amt_SetPersonOwner(c->netId);
   }
   c->age = v;

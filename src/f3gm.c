@@ -2139,7 +2139,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     mst = c->bld;
     if (mst != 0 && mst->owner != 0xffff &&
         AICHAR_IS_HUMAN(ai_Chars[mst->owner].kind)) {
-      if (c->flags1cc & 4) {
+      if (c->flags1cc & AI_CHF2_ALCHEMIST) {
         txt_Format(buf, TXT_NEV_DOMIZIL_ALCHIMIST_TOT, c->first, c->family,
                    c->age);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,

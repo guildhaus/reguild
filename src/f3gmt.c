@@ -3957,13 +3957,13 @@ float gm_GetSkill(AICHAR *c, int skill) {
   }
   s = s - r;
   if (skill == 4) {
-    if (ch->flags1cc & 0x400)
+    if (ch->flags1cc & AI_CHF2_OFFICE24)
       s = s + 0.5f;
   } else if (skill == 3) {
-    if (ch->flags1cc & 0x200)
+    if (ch->flags1cc & AI_CHF2_OFFICE23)
       s = s + 0.5f;
   } else if (skill == 2) {
-    if (ch->flags1cc & 0x800)
+    if (ch->flags1cc & AI_CHF2_OFFICE25)
       s = s + 0.5f;
   }
   s = (1.0f < s ? 1.0f : s) > 0.0f ? (1.0f < s ? 1.0f : s)

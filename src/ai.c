@@ -322,7 +322,7 @@ void ai_MasterUpdate(AICHAR *c) {
   int n, found, v;
   unsigned int sel;
 
-  if (ai_IsLocalMaster(c) && (c->flags1cc & 0x3000) == 0) {
+  if (ai_IsLocalMaster(c) && (c->flags1cc & (AI_CHF2_HISTEVENT | AI_CHF2_HISTPERSON)) == 0) {
     for (n = 0x100, b = ai_lpBuildings; n; n--, b++) {
       if (b->type) {
         lo = 0;
@@ -415,7 +415,7 @@ void ai_UpdateCharacters(void) {
             (c->kind == AICHAR_COMPUTER ||
              (((unsigned char)c->id ^ (unsigned char)ai_Time_rec.hour) & 1) == 0))
           ai_MasterUpdate(c);
-        if ((ai_CanAct(c) && c->v024 != 0) || (c->flags1cc & 0x3000) != 0) {
+        if ((ai_CanAct(c) && c->v024 != 0) || (c->flags1cc & (AI_CHF2_HISTEVENT | AI_CHF2_HISTPERSON)) != 0) {
           whole = c->v024;
           whole = -whole - (int)(whole * -0.89f);
           cm_BeginFieldBlock(c, c->netId);
@@ -441,7 +441,7 @@ void ai_UpdateCharacters(void) {
 int ai_CanAct(AICHAR *c) {
   if ((NET_OFFLINE() || c->kind == AICHAR_PLAYER ||
        c->netId % ai_NumPlayers == ai_NetPlayer) &&
-      (c->flags1cc & 0x3000) == 0)
+      (c->flags1cc & (AI_CHF2_HISTEVENT | AI_CHF2_HISTPERSON)) == 0)
     return 1;
   return 0;
 }

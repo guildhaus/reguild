@@ -749,7 +749,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (!c)
     return 0;
   cm_SendMoveGoods(c->netId, p->netId, ai_OwnPlayer, s2->arg);
-  if (p->flags1cc & 0x800)
+  if (p->flags1cc & AI_CHF2_OFFICE25)
     k = 6.0f;
   else
     k = 4.0f;
@@ -4507,11 +4507,11 @@ int ai_ExecuteDarkCorner(AICHAR *p, AIARG *s1, AIARG *s2) {
     if (ai_ExecMessage74(p, s1, s2) != 0)
       return 0x32;
   } else if (s1->kind == 0x13 && s2->kind == 4) {
-    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x2000000, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DARK_CORNER, 0);
     if (ai_ExecBuyDunkleEcke(p, s1, s2) != 0)
       return 0x32;
   } else if (s1->kind == 0) {
-    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x2000000, 0);
+    cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DARK_CORNER, 0);
     return 0x32;
   }
   return 0;

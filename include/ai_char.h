@@ -82,6 +82,28 @@ typedef struct
 #define AI_CHF_WALKING 0x40000000     /* on a walk through town (he_FillWalkSlot / he_StepWalkSlot) */
 #define AI_CHF_TITLE_TOLD 0x80000000  /* told that the title period is served (he_RunTitleDue) */
 
+/* AICHAR.flags1cc bits; 1, 2, 0x40 .. 0x100, 0x4000 .. 0x10000 and 0x80000000 are not named yet. main_BeginPlayerRound
+   clears the round ones (all but 0x3d31ffc7) */
+#define AI_CHF2_ALCHEMIST 4             /* an alchemist (ahm_CreateAlchemist; ahm_HasRecord) */
+#define AI_CHF2_BLOODFEUD_USED 8        /* called a blood feud (ai_ExecBlutrache, ai_BloodRevengeWindow) */
+#define AI_CHF2_CURSE_USED 0x10         /* cursed somebody (ai_ExecVerfluchen, ai_CurseWindow) */
+#define AI_CHF2_HOMAGE_USED 0x20        /* paid homage (ai_ExecEhrerbietung, ai_HomageWindow) */
+#define AI_CHF2_OFFICE23 0x200          /* holds the office kind 0x23 (amt_ExecuteOfficeMessage; +0.5 on skill 3) */
+#define AI_CHF2_OFFICE24 0x400          /* holds the office kind 0x24 (+0.5 on skill 4) */
+#define AI_CHF2_OFFICE25 0x800          /* holds the office kind 0x25 (+0.5 on skill 2) */
+#define AI_CHF2_HISTEVENT 0x1000        /* the historical event character (hmt_Create) */
+#define AI_CHF2_HISTPERSON 0x2000       /* the historical person character (hmt_Create) */
+#define AI_CHF2_CHAT_HELD 0x20000       /* held a chat at the tailor's (ai_TailorChatWindow) */
+#define AI_CHF2_DISMISSAL_USED 0x40000  /* had an office holder dismissed (ai_DismissalHandler) */
+#define AI_CHF2_INTERROGATED 0x80000    /* held an interrogation (ai_Interrogate) */
+#define AI_CHF2_DRAIN_AP3 0x100000      /* loses 3 action points next round (ai_UseGoodDrainActionPoints) */
+#define AI_CHF2_DRAIN_AP8 0x200000      /* the same of ai_UseGoodDrainActionPoints8 */
+#define AI_CHF2_DISTRUST 0x400000       /* costs a candidate 0.2 trust (ai_UseGoodDistrust; aip.c) */
+#define AI_CHF2_SEANCE_HELD 0x800000    /* held a seance (ai_GraveSeance) */
+#define AI_CHF2_PROMOTION 0x1000000     /* a promotion event runs (he_AllocPromotion / he_RunPromotion) */
+#define AI_CHF2_DARK_CORNER 0x2000000   /* bought the dark corner (ai_ExecuteDarkCorner) */
+#define AI_CHF2_ALCHEMY_USED 0x40000000 /* used the alchemy items (ai_ExecUseAlchemyItems) */
+
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */
   unsigned char kind;   /* 0x002, AICHAR_* */
@@ -275,7 +297,7 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
       b1c5; /* 0x1c5, a per-worker value am.c 0x49a390 averages over a building's workers (at least 6 with a random 0..3 added lets the AI use the good 0x161 there); the meaning is not known */
   char pad1c6[2];
   unsigned int flags1c8; /* 0x1c8, AI_CHF_* */
-  unsigned int flags1cc; /* 0x1cc */
+  unsigned int flags1cc; /* 0x1cc, AI_CHF2_* */
   float
       loyalty; /* 0x1d0, 0 .. 1, starts at 0.25 .. 0.75; gm_ShiftLoyalty / gm_HandOutMoney move it
                   (reasoned guess: the loyalty) */

@@ -48,7 +48,7 @@ int ahm_UsedSlots(AICHAR *c) {
 int ahm_HasRecord(AICHAR *c) {
   AICHAR *ch = c;
 
-  if ((ch->flags1cc & 4) != 0 && ch->bld != 0) {
+  if ((ch->flags1cc & AI_CHF2_ALCHEMIST) != 0 && ch->bld != 0) {
     if (ai_BTypesPtr[ch->bld->type].kind == gt_DOMIZIL)
       return ch->bld->ahm != 0;
     return 0;

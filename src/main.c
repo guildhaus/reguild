@@ -3454,23 +3454,23 @@ void main_RundenBeginn(void) {
           *e = *e - 1;
       }
       m = ai_InventoryHas(ch, ob_ANTIDOT) != 0;
-      if ((ch->flags1cc & 0x100000) != 0) {
+      if ((ch->flags1cc & AI_CHF2_DRAIN_AP3) != 0) {
         if (m == 0) {
           txt_Format(b3, TXT_RB_AP_ANSCHLAG, TXT_OBJ_TRAUMGIFT_NAME);
           e = (char *)he_AddApEvent(ch->id, b3, -3, 0);
           if (e != 0)
             *e = *e - 1;
         }
-        cm_SendSetField(ch->netId, 0x1cc, 4, 0, 0x100000);
+        cm_SendSetField(ch->netId, 0x1cc, 4, 0, AI_CHF2_DRAIN_AP3);
       }
-      if ((ch->flags1cc & 0x200000) != 0) {
+      if ((ch->flags1cc & AI_CHF2_DRAIN_AP8) != 0) {
         if (m == 0) {
           txt_Format(b0, TXT_RB_AP_ANSCHLAG, TXT_OBJ_LAEHMUNGSGIFT_NAME);
           e = (char *)he_AddApEvent(ch->id, b0, -8, 0);
           if (e != 0)
             *e = *e - 1;
         }
-        cm_SendSetField(ch->netId, 0x1cc, 4, 0, 0x200000);
+        cm_SendSetField(ch->netId, 0x1cc, 4, 0, AI_CHF2_DRAIN_AP8);
       }
       gm_CollectCarried(ch->id, &carry);
       if (ch->bld2 != 0 && (k = gm_BuildingSkill(ch->bld2, 3, 1)) != 0) {

@@ -173,7 +173,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   if (place != 0)
     gm_AddObjekt(place->objId, m->proto.plr.id, 2);
   gm_RefreshGoodsLists(ai_OwnPlayer);
-  c->flags1cc |= 4;
+  c->flags1cc |= AI_CHF2_ALCHEMIST;
   return c->id;
 }
 #ifndef REGUILD_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */

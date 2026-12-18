@@ -747,7 +747,7 @@ int ai_DecideUseAlchemyItems(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
         goto fail;
       if (ai_Time_rec.year % 8 != (unsigned int)p->netId % 8)
         goto fail;
-      if (p->flags1cc & 0x40000000)
+      if (p->flags1cc & AI_CHF2_ALCHEMY_USED)
         goto fail;
       r = util_Random(15);
       while (rec[r].value)
@@ -829,7 +829,7 @@ int ai_ExecUseAlchemyItems(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s1->kind == 2) {
     if (s1->arg2 == 1) {
       cm_SendExSellObject(p->netId, -1, s1->ref, 1, ai_OwnPlayer, 0);
-      cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x40000000, 0);
+      cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_ALCHEMY_USED, 0);
       return 0x48;
     }
     if (s1->arg2 == 2 && s2->kind == 4) {

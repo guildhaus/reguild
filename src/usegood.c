@@ -1424,7 +1424,7 @@ int ai_UseGoodDrainActionPoints(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x100000, 0);
+  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DRAIN_AP3, 0);
   return 1;
 }
 /* 0x5d1990, the use callback of the Domizil good 0x2bb (the +0x14 pointer of the table entry 0x62c9ec): picks the
@@ -1727,7 +1727,7 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, 0x200000, 0);
+  cm_SendSetField(target->netId, AI_FIELD(AICHAR, flags1cc), 4, AI_CHF2_DRAIN_AP8, 0);
   use->handled = 1;
   if (ch->kind == AICHAR_PLAYER) {
     txt_Format(text, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT_SPIELER_ERFOLG,
