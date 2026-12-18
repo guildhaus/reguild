@@ -3387,7 +3387,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                   align, left, right);
                   d2_HelpX = left;
                   d2_HelpY += d2_FontHeight_val;
-                  w->lines[w->firstline + nlines] = pos;
+                  w->lines[w->firstline + nlines + 1] = pos;
                   nlines++;
                 }
               } else {
@@ -3420,7 +3420,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                 left, right);
                 d2_HelpX = left;
                 d2_HelpY += d2_FontHeight_val;
-                w->lines[w->firstline + nlines] = pos;
+                w->lines[w->firstline + nlines + 1] = pos;
                 nlines++;
                 if (k > 0) {
                   strcpy(word, &tmp2[k]);
@@ -3448,7 +3448,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                   align, left, right);
                   d2_HelpX = left;
                   d2_HelpY += d2_FontHeight_val;
-                  w->lines[w->firstline + nlines] = pos;
+                  w->lines[w->firstline + nlines + 1] = pos;
                   nlines++;
                 }
               }
@@ -4247,7 +4247,7 @@ int d2_WinOpenPic(short x, short y, int pic, int win) {
     return -1;
   }
   w->objs[w->nobjs] =
-      d2_CreatePicObj(w->x - w->scrollx + x, w->y - w->scrolly + y, pic);
+      d2_CreatePicObj(w->x - (short)w->scrollX + x, w->y - (short)w->scrollY + y, pic);
   obj = w->objs[w->nobjs];
   if (obj != -1) {
     d2_AddToDrawOrder(obj, w);
@@ -4277,7 +4277,7 @@ int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
     err_Message("Too many objects on window!");
     return -1;
   }
-  w->objs[w->nobjs] = d2_CreatePicObj(w->x + x, w->y - w->scrolly + y, pic);
+  w->objs[w->nobjs] = d2_CreatePicObj(w->x + x, w->y - (short)w->scrollY + y, pic);
   obj = w->objs[w->nobjs];
   if (obj != -1) {
     d2_AddToDrawOrder(obj, w);
@@ -4353,7 +4353,7 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x43;
   d2_Objs_ptr[obj].x = w->x + x;
-  d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
+  d2_Objs_ptr[obj].y = (w->y - (short)w->scrollY) + y;
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
   d2_Objs_ptr[obj].drawFrames = 2;
@@ -4415,7 +4415,7 @@ int d2_CreateWinCaption(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x46;
   d2_Objs_ptr[obj].x = w->x + x;
-  d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
+  d2_Objs_ptr[obj].y = (w->y - (short)w->scrollY) + y;
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
   d2_Objs_ptr[obj].drawFrames = 2;

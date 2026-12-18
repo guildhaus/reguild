@@ -3453,7 +3453,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                   align, left, right);
                   d2_HelpX = left;
                   d2_HelpY += d2_FontHeight_val;
-                  w->lines[w->firstline + nlines] = pos;
+                  w->lines[w->firstline + nlines + 1] = pos;
                   nlines++;
                 }
               } else {
@@ -3486,7 +3486,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                 left, right);
                 d2_HelpX = left;
                 d2_HelpY += d2_FontHeight_val;
-                w->lines[w->firstline + nlines] = pos;
+                w->lines[w->firstline + nlines + 1] = pos;
                 nlines++;
                 if (k > 0) {
                   strcpy(word, &tmp2[k]);
@@ -3530,7 +3530,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                                   align, left, right);
                   d2_HelpX = left;
                   d2_HelpY += d2_FontHeight_val;
-                  w->lines[w->firstline + nlines] = pos;
+                  w->lines[w->firstline + nlines + 1] = pos;
                   nlines++;
                 }
               }
@@ -4321,7 +4321,7 @@ int d2_WinOpenPicStyled(int x, int y, int pic, int win, int a) {
     return -1;
   }
 /* tl:0x462d84..0x462da4: both sums in 16 bits, sign-extended */
-  w->objs[w->nobjs] = d2_CreatePicObj((short)(w->x + x), (short)(w->y - w->scrolly + y), pic);
+  w->objs[w->nobjs] = d2_CreatePicObj((short)(w->x + x), (short)(w->y - (short)w->scrollY + y), pic);
   obj = w->objs[w->nobjs];
   if (obj != -1) {
     d2_AddToDrawOrder(obj, w);

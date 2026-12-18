@@ -875,7 +875,7 @@ void d2_MouseUpdate(void) {
       w->scrollY = ((my - w->y - 0xc) * w->contentHeight) / (w->h - 0x18) + 4;
       line = w->scrollY / d2_FontHeight_val;
       w->firstline = line;
-      w->textPos = w->linePos[line];
+      w->textPos = w->lines[line];
       if (w->scrollY != w->appliedScrollY)
         d2_ScrolledNotify(win);
     }

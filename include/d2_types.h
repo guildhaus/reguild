@@ -122,29 +122,18 @@ typedef struct D2WIN { /* 0x3c4 bytes (tl: 0x3cc, d2_CreateWindow tl:0x461f70 st
                     known, the name is a guess */
   int textPos; /* 0x34, text position of the first shown line: dragging the scroll marker sets it
                   from linePos (d2_MouseUpdate) */
-  union {
-    struct {
-      int line0;       /* 0x38 */
-      int lines[0x7f]; /* 0x3c, text position of each laid out line */
-    };
-    int linePos
-        [0x80]; /* 0x38, the same table read one entry earlier: linePos[firstline] (d2_MouseUpdate) */
-  };
+  int lines[0x80]; /* 0x38, text position of each laid out line, one entry ahead: the layout (d2_DrawWindowText)
+                      writes lines[firstline + n + 1], dragging the scroll marker reads lines[firstline]
+                      (d2_MouseUpdate) */
   int firstline;     /* 0x238 */
   int nlines;        /* 0x23c */
   int keyidx;        /* 0x240 */
   int contentHeight; /* 0x244, height of the content */
-  union {
-    int scrollY;   /* 0x248, scroll offset y */
-    short scrolly; /* 0x248, the same read as a short */
-  };
+  int scrollY;        /* 0x248, scroll offset y (the object placement reads it as a short) */
   int appliedScrollY; /* 0x24c, scroll offset y the objects are at */
   int scrollRemY;     /* 0x250, scroll y still to go */
   int scrollRemX;     /* 0x254, scroll x still to go */
-  union {
-    int scrollX;   /* 0x258, scroll offset x */
-    short scrollx; /* 0x258, the same read as a short */
-  };
+  int scrollX;        /* 0x258, scroll offset x (the object placement reads it as a short) */
   int appliedScrollX; /* 0x25c, scroll offset x the objects are at */
   unsigned char
       scrollStep; /* 0x260, pixels per scroll step (d2_ScrollWindow) */
@@ -429,9 +418,18 @@ typedef struct
 /* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
    period 64) of every unit that includes this header as before: D2OBJ's per-kind records at 0x7c (u: the text /
    caption one, raw, the slider s with label and list, the window caption wcap) are one declaration fewer than the
-   former u and the overlay union at 0x9c (label / list, pad9c + caption + capfont, pad9c2 + insertedLen) were.
-   Never defined nor used. */
+   former u and the overlay union at 0x9c (label / list, pad9c + caption + capfont, pad9c2 + insertedLen) were;
+   declpad_d2win_*: D2WIN's plain lines[0x80], scrollY and scrollX are 8 declarations fewer than the line0 / lines /
+   linePos and int / short overlay unions were. Never defined nor used. */
 extern int declpad_d2obj_00;
+extern int declpad_d2win_00;
+extern int declpad_d2win_01;
+extern int declpad_d2win_02;
+extern int declpad_d2win_03;
+extern int declpad_d2win_04;
+extern int declpad_d2win_05;
+extern int declpad_d2win_06;
+extern int declpad_d2win_07;
 
 #pragma pack(push, 1)
 typedef struct

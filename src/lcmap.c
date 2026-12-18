@@ -851,8 +851,8 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
         d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollX + px,
                    d2_LastWindowPtr->y - win->scrollY + py, m->controls[i]);
 #else
-        d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollx + px,
-                   d2_LastWindowPtr->y - win->scrolly + py, m->controls[i]);
+        d2_MoveObj(d2_LastWindowPtr->x - (short)d2_LastWindowPtr->scrollX + px,
+                   d2_LastWindowPtr->y - (short)win->scrollY + py, m->controls[i]);
 #endif
         d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
         d2_Objs_ptr[m->controls[i]].clipx1 =
