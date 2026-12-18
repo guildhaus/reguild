@@ -2561,6 +2561,8 @@ typedef struct
       enabled; /* 0x06, nonzero once the owner paid for the sermons (reasoned name) */
 } AISERMON;
 
+typedef char ai_AssertAISERMON[sizeof(AISERMON) == 7 ? 1 : -1];
+
 typedef struct
     HESPYREPORT { /* 0x1c bytes, the words 0x1c .. 0x37 of a spy report (AIOBJ kind 0xca, AIOBJ.report) that message
                      0x5e (cm_SendSpyReport) sends for a building (he.c's report) */
@@ -2572,6 +2574,8 @@ typedef struct
   unsigned char
       know; /* 0x1b (0x37, AIOBJ.report.know), how much it knows, 2 .. 100 percent */
 } HESPYREPORT;
+
+typedef char ai_AssertHESPYREPORT[sizeof(HESPYREPORT) == 0x1c ? 1 : -1];
 typedef struct
     AIOBJ { /* 0x43 bytes, an object (table behind ai_Objects): carts, stores, the
                goods in a store, a workshop's level object; what gm_Query finds */
@@ -2703,9 +2707,12 @@ typedef struct
 } AIOBJ;
 #pragma pack(pop)
 
+typedef char ai_AssertAIOBJ[sizeof(AIOBJ) == 0x43 ? 1 : -1];
+
 /* declpad_*: not from the original, the prefix marks them. They keep the declaration count (notes/vc6/declarations.md,
-   period 64) of every unit that includes this header as before: the overlay unions of AIOBJ were 21 declarations
-   more than the plain fields and the per-kind union. Never defined nor used. */
+   period 64) of every unit that includes this header as before: the overlay unions of AIOBJ (21) and AIGOOD (3) were
+   24 declarations more than the plain fields and the per-kind union; the size asserts of AISERMON, HESPYREPORT, AIOBJ
+   and AIGOOD (2 each) take 8 of them, these 16 the rest. Never defined nor used. */
 extern int declpad_aiobj_00;
 extern int declpad_aiobj_01;
 extern int declpad_aiobj_02;
@@ -2722,11 +2729,6 @@ extern int declpad_aiobj_12;
 extern int declpad_aiobj_13;
 extern int declpad_aiobj_14;
 extern int declpad_aiobj_15;
-extern int declpad_aiobj_16;
-extern int declpad_aiobj_17;
-extern int declpad_aiobj_18;
-extern int declpad_aiobj_19;
-extern int declpad_aiobj_20;
 
 typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
   int unk00;
@@ -3034,15 +3036,10 @@ typedef char ai_AssertAIMSG[sizeof(AIMSG) == 0xf8 ? 1 : -1];
 #pragma pack(push, 1)
 typedef struct AIGOOD { /* 0x41 bytes, ai_Goods[] */
   signed char type;     /* 0x00 */
-  union {
-    char name[0x25]; /* 0x01 */
-    struct {
-      char padname[0x20];
-      unsigned char cls; /* 0x21, the goods class (gm_ClassBuildingTbl's index) */
-      unsigned int
-          workTime; /* 0x22, reasoned: the production time of one unit (the item tooltip shows it, in a building divided by the staff factor; ai_CalcEntryCost divides the margin by it) */
-    };
-  };
+  char name[0x20]; /* 0x01 */
+  unsigned char cls; /* 0x21, the goods class (gm_ClassBuildingTbl's index) */
+  unsigned int
+      workTime; /* 0x22, reasoned: the production time of one unit (the item tooltip shows it, in a building divided by the staff factor; ai_CalcEntryCost divides the margin by it) */
   unsigned short need[4]; /* 0x26 */
   unsigned short in[4];   /* 0x2e, the goods it is made of */
   unsigned short
@@ -3055,5 +3052,7 @@ typedef struct AIGOOD { /* 0x41 bytes, ai_Goods[] */
                  ai_OpenItemTooltip; reasoned: not for sale, ai_DecideProduceGood never produces such a good) */
 } AIGOOD;
 #pragma pack(pop)
+
+typedef char ai_AssertAIGOOD[sizeof(AIGOOD) == 0x41 ? 1 : -1];
 
 #endif
