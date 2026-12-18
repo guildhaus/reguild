@@ -121,8 +121,8 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
     fromlen = sizeof(from);
     if ((unsigned)recvfrom(s, (char *)&pkt, sizeof(pkt), 0,
                            (struct sockaddr *)&from, &fromlen) >= 6 &&
-        pkt.magic == 0x6a && (pkt.version == 1 || pkt.version == 4) &&
-        pkt.type == 1) {
+        pkt.magic == NETHDR_SIZE && (pkt.version == NETHDR_NEW || pkt.version == NETHDR_SAVED) &&
+        pkt.type == NETHDR_TYPE) {
       int found = 0;
       for (i = 0; i < n; i++) {
         if (!strcmp(list[i].ip, inet_ntoa(from.sin_addr))) {
@@ -132,7 +132,7 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
       }
       if (!found) {
         strcpy(list[n].ip, inet_ntoa(from.sin_addr));
-        if (pkt.version == 1) {
+        if (pkt.version == NETHDR_NEW) {
           list[n].info.v1 = pkt.v1;
           list[n].flags = UDP_GAME_NEW;
         } else {

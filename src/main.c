@@ -1052,10 +1052,10 @@ int main_HostNetworkGame(void) {
       strcpy(main_NetHost, "127.0.0.1");
       ai_GameFlags |= GAME_HOST;
       ls_stPathSave.net.players = ai_NumPlayers;
-      ls_stPathSave.net.size = 0x6a;
-      ls_stPathSave.net.a = 1;
-      ls_stPathSave.net.b = 1;
-      ls_stPathSave.net.x = ls_stPathSave.port;
+      ls_stPathSave.net.size = NETHDR_SIZE;
+      ls_stPathSave.net.type = NETHDR_TYPE;
+      ls_stPathSave.net.version = NETHDR_NEW;
+      ls_stPathSave.net.port = ls_stPathSave.port;
       i = 0;
       do {
         c = ai_aDataPathname[0x220 + i];
@@ -1093,10 +1093,10 @@ int main_JoinNetworkGame(void) {
       strcpy(main_NetHost, "127.0.0.1");
       ai_GameFlags |= (GAME_HOST | GAME_NETSAVED);
       ls_stPathSave.net.players = hdr.players;
-      ls_stPathSave.net.size = 0x6a;
-      ls_stPathSave.net.a = 1;
-      ls_stPathSave.net.b = 4;
-      ls_stPathSave.net.x = ls_stPathSave.port;
+      ls_stPathSave.net.size = NETHDR_SIZE;
+      ls_stPathSave.net.type = NETHDR_TYPE;
+      ls_stPathSave.net.version = NETHDR_SAVED;
+      ls_stPathSave.net.port = ls_stPathSave.port;
       strcpy(ls_stPathSave.net.name, hdr.player);
       strcpy(ls_stPathSave.net.save, main_NetSaveName_str);
       memcpy(ls_stPathSave.net.party, hdr.party, sizeof(hdr.party));
@@ -1220,7 +1220,7 @@ int main_SearchNetworkGame(int saved) {
         d2_CutsceneActive = 1;
         h = sv_OpenMessageBox(
             (intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_SUCHE_SERVER], 0);
-        n = udp_FindServers(0x3039, 0xbb8, recs, 8);
+        n = udp_FindServers(UDP_PORT, UDP_SCAN_MS, recs, 8);
         d2_CloseView(h);
         d2_CutsceneActive = 0;
         d2_SetForm(f, 2);
@@ -5488,7 +5488,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   GetPrivateProfileStringA("Network", "Host", "128.0.0.1", main_NetHost, sizeof(main_NetHost),
                            ai_OptionsFileArray);
   ls_stPathSave.port =
-      GetPrivateProfileIntA("Network", "Port", 0x1d6b, ai_OptionsFileArray);
+      GetPrivateProfileIntA("Network", "Port", NET_DEFAULT_PORT, ai_OptionsFileArray);
   r = strstr(cmd, "STADT=\"");
   if (r != 0) {
     d = ai_CityName;

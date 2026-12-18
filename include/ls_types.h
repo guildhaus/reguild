@@ -9,18 +9,26 @@
 typedef struct
     NETHDR { /* 0x6a bytes, the network game record (main_HostNetworkGame 0x5328f0
                 fills it: +4 the size 0x6a, +6 the name, +0x26 the player count) */
-  short a, b, size;      /* 0x00 */
+  short type;    /* 0x00, NETHDR_TYPE */
+  short version; /* 0x02, NETHDR_NEW or NETHDR_SAVED */
+  short size;    /* 0x04, NETHDR_SIZE */
   char name[0x20];       /* 0x06 */
   unsigned char players; /* 0x26 */
   unsigned char
       joined; /* 0x27, the search list disables a new game with joined >= players (a
                  reasoned name: the players already in) */
-  short x; /* 0x28 */
+  short port; /* 0x28, the network port (LSSAVE.port; nothing reads it back) */
   char save
       [0x20]; /* 0x2a, the save game's name (main_JoinNetworkGame: main_NetSaveName_str) */
   int party[8]; /* 0x4a, the party table of the save header (LSHDR.party) */
 } NETHDR;
 #pragma pack(pop)
+
+/* NETHDR.type / version / size; a LAN server answer (udp_types.h UDPPACKET) starts with the same three */
+#define NETHDR_TYPE 1    /* the only type */
+#define NETHDR_NEW 1     /* version 1: a new game */
+#define NETHDR_SAVED 4   /* version 4: a saved game (save and party filled) */
+#define NETHDR_SIZE 0x6a /* sizeof(NETHDR), also the answer's size check */
 
 typedef struct
     LSHDR { /* 0xfc bytes, the save game header: ls_WriteSaveHeader 0x5194c0 writes it

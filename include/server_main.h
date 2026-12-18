@@ -25,6 +25,8 @@
 #define SRV_GAME 0x4000      /* the game started */
 
 #define SRV_CONNS 8 /* the connections of srv_Conns */
+#define SRV_ANNOUNCE_MS 3000  /* srv_Main announces the game on UDP_PORT this often while it waits */
+#define SRV_TIMEOUT_MS 300000 /* a connection that neither sends nor receives this long is closed */
 
 typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Conns) */
   unsigned int flags;    /* 0x00, SRV_* */

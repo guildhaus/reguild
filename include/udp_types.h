@@ -11,7 +11,7 @@
 typedef struct UDPINFO1 { /* 0x2a bytes, server answer version 1 */
   short type;             /* 1 */
   short version;          /* 1 */
-  short magic;            /* 0x6a */
+  short magic;            /* NETHDR_SIZE (0x6a) */
   char data[0x24];
 } UDPINFO1;
 
@@ -54,5 +54,9 @@ typedef struct
 /* UDPSERVER.flags */
 #define UDP_GAME_NEW 0x3f   /* a version 1 answer: a new game */
 #define UDP_GAME_SAVED 0x7f /* a version 4 answer: a saved game (info.game holds it) */
+
+/* the LAN scan: servers announce on this UDP port, udp_FindServers listens on it for UDP_SCAN_MS */
+#define UDP_PORT 12345
+#define UDP_SCAN_MS 3000
 
 #endif

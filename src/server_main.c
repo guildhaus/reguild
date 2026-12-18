@@ -127,16 +127,16 @@ void srv_Main(void *arg) {
   n = 0;
   GetModuleFileNameA(0, srv_IniName, 0x104);
   strcpy(strrchr(srv_IniName, '\\'), "\\game.ini");
-  srv_Port = GetPrivateProfileIntA("Config", "Port", 0x1d6b, srv_IniName);
+  srv_Port = GetPrivateProfileIntA("Config", "Port", NET_DEFAULT_PORT, srv_IniName);
   srv_MaxConns = 2;
   GetPrivateProfileStringA("General", "GamePath", "\\project\\diegildeaddon\\game\\", srv_GamePath, sizeof(srv_GamePath),
                            srv_IniName);
   game = arg;
   hdr = *game;
-  if (hdr.b == 1) {
+  if (hdr.version == NETHDR_NEW) {
     hdr.joined = 0;
     srv_MaxConns = hdr.players;
-  } else if (hdr.b == 4) {
+  } else if (hdr.version == NETHDR_SAVED) {
     hdr.joined = 0;
     srv_MaxConns = hdr.players;
   }
@@ -160,9 +160,9 @@ void srv_Main(void *arg) {
           break;
         }
     }
-    if (timeGetTime() - last > 3000 || done) {
+    if (timeGetTime() - last > SRV_ANNOUNCE_MS || done) {
       hdr.joined = (unsigned char)count;
-      udp_Announce(12345, &hdr);
+      udp_Announce(UDP_PORT, &hdr);
       last = timeGetTime();
     }
     if (srv_Receive() == -1 || srv_Send() == -1)
@@ -510,7 +510,7 @@ int srv_Accept(void) {
   c->rxlen = 0;
   c->txlen = 0;
   c->u14e = 0x19;
-  c->timeout = GetTickCount() + 300000;
+  c->timeout = GetTickCount() + SRV_TIMEOUT_MS;
   for (j = 0; j < CM_RX_RECORDS; j++) {
     c->rxPool[j].type = CMMSG_NONE;
     c->txPool[j].type = CMMSG_NONE;
@@ -597,7 +597,7 @@ int srv_RecvPacket(SRVCLIENT *c) {
     return -1;
   }
   c->rxlen += n;
-  c->timeout = GetTickCount() + 300000;
+  c->timeout = GetTickCount() + SRV_TIMEOUT_MS;
   if (c->rxlen == c->rx.size) {
     c->rxlen = 0;
     c->flags |= SRV_RXDONE;
@@ -629,7 +629,7 @@ int srv_SendPacket(SRVCLIENT *c) {
   }
   if (n > 0) {
     c->txlen += n;
-    c->timeout = GetTickCount() + 300000;
+    c->timeout = GetTickCount() + SRV_TIMEOUT_MS;
     if (c->txlen == c->tx.size) {
       c->txlen = 0;
       c->flags |= SRV_TXFREE;
