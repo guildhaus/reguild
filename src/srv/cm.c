@@ -727,7 +727,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
 
   m->named.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
   m->named.seed = rand();
-  util_Seed(m->named.seedRead);
+  util_Seed(*(int *)((char *)&m->named.ref54 + 3));
   if (s != 0)
     type = AICHAR_PLAYER;
   else

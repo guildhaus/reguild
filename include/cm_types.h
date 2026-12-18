@@ -12,13 +12,11 @@
 #include "udp_types.h" /* UDPSERVER: cm_NetGame (outside the pack(1) region below) */
 
 #pragma pack(push, 1)
-typedef struct G17B7 { /* blocks copied as one */
-  union {
-    char b[7];
-    AISERMON
-    sermon; /* of the message 0x2d: the new sermon object's settings (cm_SendCreateSermon) */
-  };
+typedef struct G17B7 { /* 7 bytes, blocks copied as one */
+  AISERMON
+  sermon; /* 0x00, of the message 0x2d: the new sermon object's settings (cm_SendCreateSermon) */
 } G17B7;
+typedef char cm_AssertG17B7[sizeof(G17B7) == 7 ? 1 : -1];
 
 typedef struct
     G17OBJMSG { /* 0xf bytes, the data of message 0x2d (its handler 0x4c9740 creates an
@@ -27,6 +25,7 @@ typedef struct
   int owner;    /* 0x04, the building's id */
   G17B7 value; /* 0x08, copied to the new object's +0x1c */
 } G17OBJMSG;
+typedef char cm_AssertG17OBJMSG[sizeof(G17OBJMSG) == 0xf ? 1 : -1];
 
 typedef struct
     G17GOTOMSG { /* 0x4d bytes, the data of message 0x35 (cm_SendChrGotoBuilding, its handler
@@ -134,11 +133,10 @@ typedef struct
   int objectId; /* 0x04, the next object id (the server's, read when connected) */
   unsigned char kind; /* 0x08, the building kind */
   D3VECTOR4 pos;      /* 0x09, the position */
-  union {             /* 0x19, the rotation (d3_SetObjectRot) */
-    int bits[3]; /* cm_RequestCreateGeb copies the three floats as their bits */
-    D3VECTOR v;
-  } rot;
+  D3VECTOR rot; /* 0x19, the rotation (d3_SetObjectRot); cm_RequestCreateGeb copies the three
+                   floats as their bits */
 } G17GEBMSG;
+typedef char cm_AssertG17GEBMSG[sizeof(G17GEBMSG) == 0x25 ? 1 : -1];
 
 typedef struct
     CMCUTENTRY { /* 0x2c bytes, a character's entry of a cutscene record (messages 0x50 / 0x51
@@ -153,7 +151,7 @@ typedef struct
   unsigned char
       b0c; /* 0x0c, cleared in the record itself before an order copies it (cm_OrderAttack) */
   char pad0d[3];
-  union {
+  union { /* 0x10, by state */
     struct {
       int stateArg; /* 0x10, in state 2 message 0x51 also has to match it; in state 2 the netId of
                        the partner the fighter turns towards (cm_UpdateSceneChars), 0 for an
@@ -169,33 +167,32 @@ typedef struct
       unsigned char
           turn; /* 0x1d, in state 2: nonzero, the fighter turns towards stateArg (cm_UpdateSceneChars);
                    the target is in reach (cm_RunCutOrders); in a fight command a blow is
-                   struck (a bomb thrown) */
-      char pad1e[2];
-      union {
-        struct {      /* state 2 and the fight command */
-          int kill;   /* 0x20, the blow lands (the pot is laid) */
-          int damage; /* 0x24 */
-          int health; /* 0x28, the target's new health (its AICHAR.v024) */
-        };
-        struct {     /* state 4 */
-          int cellX; /* 0x20, the cell walked to near the dummy */
-          int cellZ; /* 0x24 */
-        };
-        struct { /* state 6 */
-          unsigned char
-              storeX; /* 0x20, the cell of the goods store walked to */
-          unsigned char storeZ; /* 0x21 */
-          unsigned char
-              storeStep; /* 0x22, 0 to the dummy, 1 to the store, 2 back */
-        };
-      };
+                   struck (a bomb thrown); 0x1e .. 0x1f unused */
     };
     char dummy
-        [0x1c]; /* 0x10, in states 4 / 6 the name of the dummy object gone to (cm_RunCutOrders; its
-                   text runs over held .. pad1e, cellX follows at 0x20), in a fight command the
-                   escape dummy's name (cm_PlantEscapeFlag) */
+        [0x10]; /* 0x10, in states 4 / 6 the name of the dummy object gone to (cm_RunCutOrders), in
+                   a fight command the escape dummy's name (cm_PlantEscapeFlag) */
+  };
+  union { /* 0x20, by state */
+    struct {      /* state 2 and the fight command */
+      int kill;   /* 0x20, the blow lands (the pot is laid) */
+      int damage; /* 0x24 */
+      int health; /* 0x28, the target's new health (its AICHAR.v024) */
+    };
+    struct {     /* state 4 */
+      int cellX; /* 0x20, the cell walked to near the dummy */
+      int cellZ; /* 0x24 */
+    };
+    struct { /* state 6 */
+      unsigned char
+          storeX; /* 0x20, the cell of the goods store walked to */
+      unsigned char storeZ; /* 0x21 */
+      unsigned char
+          storeStep; /* 0x22, 0 to the dummy, 1 to the store, 2 back */
+    };
   };
 } CMCUTENTRY;
+typedef char cm_AssertCMCUTENTRY[sizeof(CMCUTENTRY) == 0x2c ? 1 : -1];
 
 typedef struct
     G17FIGHTMSG { /* 0x51 bytes, the data of message 0x55 (cm_SendFightAction, its handler 0x4cc7b0
@@ -208,6 +205,7 @@ typedef struct
   int health;      /* 0x21, the fighter's AICHAR.v024 */
   CMCUTENTRY slot; /* 0x25 */
 } G17FIGHTMSG;
+typedef char cm_AssertG17FIGHTMSG[sizeof(G17FIGHTMSG) == 0x51 ? 1 : -1];
 
 typedef struct
     G17CHARMSG { /* 0x1a bytes, the data of message 0xb (cm_SendCreateCharacter, its handler 0x4c6bf0
@@ -231,24 +229,18 @@ typedef struct
   int objectId; /* 0x00, the next object id (the server's, read when connected) */
   int parent1; /* 0x04, the parents' ids, -1: none */
   int parent2; /* 0x08 */
-  union {
-    struct {
-      unsigned short age; /* 0x0c */
-      unsigned char job;  /* 0x0e */
-      int ref54;          /* 0x0f, the new character's AICHAR.ref54 */
-      unsigned char a8;   /* 0x13, gm_CreateCharacter's last argument */
-      unsigned char b00c; /* 0x14, the new character's AICHAR.faith */
-      char first[0x10];   /* 0x15, its first name */
-    };
-    struct {
-      char pad0c[6];
-      int seedRead; /* 0x12, the dword the handler seeds the generator with (over ref54 / a8 / b00c) */
-    };
-  };
+  unsigned short age; /* 0x0c */
+  unsigned char job;  /* 0x0e */
+  int ref54;          /* 0x0f, the new character's AICHAR.ref54 */
+  unsigned char a8;   /* 0x13, gm_CreateCharacter's last argument */
+  unsigned char b00c; /* 0x14, the new character's AICHAR.faith */
+  char first[0x10];   /* 0x15, its first name */
   char family
       [0x10]; /* 0x25, its family name (also its player record's and its relatives[1]'s) */
-  int seed; /* 0x35, rand() when not connected (the handler seeds with the dword at 0x12) */
+  int seed; /* 0x35, rand() when not connected (the handler seeds with the misaligned dword at
+               0x12: ref54's top byte, a8, b00c and first[0]) */
 } G17NAMEDCHARMSG;
+typedef char cm_AssertG17NAMEDCHARMSG[sizeof(G17NAMEDCHARMSG) == 0x39 ? 1 : -1];
 
 typedef struct
     G17TAKEOVERMSG { /* 8 bytes, the data of message 0xd (0x4c4770, its handler 0x4c6e10): gm_TakeOverCharacter */
@@ -426,6 +418,7 @@ typedef struct
   int fightId; /* 0x30, the sender's *cm_CurrentFight (-1: none); the receiver drops a message
                   whose fight is not its player's AICHAR.partyId */
 } G17CUTENTRYMSG;
+typedef char cm_AssertG17CUTENTRYMSG[sizeof(G17CUTENTRYMSG) == 0x34 ? 1 : -1];
 
 typedef struct
     CMCUTINFO { /* 0x35c bytes, cm_CutInfos[16]: a player's cutscene (fight) record, received
@@ -572,16 +565,11 @@ typedef struct
     G17SYSMSG { /* 0x81 bytes, the data of message 0x20 (the system message, 0x4c4db0; its handler
                    cm_ExSysMessage 0x4c89b0) */
   unsigned char kind; /* 0x00, 0..0x14 */
-  union {
-    int arg[0x20];   /* 0x01, the int arguments (unaligned) */
-    unsigned char b; /* 0x01, kinds 6 and 9: a byte argument */
-    AITIME time;     /* 0x01, kind 3: the game clock */
-    struct {
-      int slot;        /* 0x01 */
-      char name[0x7c]; /* 0x05 */
-    } save;            /* 0x01, kind 15: the save requested */
-  };
+  int arg[0x20]; /* 0x01, the int arguments (unaligned); kinds 6 and 9 read the low byte of arg[0],
+                    kind 3 the game clock (an AITIME) from arg, kind 15 the save slot from arg[0]
+                    and its name from arg[1] on */
 } G17SYSMSG;
+typedef char cm_AssertG17SYSMSG[sizeof(G17SYSMSG) == 0x81 ? 1 : -1];
 
 typedef struct
     G17RELMSG { /* 0x18 bytes, the data of message 0x1b (cm_SendRelations, its handler 0x4c8240) */
@@ -1111,6 +1099,7 @@ typedef struct
     int nextIdx;         /* 0x95, the same */
   };
 } G17MSG;
+typedef char cm_AssertG17MSG[sizeof(G17MSG) == 0x99 ? 1 : -1];
 
 typedef struct
     G17STAT { /* 10 bytes, cm_TxStates_tbl[]: the state of a sent message */

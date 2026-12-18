@@ -1962,7 +1962,7 @@ int cm_RequestCreateGeb(int owner, int kind, D3VECTOR4 *pos, int *rot) {
   m.geb.kind = (unsigned char)kind;
   m.geb.pos = *pos;
   for (i = 0; i < 3; i++)
-    m.geb.rot.bits[i] = rot[i];
+    ((int *)&m.geb.rot)[i] = rot[i];
   sprintf(buf, "cm_RequestCreateGeb(): pos %f   %f   %f", pos->x, pos->y,
           pos->z);
   return cm_QueueSend(&m);
@@ -2680,7 +2680,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
     ai_NextObjectId = m->named.objectId;
   else
     m->named.seed = rand();
-  util_Seed(m->named.seedRead);
+  util_Seed(*(int *)((char *)&m->named.ref54 + 3));
   if (s != 0)
     type = AICHAR_PLAYER;
   else
@@ -3688,10 +3688,10 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       k = tb_IsFunctionOff(sv_UpdateClock);
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 1);
-      ai_Time_rec.year = msg.sys.time.year;
-      ai_Time_rec.sec = msg.sys.time.sec;
-      ai_Time_rec.min = msg.sys.time.min;
-      ai_Time_rec.hour = msg.sys.time.hour;
+      ai_Time_rec.year = ((AITIME *)msg.sys.arg)->year;
+      ai_Time_rec.sec = ((AITIME *)msg.sys.arg)->sec;
+      ai_Time_rec.min = ((AITIME *)msg.sys.arg)->min;
+      ai_Time_rec.hour = ((AITIME *)msg.sys.arg)->hour;
       ai_TimeCopyRec = ai_Time_rec;
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 0);
@@ -3714,7 +3714,7 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       ai_NetPlayer = msg.sys.arg[0];
       break;
     case CMSYS_NUM_PLAYERS:
-      ai_NumPlayers = msg.sys.b;
+      ai_NumPlayers = *(unsigned char *)msg.sys.arg;
       break;
     case CMSYS_MISSION_PARTNER:
       if (ai_MissionPartner == -1) {
@@ -3727,7 +3727,7 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       ret = 2;
       break;
     case CMSYS_MISSION_MODE:
-      ai_MissionMode = msg.sys.b;
+      ai_MissionMode = *(unsigned char *)msg.sys.arg;
       ai_nSeedMission = msg.sys.arg[CMSYS_MISSION_SEED];
       break;
     case CMSYS_MISSION_END:
@@ -3751,11 +3751,11 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       sv_ColourBanners(msg.sys.arg[0]);
       break;
     case CMSYS_SAVE_REQUEST:
-      cm_RequestedSaveSlot = msg.sys.save.slot;
+      cm_RequestedSaveSlot = msg.sys.arg[0];
       i = 0;
       do
-        cm_RequestedSaveName[i] = msg.sys.save.name[i];
-      while (msg.sys.save.name[i++] != 0);
+        cm_RequestedSaveName[i] = ((char *)&msg.sys.arg[1])[i];
+      while (((char *)&msg.sys.arg[1])[i++] != 0);
       break;
     case CMSYS_SAVE_ACK:
       for (i = 0; i < 8; i++) {
@@ -5452,7 +5452,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
         } else {
           memset(&site, 0, sizeof(site));
           d3_SetObjectPos(o, &pos.v);
-          d3_SetObjectRot(o, &m->geb.rot.v);
+          d3_SetObjectRot(o, &m->geb.rot);
           ai_DropObjectAt(o, &pos.v);
           init_HookObject(o, b, 2);
           ai_BuildingName(b->type, tmp);
