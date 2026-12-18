@@ -1232,18 +1232,15 @@ typedef struct
               [12]; /* 0xb0 .. 0xdc, the twelve ware counters it hands over one by one;
                        ai_UpdateStaff counts the nonzero ones as staff already busy */
         };
-        struct {
-          int grpMode;
-          union {
-            int groups[6];
-            AITIME homeUntil;
-          };
-        }; /* 0xb0, of a six-group event 0x7d its six figure groups (its alloc
-handler 0x551d00: gm_Shuffled, each + 1); homeUntil over them: of
-the send-home event 0x77 the time it ends (its init 0x54fe80: now
-+ the duration of the goods 0x178); grpMode (0xac): the six-group
-event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
-1 also lets the officials of level 6 / 9 send office messages) */
+        struct { /* 0xac, of a six-group event 0x7d (its alloc handler 0x551d00, he_RunSixGroupEvent) */
+          int grpMode; /* 0xac, the variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf; 1 also lets
+                          the officials of level 6 / 9 send office messages) */
+          int groups[6]; /* 0xb0, its six figure groups (gm_Shuffled, each + 1) */
+        };
+        struct { /* 0xac, of the send-home event 0x77 (its init 0x54fe80, he_RunSendHomeEvent) */
+          int homeBld; /* 0xac, the id of the building whose characters are sent home (AIMSG.effect.target) */
+          AITIME homeUntil; /* 0xb0, the time it ends: now + the duration of the goods 0x178 */
+        };
         struct
         { /* 0xac, of a running income event 3 (its alloc handler 0x568ae0) */
           unsigned short incomeGood; /* 0xac, the goods (an ai_Goods index) */
@@ -2450,7 +2447,7 @@ extern int declpad_aijob_38;
 extern int declpad_aijob_39;
 extern int declpad_aijob_40;
 extern int declpad_aijob_41;
-extern int declpad_aijob_42;
+
 
 
 

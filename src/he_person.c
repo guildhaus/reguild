@@ -6169,7 +6169,7 @@ void he_RunSendHomeEvent(AIJOB *e) {
   }
   if (e->stage != 0)
     return;
-  bld = gm_FindBuildingById(e->bldId);
+  bld = gm_FindBuildingById(e->homeBld);
   if (bld == 0) {
     he_FreeEvent(e);
     return;
@@ -6177,7 +6177,7 @@ void he_RunSendHomeEvent(AIJOB *e) {
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].health > 0 && ai_Chars[i].scene != 0 &&
         ai_Chars[i].bld == bld && ai_Chars[i].bld2 != 0 &&
-        util_RandomF() > 0.5 && ai_Chars[i].scene->group == e->bldId) {
+        util_RandomF() > 0.5 && ai_Chars[i].scene->group == e->homeBld) {
       c = &ai_Chars[i];
       home = gm_HomeObject(c->bld2);
       cm_SendCharClear(c->netId, 0, 0);
