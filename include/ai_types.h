@@ -1166,17 +1166,14 @@ typedef struct
             int targetBld; /* 0xac, of the spy / break-in / attack events 0x40 / 0x3f / 0x49 the
                               building spied on, broken into or attacked (the message's arg[0];
                               ai_CalcAngriff, ai_CalcMeisterDiebe) */
-            int bldId; /* 0xac, of the building events (0x1b, 0x1c, 0x1e, 0x1f, 0x40) their building's id
+            int bldId; /* 0xac, of the building events (0x1b, 0x1c, 0x1e, 0x20, 0x40) their building's id
                           (he_AddEventGfxInfo shows their gfx info over it) */
             int partner1; /* 0xac, of a pair event (kinds 0x41 / 0x6f / 0x45, he_EndPersonEvents; the
                              domicile event 0x9b, he_NoEvent9bFor) the first partner's netId */
-            int ownerCh; /* 0xac, of an event 0x24 (and others: 0x26, 0x33, 0x6c, 0x2b ...) the netId of the character it is for (ai_DecideChangeProfession
+            int ownerCh; /* 0xac, of an event 0x24 (and others: 0x26, 0x33, 0x6c) the netId of the character it is for (ai_DecideChangeProfession
                             skips a character that has one; the handlers find it with gm_FindChar) */
           };
           union {
-            unsigned short
-                upgradeGood; /* 0xb0, of the room upgrade event 0x1f the good being built in
-                                (AIMSG.roomUpgrade.good; lc.c ai_RoomUpgradeWindow) */
             int salePrice; /* 0xb0, of a building sale event 0x1b the asking price (ai_BuyBuildingWindow
                               shows it, the buyer's money must cover it) */
             int partner2; /* 0xb0, of a pair event the second partner's netId */
@@ -1903,6 +1900,11 @@ typedef struct
       int protectionHome; /* 0xbc, the collector's building, which counts the money, -1: none */
       int protectionHomeRoom; /* 0xc0, the room object there the collector goes back to */
     };
+    struct { /* of the room upgrade event 0x1f (he_AllocRoomUpgrade / he_RunRoomUpgrade) */
+      int upgradeBld; /* 0xac, the id of the building the room is built in (he.c shows its gfx info over it) */
+      unsigned short
+          upgradeGood; /* 0xb0, the good being built in (AIMSG.roomUpgrade.good; lcdom.c ai_RoomUpgradeWindow) */
+    };
     struct { /* of the promotion event 0x32 (he_AllocPromotion / he_RunPromotion) */
       int promoteCh; /* 0xac, the netId of the character promoted (gm_FindChar) */
       int dropSlot; /* 0xb0, the cm slot handle gm_DropRank leaves, -1: none (he_AllocPromotion sets -1) */
@@ -2440,8 +2442,7 @@ extern int declpad_aijob_41;
 extern int declpad_aijob_42;
 extern int declpad_aijob_43;
 extern int declpad_aijob_44;
-extern int declpad_aijob_45;
-extern int declpad_aijob_46;
+
 
 
 

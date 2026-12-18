@@ -3691,7 +3691,7 @@ void he_AllocRoomUpgrade(AIJOB *e) {
     gm_AddTime(&e->end, 0, 0, 1);
   else
     gm_AddTime(&e->end, 5, 0, 0);
-  b = gm_BuildQuery(1, 1, e->bldId);
+  b = gm_BuildQuery(1, 1, e->upgradeBld);
   if (b == 0) {
     he_FreeEvent(e);
     return;
@@ -3720,7 +3720,7 @@ void he_RunRoomUpgrade(AIJOB *e) {
   news = 0x606;
   switch (e->stage) {
   case 0:
-    b = gm_BuildQuery(1, 1, e->bldId);
+    b = gm_BuildQuery(1, 1, e->upgradeBld);
     if (b != 0) {
       cm_SendExSellObject(b->id, -1, g->upgradeGood, 1, ai_OwnPlayer, 0);
       cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0, 0x80);
@@ -3728,7 +3728,7 @@ void he_RunRoomUpgrade(AIJOB *e) {
     e->stage++;
     return;
   case 1:
-    b = gm_BuildQuery(1, 1, e->bldId);
+    b = gm_BuildQuery(1, 1, e->upgradeBld);
     if (b != 0) {
       o = gm_Query(b->objList, 1, 0, g->upgradeGood);
       if (o != 0) {
@@ -3757,7 +3757,7 @@ void he_RunRoomUpgrade(AIJOB *e) {
     return;
   case -2:
   case -1:
-    b = gm_BuildQuery(1, 1, e->bldId);
+    b = gm_BuildQuery(1, 1, e->upgradeBld);
     if (b != 0)
       cm_SendSetField(b->id, AI_FIELD(AIBLD, flags5a), 2, 0, 0x80);
     he_FreeEvent(e);

@@ -969,7 +969,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
       he_CreateGfxInfo(ev, "he_saege_hammer_gold", b->object);
     break;
   case HE_GEB_RAUM_UPGRADEN:
-    b = gm_FindBuildingById(ev->bldId);
+    b = gm_FindBuildingById(ev->upgradeBld);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_plus_hammer", b->object);
     break;
