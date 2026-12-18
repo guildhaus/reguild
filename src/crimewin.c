@@ -1359,7 +1359,7 @@ int ai_CityWatchWindow(AIBLD *place, AIBLD *target) {
     if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
-      /* arg[6..9], 0x70: the group's members (the group job event's AIJOB.members, 0x54 further on) */
+      /* arg[6..9], 0x70: the group's members (the patrol event's AIJOB.patrolGuards, 0x54 further on) */
       n = 0;
       for (i = 0; i < 4; i++)
         msg.arg[6 + i] = -1;

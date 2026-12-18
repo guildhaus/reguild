@@ -1266,7 +1266,7 @@ void he_AllocBuildObject(AIJOB *ev) {
   r->researchRounds = 0;
 }
 
-/* 0x56b3f0, the run handler of the research event 0xc (AIJOB.research*): stage 0, once due, orders the good it
+/* 0x56b3f0, the run handler of the research event 0xc (AIJOB.research*: researchBuyer .. researchSlot): stage 0, once due, orders the good it
    researches (cm_SendExSellObject: the building +0xac as buyer, the good +0xb4, one piece) and keeps the send
    slot (+0xc8); stage 1 waits for that slot (cm_GetSlotState): an error (2) frees the event, else the objId of
    the object the order made (+0xb8, the reply's AIOBJ.objId) is kept and 0x20 rounds (+0xc0 / +0xc4) are

@@ -1158,7 +1158,7 @@ typedef struct
   union { /* 0xac..0x14b: the message's words from +0x58, or a kind's own record over them
              (he.c's event handlers, the lc units' windows) */
     struct {
-      union { /* 0xac..0xeb: the three unions, or a kind's own words over them */
+      union { /* 0xac..0xeb: the generic words, or a kind's own record over them */
         struct {
           union {
             int cart; /* 0xac, of the trade event 0xb the objId of the trading cart (he.c AIJOB.cart;
@@ -2884,7 +2884,7 @@ typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
       unsigned char
           count; /* 0x58, how many workers the order names (its nIds) */
       unsigned short item; /* 0x5a, the good to make (AIENTRY.item) */
-      int obj; /* 0x5c, the objId of the workshop of 0x14 (the order event's AIJOB.orderObj) */
+      int obj; /* 0x5c, the objId of the workshop of 0x14 (the order event's AIJOB.saleObj) */
       int room; /* 0x60, of 0x15 the objId of the workshop or room (-1: none) */
     } goodsOrder;
     struct {              /* the rank message 0x69 (gv_CheckRankUp) */
@@ -3024,7 +3024,7 @@ typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
     } build;
     struct
     { /* the espionage message 0x18 (lc.c ai_EspionageAmountCB); the event keeps
-         the words 0x54 further on (AIJOB.id4 is the target) */
+         the words 0x54 further on (AIJOB.spyingVictim is the target) */
       int bld; /* 0x58, the spying player's own building (AICHAR.bld2's id), -1: none */
       char pad5c[0x14];
       int target; /* 0x70, the netId of the character spied on */
