@@ -2207,16 +2207,16 @@ void amt_CalcZuenfte(unsigned int kind) {
       m.fromId = -1;
       m.time = ai_Time_rec;
       m.flags = 2;
-      m.arg[0] = ai_PlayerChar->netId;
-      m.arg[1] = bld;
-      m.arg[2] = 0;
-      m.buildPos.x = pos.x;
-      m.buildPos.y = pos.y;
-      m.buildPos.z = pos.z;
-      m.buildRot[0] = rot.x;
-      m.buildRot[1] = rot.y;
-      m.buildRot[2] = rot.z;
-      strcpy(m.buildPath, name);
+      m.build.owner = ai_PlayerChar->netId;
+      m.build.kind = bld;
+      m.build.cost = 0;
+      m.build.pos.x = pos.x;
+      m.build.pos.y = pos.y;
+      m.build.pos.z = pos.z;
+      m.build.rot[0] = rot.x;
+      m.build.rot[1] = rot.y;
+      m.build.rot[2] = rot.z;
+      strcpy(m.build.path, name);
       cm_SendLongMessage(&m);
       return;
     }

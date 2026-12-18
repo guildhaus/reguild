@@ -1407,13 +1407,13 @@ int ai_MsgFreeBuildingObjectType2e(G14MSG *m) {
     msg.type = HE_RANDOM_GESELLE;
     msg.fromId = b->id;
     msg.flags = 1;
-    msg.n = msg.fromId;
+    msg.freeBuilding.bld = msg.fromId;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.time = ai_Time_rec;
     /* the text id at 0x64 is the message's 16-bit news text field (freeBuilding.textId) */
     msg.freeBuilding.textId = m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS;
-    msg.car = c->netId;
-    msg.ch = e->objId;
+    msg.freeBuilding.chr = c->netId;
+    msg.freeBuilding.obj = e->objId;
     cm_SendLongMessage(&msg);
     return 0;
   }

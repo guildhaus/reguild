@@ -2420,14 +2420,14 @@ void ai_ConstructionWindow(void) {
           msg.fromId = msg.to = ai_Chars[ai_PlayerId].netId;
           msg.time = ai_Time_rec;
           if (ai_BuildGroup == 3)
-            msg.arg[0] = ai_PlayerChar->netId;
+            msg.build.owner = ai_PlayerChar->netId;
           else
-            msg.arg[0] = msg.to;
-          msg.arg[1] = kind;
-          msg.arg[2] = gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind);
-          d3_PointToWorld(site, &site->pos, &msg.buildPos.v);
-          ai_ObjectAngle(msg.buildRot, site);
-          strncpy(msg.buildPath, model, 0x3f);
+            msg.build.owner = msg.to;
+          msg.build.kind = kind;
+          msg.build.cost = gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind);
+          d3_PointToWorld(site, &site->pos, &msg.build.pos.v);
+          ai_ObjectAngle(msg.build.rot, site);
+          strncpy(msg.build.path, model, 0x3f);
           cm_SendLongMessage(&msg);
           sv_PopRequest = 1;
         } else {
@@ -4752,7 +4752,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
         msg.fromId = bld->id;
         msg.time = ai_Time_rec;
         msg.goodsOrder.item = (unsigned short)goods[sel];
-        msg.arg[1] = room->objId;
+        msg.goodsOrder.obj = room->objId;
         picked = 0;
         for (i = 0; i < 0x300 && picked < 6; i++)
           if (ai_Chars[i].selected != 0)
@@ -4883,8 +4883,8 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
         msg.fromId = bld->id;
         msg.time = ai_Time_rec;
         msg.goodsOrder.item = (unsigned short)goods[sel];
-        msg.arg[2] =
-            room->objId; /* the message 0x15 carries the room in arg[2], not in arg[1] as 0x14 */
+        msg.goodsOrder.room =
+            room->objId; /* the message 0x15 carries the room at 0x60 (room), not at 0x5c (obj) as 0x14 */
         picked = 0;
         for (i = 0; i < 0x300 && picked < 6; i++)
           if (ai_Chars[i].selected != 0)

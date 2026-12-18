@@ -8652,10 +8652,10 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 0, 0, 10);
-    m.car = c->objId;
-    m.dst[0] = 5;
-    m.u.s.cost = 0;
-    m.n = 100 - c->fill;
+    m.repair.car = c->objId;
+    m.repair.mode = 5;
+    m.repair.cost = 0;
+    m.repair.n = 100 - c->fill;
     price = gm_ItemPrice(c->id, 100) * 0.008f;
     n = 100 - c->fill;
     cm_SendMoveGoods(-1, owner->netId, ai_OwnPlayer, (int)(n * price));

@@ -3553,10 +3553,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             msg.fromId = bld->id;
             msg.time = ai_Time_rec;
             gm_AddTime(&msg.time, 0, 0, 10);
-            msg.car = c->objId;
-            msg.dst[0] = 4;
-            msg.u.s.cost = 1;
-            msg.n = 100 - c->fill;
+            msg.repair.car = c->objId;
+            msg.repair.mode = 4;
+            msg.repair.cost = 1;
+            msg.repair.n = 100 - c->fill;
             cm_SendLongMessage(&msg);
           }
         }
@@ -4575,9 +4575,9 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
       buf.msg.to = ai_Chars[ai_PlayerId].netId;
       buf.msg.fromId = ai_PlayerBuilding->id;
       buf.msg.flags = 1;
-      buf.msg.u.s.cost = price;
-      buf.msg.ch = ch->netId;
-      buf.msg.arg[0] = ord_RandomObjectId(ch);
+      buf.msg.beatUp.cost = price;
+      buf.msg.beatUp.ch = ch->netId;
+      buf.msg.beatUp.obj = ord_RandomObjectId(ch);
       cm_BeginGroup("beatup");
       cm_SendLongMessage(&buf.msg);
       cm_EndGroup("beatup");

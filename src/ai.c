@@ -1494,19 +1494,19 @@ void ai_CalcMeisterWache(AICHAR *ch) {
       msg.fromId = ch->bld->id;
       msg.time = ai_Time_rec;
       msg.flags = 2;
-      msg.arg[0] = sel->id;
-      msg.arg[1] = ch->bld->id;
-      msg.patrolRoll = util_Random(4) + 2;
+      msg.patrol.target = sel->id;
+      msg.patrol.bld = ch->bld->id;
+      msg.patrol.roll = util_Random(4) + 2;
       n = min(idle, 4);
       for (k = 0, c = 0; k < n && c < 768; c++) {
         if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
             ai_Chars[c].title && !ai_Chars[c].job && ai_Chars[c].scene &&
             ai_Chars[c].scene->group == ai_Chars[c].bld->id)
-          msg.arg[6 + k++] = ai_Chars[c].netId;
+          msg.patrol.guards[k++] = ai_Chars[c].netId;
       }
       for (; k < 4; k++)
-        msg.arg[6 + k] = -1;
-      if (msg.arg[6] == -1)
+        msg.patrol.guards[k] = -1;
+      if (msg.patrol.guards[0] == -1)
         return;
       cm_SendLongMessage(&msg);
       return;
@@ -4150,7 +4150,7 @@ void ai_UpdateStaff(AICHAR *ch) {
           msg.time = ai_Time_rec;
           msg.hireRows[0] = 1;
           gm_IsHomeType(ch->bld);
-          msg.amount[1] = -1;
+          msg.hireRoom = -1;
           msg.hireFlag = 1;
           msg.hireTitle = ai_BTypesPtr[ch->bld->type].title2;
           cm_SendLongMessage(&msg);
@@ -4516,7 +4516,7 @@ void ai_SendJobOrders(AIINFO *info) {
     msg.flags = 1;
     msg.goodsOrder.item = info->e->item;
     o = gm_BuildingMainObject(info->ch->bld);
-    msg.arg[1] = o->objId;
+    msg.goodsOrder.obj = o->objId;
     for (i = 0; info->z2 < total && i < 768; i++) {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == info->ch->bld &&
           ai_Chars[i].title && !ai_Chars[i].job && ai_Chars[i].scene &&
@@ -4555,13 +4555,13 @@ void ai_SendJobOrders(AIINFO *info) {
     msg.flags = 1;
     msg.goodsOrder.item = info->e->item;
     if (o) {
-      msg.arg[2] = o->objId;
+      msg.goodsOrder.room = o->objId;
     } else {
       o = gm_BuildingMainObject(info->ch->bld);
       if (o)
-        msg.arg[2] = o->objId;
+        msg.goodsOrder.room = o->objId;
       else
-        msg.arg[2] = -1;
+        msg.goodsOrder.room = -1;
     }
     for (i = 0; info->z2 < total && i < 768; i++) {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == info->ch->bld &&
@@ -5161,10 +5161,10 @@ void ai_UnloadCarts(AICHAR *ch) {
         gm_AddTime(&msg.time, 0, 0, 10);
         id = car->objId;
         fill = car->fill;
-        msg.dst[0] = 5;
-        msg.car = id;
-        msg.u.s.cost = 0;
-        msg.n = 100 - fill;
+        msg.repair.mode = 5;
+        msg.repair.car = id;
+        msg.repair.cost = 0;
+        msg.repair.n = 100 - fill;
         cm_SendLongMessage(&msg);
       }
     }
@@ -5314,10 +5314,10 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
         msg.flags = 1;
         msg.time = ai_Time_rec;
         gm_AddTime(&msg.time, 0, 0, 10);
-        msg.car = car->objId;
-        msg.dst[0] = 5;
-        msg.u.s.cost = 0;
-        msg.n = 100 - car->fill;
+        msg.repair.car = car->objId;
+        msg.repair.mode = 5;
+        msg.repair.cost = 0;
+        msg.repair.n = 100 - car->fill;
         cm_SendLongMessage(&msg);
         car = gm_QueryNext();
         continue;
@@ -5334,9 +5334,9 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
         if (ai_WorkLoad() > ai_WorkLimit())
           msg.deferTrade = 1;
         for (k = 0; k < 3; k++) {
-          msg.u.item[k] = 0;
+          msg.item[k] = 0;
           msg.dst[k] = -1;
-          msg.u.item[k + 3] = 0;
+          msg.item[k + 3] = 0;
           msg.dst[k + 3] = -1;
         }
         gm_StallGoodsList(car, &rec);
@@ -5473,7 +5473,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                         ai_OwnPlayer, 0);
                 cm_SendExSellObject(market->objId, b->objId, stA.item[i], v,
                                     ai_OwnPlayer, 0);
-                msg.u.item[nsell] = stA.item[i];
+                msg.item[nsell] = stA.item[i];
                 msg.dst[nsell] = ai_MarketBuilding->id;
                 nsell++;
                 sold = 1;
@@ -5509,7 +5509,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                         ai_OwnPlayer, 0);
                 cm_SendExSellObject(market->objId, b->objId, stB.item[i], v,
                                     ai_OwnPlayer, 0);
-                msg.u.item[nsell] = stB.item[i];
+                msg.item[nsell] = stB.item[i];
                 msg.dst[nsell] = ai_MarketBuilding->id;
                 nsell++;
                 sold = 1;
@@ -5535,7 +5535,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                       ai_arEntries[i].item, v, ai_OwnPlayer, 0);
               cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                   v, ai_OwnPlayer, 0);
-              msg.u.item[nsell] = ai_arEntries[i].item;
+              msg.item[nsell] = ai_arEntries[i].item;
               msg.dst[nsell] = ai_MarketBuilding->id;
               nsell++;
               ai_arEntries[i].sellAmount -= v;
@@ -5570,7 +5570,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                         ai_Slots[i].item, v, ai_OwnPlayer, 0);
                 cm_SendExSellObject(market->objId, b->objId, ai_Slots[i].item,
                                     v, ai_OwnPlayer, 0);
-                msg.u.item[nsell] = ai_Slots[i].item;
+                msg.item[nsell] = ai_Slots[i].item;
                 msg.dst[nsell] = ai_MarketBuilding->id;
                 nsell++;
                 ai_Slots[i].sellAmount -= v;
@@ -5585,7 +5585,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
             continue;
           n = gm_ListStock(market, ai_Slots[i].item);
           if (ai_Slots[i].bld) {
-            msg.u.item[nbuy + 3] = ai_Slots[i].item;
+            msg.item[nbuy + 3] = ai_Slots[i].item;
             msg.dst[nbuy + 3] = ai_Slots[i].bld->id;
             msg.amount[nbuy] = min(n, ai_Slots[i].make);
             nbuy++;
@@ -5596,13 +5596,13 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
         if (sold) {
           if (ch == ai_MasterLogged) {
             for (k = 0; k < 3; k++) {
-              if (msg.u.item[k])
-                sprintf(buf, "Verkauf von %s", ai_Goods[msg.u.item[k]].name);
+              if (msg.item[k])
+                sprintf(buf, "Verkauf von %s", ai_Goods[msg.item[k]].name);
             }
             for (k = 0; k < 3; k++) {
-              if (msg.u.item[k + 3])
+              if (msg.item[k + 3])
                 sprintf(buf, "Einkauf von %li Einheiten %s", msg.amount[k],
-                        ai_Goods[msg.u.item[k + 3]].name);
+                        ai_Goods[msg.item[k + 3]].name);
             }
           }
           n = msg.dst[0];
@@ -5725,10 +5725,10 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
         msg.flags = 1;
         msg.time = ai_Time_rec;
         gm_AddTime(&msg.time, 0, 0, 10);
-        msg.car = car->objId;
-        msg.dst[0] = 5;
-        msg.u.s.cost = 0;
-        msg.n = 100 - car->fill;
+        msg.repair.car = car->objId;
+        msg.repair.mode = 5;
+        msg.repair.cost = 0;
+        msg.repair.n = 100 - car->fill;
         cm_SendLongMessage(&msg);
         car = gm_QueryNext();
         continue;
@@ -5745,9 +5745,9 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
         if (ai_WorkLoad() > ai_WorkLimit())
           msg.deferTrade = 1;
         for (k = 0; k < 3; k++) {
-          msg.u.item[k] = 0;
+          msg.item[k] = 0;
           msg.dst[k] = -1;
-          msg.u.item[k + 3] = 0;
+          msg.item[k + 3] = 0;
           msg.dst[k + 3] = -1;
         }
         gm_StallGoodsList(car, &rec);
@@ -5884,7 +5884,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
                         ai_OwnPlayer, 0);
                 cm_SendExSellObject(market->objId, b->objId, stA.item[i], n,
                                     ai_OwnPlayer, 0);
-                msg.u.item[nsell] = stA.item[i];
+                msg.item[nsell] = stA.item[i];
                 msg.dst[nsell] = ai_MarketBuilding->id;
                 nsell++;
                 sold = 1;
@@ -5911,7 +5911,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
                       ai_arEntries[i].item, n, ai_OwnPlayer, 0);
               cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                   n, ai_OwnPlayer, 0);
-              msg.u.item[nsell] = ai_arEntries[i].item;
+              msg.item[nsell] = ai_arEntries[i].item;
               msg.dst[nsell] = ai_MarketBuilding->id;
               nsell++;
               ai_arEntries[i].sellAmount -= n;
@@ -5948,7 +5948,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
                         ai_Slots[i].item, n, ai_OwnPlayer, 0);
                 cm_SendExSellObject(market->objId, b->objId, ai_Slots[i].item,
                                     n, ai_OwnPlayer, 0);
-                msg.u.item[nsell] = ai_Slots[i].item;
+                msg.item[nsell] = ai_Slots[i].item;
                 msg.dst[nsell] = ai_MarketBuilding->id;
                 nsell++;
                 ai_Slots[i].sellAmount -= n;
@@ -5963,7 +5963,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
             continue;
           n = gm_ListStock(market, ai_Slots[i].item);
           if (ai_Slots[i].bld) {
-            msg.u.item[nbuy + 3] = ai_Slots[i].item;
+            msg.item[nbuy + 3] = ai_Slots[i].item;
             msg.dst[nbuy + 3] = ai_Slots[i].bld->id;
             msg.amount[nbuy] = min(n, ai_Slots[i].make);
             nbuy++;
@@ -5974,13 +5974,13 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
         if (sold) {
           if (ch == ai_MasterLogged) {
             for (k = 0; k < 3; k++) {
-              if (msg.u.item[k])
-                sprintf(buf, "Verkauf von %s", ai_Goods[msg.u.item[k]].name);
+              if (msg.item[k])
+                sprintf(buf, "Verkauf von %s", ai_Goods[msg.item[k]].name);
             }
             for (k = 0; k < 3; k++) {
-              if (msg.u.item[k + 3])
+              if (msg.item[k + 3])
                 sprintf(buf, "Einkauf von %li Einheiten %s", msg.amount[k],
-                        ai_Goods[msg.u.item[k + 3]].name);
+                        ai_Goods[msg.item[k + 3]].name);
             }
           }
           n = msg.dst[0];
@@ -6039,19 +6039,19 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
             msg.flags = 1;
             msg.time = ai_Time_rec;
             gm_AddTime(&msg.time, 0, 0, 10);
-            msg.car = car->objId;
-            msg.dst[0] = 5;
-            msg.u.s.cost = 0;
-            msg.n = 100 - car->fill;
+            msg.repair.car = car->objId;
+            msg.repair.mode = 5;
+            msg.repair.cost = 0;
+            msg.repair.n = 100 - car->fill;
             cm_SendLongMessage(&msg);
         } else {
             memset(&msg, 0, sizeof(msg));
             if (ai_WorkLoad() > ai_WorkLimit())
                 msg.deferTrade = 1;
             for (i = 0; i < 3; i++) {
-                msg.u.item[i] = 0;
+                msg.item[i] = 0;
                 msg.dst[i] = -1;
-                msg.u.item[i + 3] = 0;
+                msg.item[i + 3] = 0;
                 msg.dst[i + 3] = -1;
             }
             gm_StallGoodsList(car, &rec);
@@ -6083,7 +6083,7 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
             i = 0;
             if (ai_Slots[0].item) {
                 amt = gm_ListStock(market, ai_Slots[0].item);
-                msg.u.item[3] = ai_Slots[0].item;
+                msg.item[3] = ai_Slots[0].item;
                 msg.dst[3] = ai_Slots[0].bld->id;
                 if (amt >= ai_Slots[0].buyAmount)
                     amt = ai_Slots[0].buyAmount;
@@ -6098,7 +6098,7 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
                     amt = gm_ListStock(market, sl->item);
                     bl = sl->bld;
                     if (bl) {
-                        msg.u.item[nB + 3] = sl->item;
+                        msg.item[nB + 3] = sl->item;
                         msg.dst[nB + 3] = bl->id;
                         n = min(amt, sl->buyAmount);
                         msg.amount[nB] = n;
@@ -6133,7 +6133,7 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
                                     min(amt, ai_arEntries[i].buyAmount), ai_OwnPlayer, 0);
                             cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                                  min(amt, ai_arEntries[i].buyAmount), ai_OwnPlayer, 0);
-                            msg.u.item[nA] = ai_arEntries[i].item;
+                            msg.item[nA] = ai_arEntries[i].item;
                             msg.dst[nA] = ai_arEntries[i].bld->id;
                             nA++;
                             rec.item[m] = ai_arEntries[i].item;
@@ -6193,19 +6193,19 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
       msg.flags = 1;
       msg.time = ai_Time_rec;
       gm_AddTime(&msg.time, 0, 0, 10);
-      msg.car = car->objId;
-      msg.dst[0] = 5;
-      msg.u.s.cost = 0;
-      msg.n = 100 - car->fill;
+      msg.repair.car = car->objId;
+      msg.repair.mode = 5;
+      msg.repair.cost = 0;
+      msg.repair.n = 100 - car->fill;
       cm_SendLongMessage(&msg);
     } else {
       memset(&msg, 0, sizeof(msg));
       if (ai_WorkLoad() > ai_WorkLimit())
         msg.deferTrade = 1;
       for (i = 0; i < 3; i++) {
-        msg.u.item[i] = 0;
+        msg.item[i] = 0;
         msg.dst[i] = -1;
-        msg.u.item[i + 3] = 0;
+        msg.item[i + 3] = 0;
         msg.dst[i + 3] = -1;
       }
       gm_StallGoodsList(car, &rec);
@@ -6243,7 +6243,7 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
               min(amt, ai_arEntries[0].buyAmount), ai_OwnPlayer, 0);
       cm_SendExSellObject(market->objId, b->objId, ai_arEntries[0].item,
                           min(amt, ai_arEntries[0].buyAmount), ai_OwnPlayer, 0);
-      msg.u.item[nA] = ai_arEntries[0].item;
+      msg.item[nA] = ai_arEntries[0].item;
       msg.dst[nA] = ai_arEntries[0].bld->id;
       nA++;
       rec.item[0] = ai_arEntries[0].item;
@@ -6259,7 +6259,7 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
               cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                   min(amt, ai_arEntries[i].buyAmount),
                                   ai_OwnPlayer, 0);
-              msg.u.item[nA] = ai_arEntries[i].item;
+              msg.item[nA] = ai_arEntries[i].item;
               msg.dst[nA] = ai_arEntries[i].bld->id;
               nA++;
               rec.item[m] = ai_arEntries[i].item;
@@ -6275,7 +6275,7 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
           amt = gm_ListStock(market, sl->item);
           bl = sl->bld;
           if (bl) {
-            msg.u.item[nB + 3] = sl->item;
+            msg.item[nB + 3] = sl->item;
             msg.dst[nB + 3] = bl->id;
             n = min(amt, sl->buyAmount);
             msg.amount[nB] = n;

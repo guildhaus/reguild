@@ -2036,9 +2036,9 @@ int ai_ExecuteBeatUp(AICHAR *p, AIARG *s1, AIARG *s2) {
   else
     msg.fromId = -1;
   msg.flags = 1;
-  msg.u.s.cost = s1->arg2;
-  msg.ch = c->netId;
-  msg.arg[0] = ord_RandomObjectId(c);
+  msg.beatUp.cost = s1->arg2;
+  msg.beatUp.ch = c->netId;
+  msg.beatUp.obj = ord_RandomObjectId(c);
   ai_Actions[0x18].w3[0].w = ai_Actions[0x18].w1[0].w * s1->fvalue;
   ai_Actions[0x18].w3[1].w = ai_Actions[0x18].w1[1].w * s1->fvalue;
   ai_Actions[0x18].w3[2].w = ai_Actions[0x18].w1[2].w * s1->fvalue;

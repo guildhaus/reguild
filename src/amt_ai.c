@@ -664,7 +664,7 @@ int ai_ExecBuildBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
     else
       sprintf(path, "%sgebaeude/*%s.ogr", ai_aDataPathname, name);
     if (vfs_GetPath(path, vfs_Root, vfs_Root, found) != 0) {
-      sprintf(m.buildPath, "%s", path);
+      sprintf(m.build.path, "%s", path);
       ok = 1;
       break;
     }
@@ -681,12 +681,12 @@ int ai_ExecBuildBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.fromId = p->netId;
   m.type = HE_GEBAEUDE_BAUEN;
   m.time = ai_Time_rec;
-  m.arg[0] = p->netId;
+  m.build.owner = p->netId;
   m.flags = 2;
-  m.arg[1] = s1->ref;
-  m.arg[2] = gm_BuildingKindCost(p, s1->ref);
-  ai_ObjectPosition(&m.buildPos.v, plot);
-  ai_ObjectAngle(m.buildRot, plot);
+  m.build.kind = s1->ref;
+  m.build.cost = gm_BuildingKindCost(p, s1->ref);
+  ai_ObjectPosition(&m.build.pos.v, plot);
+  ai_ObjectAngle(m.build.rot, plot);
   cm_SendLongMessage(&m);
   return 1;
 }
