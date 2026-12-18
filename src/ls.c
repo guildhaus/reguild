@@ -2564,7 +2564,7 @@ int ls_ReceiveGame(void) {
     LS_LOADFAIL
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == AICHAR_PLAYER)
-      ai_Chars[i].kind = 5;
+      ai_Chars[i].kind = AICHAR_COMPUTER;
   }
   if (ls_ReadPlayerSlots(h) == 0)
     LS_LOADFAIL

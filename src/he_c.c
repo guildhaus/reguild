@@ -8574,7 +8574,7 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
   case 0:
     if (ai_GameState == 0)
       return;
-    ai_Chars[ev->chr].kind = 5;
+    ai_Chars[ev->chr].kind = AICHAR_COMPUTER;
     ev->stage++;
     return;
   case 1:
@@ -8605,7 +8605,7 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
     ev->end.min = util_Random(0x3c);
     return;
   case 2:
-    ai_Chars[ev->chr].kind = 6;
+    ai_Chars[ev->chr].kind = AICHAR_PLAYER;
     /* fall through */
   case -2:
   case -1:

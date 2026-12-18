@@ -3894,7 +3894,7 @@ void main_ReplaceFigure(unsigned p) {
       }
       e++;
     } while ((int)e < (int)(he_Evts + 0x400));
-    ch->kind = 5;
+    ch->kind = AICHAR_COMPUTER;
     if (ch->sex == 0) {
       strcpy(ch->name, txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)]);
     } else {
