@@ -789,7 +789,7 @@ void he_RunPlunder(AIJOB *e) {
       worth = gm_ConvertMoney(gm_GetWorth(idx), ai_OwnPlayer);
       p->plunderVictims[p->plunderAt] = idx;
       if (worth > price && !(ai_Chars[idx].flags1cc & 1)) {
-        if (ai_Chars[idx].kind == 6 || ai_Chars[idx].kind == 7) {
+        if (ai_Chars[idx].kind == AICHAR_PLAYER || ai_Chars[idx].kind == AICHAR_NETPLAYER) {
           msg.type = HE_PAKT_ANGEBOT;
           msg.to = ai_Chars[idx].netId;
           msg.fromId = ai_Chars[idx].netId;
@@ -1087,7 +1087,7 @@ void he_RunMasterWork(AIJOB *e) {
                      p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       }
       strcat(text, what);
-      if (ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) {
+      if (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) {
         if (master == 0 || !(master->flags1b4 & 1))
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
                                  bld->id, -1, 0, voice);
@@ -1103,7 +1103,7 @@ void he_RunMasterWork(AIJOB *e) {
                    TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 27, bld);
         strcpy(voice, "_NACHRICHTEN_FRIEDHOF_01");
       }
-      if (ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) {
+      if (ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) {
         if (master == 0 || !(master->flags1b4 & 1))
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
                                  bld->id, -1, 0, voice);
@@ -1211,7 +1211,7 @@ void he_RunGraveCare(AIJOB *e) {
       master = gm_FindCharacterByMaster(bld);
       txt_Format(text, TXT_MN_GRABPFLEGE_EVENT_ENDE,
                  TXT_MN_GRABPFLEGE_UEBERSCHRIFT, w->id, bld);
-      if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
+      if ((ai_Chars[e->chr].kind == AICHAR_PLAYER || ai_Chars[e->chr].kind == AICHAR_NETPLAYER) &&
           (master == 0 || !(master->flags1b4 & 1)))
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
                                bld->id, -1, 0, "_NACHRICHTEN_FRIEDHOF_02");
@@ -1565,7 +1565,7 @@ void he_SpreadMeetingDisease(AIBLD *b, int radiusKind, int kind, int group) {
       if (v != 0) {
         if (mode == 3)
           he_CharIllness(0, ch, owner, rec, v, f);
-        else if (mode == 1 && (ch->kind == 6 || ch->kind == 7)) {
+        else if (mode == 1 && (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)) {
           txt_Format(text, TXT_NEV_SPIELER_KRANK,
                      v + TXT_NEV_ARBEITER_KRANK_TOD);
           he_ShowNews(ch->netId, -1, text, 0, 0x5f7, "");
@@ -1709,7 +1709,7 @@ void he_AnswerGraveLease(AIJOB *e) {
                       l->graveLeasePrice);
   if (per == &ai_Chars[bld->owner])
     return;
-  if (ai_Chars[bld->owner].kind != 6 && ai_Chars[bld->owner].kind != 7)
+  if (ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER)
     return;
   n = (int)((float)l->graveLeasePrice * gv_SaleShares[l->graveSize]);
   ai_ShowGraveOrderExtended(&ai_Chars[bld->owner], per, (int)bld, l->graveSize,

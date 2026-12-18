@@ -1398,7 +1398,7 @@ void he_TopUpCharMoney(void) {
     level = (ai_Difficulty * 5 + 0x14) * 0x640;
     n = 0;
     for (i = 0; i < 768; i++) {
-      if (ai_Chars[i].kind == 5) {
+      if (ai_Chars[i].kind == AICHAR_COMPUTER) {
         have = gm_GetGoodsValue(&ai_Chars[i]);
         if (have < level) {
           slot = cm_SendMoveGoods(ai_Chars[i].netId, -1, ai_OwnPlayer,
@@ -2104,7 +2104,7 @@ void he_InnReport(void) {
     if (owner != 0xffff && (b->flags5a & 1) == 0) {
       none = 0;
       noneW = 0;
-      if ((ai_Chars[owner].kind == 6 || ai_Chars[owner].kind == 7) &&
+      if ((ai_Chars[owner].kind == AICHAR_PLAYER || ai_Chars[owner].kind == AICHAR_NETPLAYER) &&
           b->inn.guests > 0) {
         served = b->inn.served;
         guests = b->inn.guests;
@@ -2289,7 +2289,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     m.flags = 2;
     m.arg[0] = c->netId;
     cm_SendLongMessage(&m);
-    if (boss->kind != 6 && boss->kind != 7)
+    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
       return;
     if (quiet != 0)
       return;
@@ -2315,14 +2315,14 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Unfall");
-    if (boss->kind != 6 && boss->kind != 7)
+    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
       return;
     txt_Format(buf, TXT_NEV_ARBEITER_UNFALL_GEHT, c->id, bld);
     he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x60a, bld->id, -1, 0,
                            "_NACHRICHTEN_HS_61");
     return;
   }
-  if (boss->kind != 6 && boss->kind != 7)
+  if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
     return;
   if (c->kind == 0x14) {
     txt_Format(buf, TXT_NEV_GEHILFE_UNFALL, c->id, bld);
@@ -2348,7 +2348,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
   float half;
 
   if (value <= 0.0f) {
-    if (boss->kind == 6 || boss->kind == 7) {
+    if (boss->kind == AICHAR_PLAYER || boss->kind == AICHAR_NETPLAYER) {
       txt_Format(buf, TXT_NEV_ARBEITER_KRANK_TOD, c->id, bld);
       he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1,
                              0, 0);
@@ -2376,14 +2376,14 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Unfall");
-    if (boss->kind != 6 && boss->kind != 7)
+    if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
       return;
     txt_Format(buf, TXT_NEV_ARBEITER_KRANK_GEHT, c->id, bld, disease + TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
     he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1, 0,
                            0);
     return;
   }
-  if (boss->kind != 6 && boss->kind != 7)
+  if (boss->kind != AICHAR_PLAYER && boss->kind != AICHAR_NETPLAYER)
     return;
   txt_Format(buf, TXT_NEV_ARBEITER_KRANK, c->id, bld, disease + TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
   he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x5ed, bld->id, -1, 0,

@@ -621,7 +621,7 @@ int ai_ShowAmountRows(int win, int kind, AMOUNTCFG *filter, int n,
       d2_SetObjEnabled(row->ctl[1], 1);
       d2_Objs_ptr[row->ctl[1]].interactive = 1;
     }
-    if (viewer != 0 && viewer->kind == 6 && row->rec->partner == viewer->netId)
+    if (viewer != 0 && viewer->kind == AICHAR_PLAYER && row->rec->partner == viewer->netId)
       d2_WinOpenPic(d2_Pics[0x5da].w + left, y, 0x6d3, d2_LastWindow);
     if (filter == 0 ||
         ai_PassesPartnerFilter(ai_PlayerId, row->rec->id, filter, 0) != 0) {
@@ -753,7 +753,7 @@ int ai_ShowOfficeRows(int win, int kind, AMOUNTCFG *filter, int n,
         d2_SetObjEnabled(rows[i].ctl[1], 1);
         d2_Objs_ptr[rows[i].ctl[1]].interactive = 1;
       }
-      if (viewer != 0 && viewer->kind == 6 &&
+      if (viewer != 0 && viewer->kind == AICHAR_PLAYER &&
           rows[i].rec->partner == viewer->netId)
         d2_WinOpenPic(d2_Pics[0x5da].w + left, y, 0x6d3, d2_LastWindow);
       if (filter == 0 || ai_PassesPartnerFilter(ai_PlayerId, rows[i].rec->id,
@@ -1021,7 +1021,7 @@ struct AICHAR *ai_SpecialAmountListWindow(int kind, AMOUNTCFG *filter,
         n = 0;
         for (i = 0; i < 0x300 && n < 8; i++) {
           c = &ai_Chars[i];
-          if (c->kind == 6 || c->kind == 7 || c->kind == 5)
+          if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER)
             rows[n++].rec = c;
         }
       } else if (kind > 0 && kind < 7) {
@@ -2046,8 +2046,8 @@ void ai_AmountLikingRows(AICHAR *me, unsigned count, int *rows) {
   for (; count > 0; count--) {
     chr = (AICHAR *)*rows;
     if (chr != 0 && chr->id != 0xffff && rows[2] != -1) {
-      if ((me->kind == 6 || me->kind == 7) &&
-          (chr->kind == 6 || chr->kind == 7))
+      if ((me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) &&
+          (chr->kind == AICHAR_PLAYER || chr->kind == AICHAR_NETPLAYER))
         d2_SetObjValue(rows[2], 0, 100, 0);
       else
         d2_SetObjValue(rows[2], 0, 100, (int)gm_Liking(me->id, chr->id, 1));
@@ -3394,8 +3394,8 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
       if (ai_Chars[id].kind != 0)
         goto reject;
     }
-    if ((cfg->mode & 0x100) && ai_Chars[id].kind != 6 &&
-        ai_Chars[id].kind != 7 && ai_Chars[id].kind != 5 &&
+    if ((cfg->mode & 0x100) && ai_Chars[id].kind != AICHAR_PLAYER &&
+        ai_Chars[id].kind != AICHAR_NETPLAYER && ai_Chars[id].kind != AICHAR_COMPUTER &&
         ai_Chars[id].officeKind == 0 && ai_Chars[id].secondOffice == 0)
       goto reject;
     if ((cfg->mode & 0x200) && gm_IsUnderAge(id) == 0)
@@ -3405,11 +3405,11 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
     mask = cfg->mode;
     if ((mask & 0x2000) && ai_Chars[id].scene != 0)
       goto reject;
-    if ((mask & 0x4000) && (ai_Chars[id].kind == 6 || ai_Chars[id].kind == 7 ||
-                            ai_Chars[id].kind == 5))
+    if ((mask & 0x4000) && (ai_Chars[id].kind == AICHAR_PLAYER || ai_Chars[id].kind == AICHAR_NETPLAYER ||
+                            ai_Chars[id].kind == AICHAR_COMPUTER))
       goto reject;
-    if ((mask & 0x8000) && ai_Chars[id].kind != 6 && ai_Chars[id].kind != 7 &&
-        ai_Chars[id].kind != 5)
+    if ((mask & 0x8000) && ai_Chars[id].kind != AICHAR_PLAYER && ai_Chars[id].kind != AICHAR_NETPLAYER &&
+        ai_Chars[id].kind != AICHAR_COMPUTER)
       goto reject;
     if ((mask & 0x800) && ai_Chars[id].officeKind == 0 &&
         ai_Chars[id].secondOffice == 0)
@@ -3428,9 +3428,9 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
   if (mask & PF_ONE_OF) {
     any = 0;
     any |= (mask & PF_KIND67) &&
-           (ai_Chars[id].kind == 6 || ai_Chars[id].kind == 7);
-    any |= (mask & PF_KIND5) && ai_Chars[id].kind == 5;
-    any |= (mask & PF_SERVANT) && ai_Chars[id].kind != 5 &&
+           (ai_Chars[id].kind == AICHAR_PLAYER || ai_Chars[id].kind == AICHAR_NETPLAYER);
+    any |= (mask & PF_KIND5) && ai_Chars[id].kind == AICHAR_COMPUTER;
+    any |= (mask & PF_SERVANT) && ai_Chars[id].kind != AICHAR_COMPUTER &&
            ai_WorksForMaster(&ai_Chars[id]);
     if (!(((cfg->mode & PF_KIND0) && ai_Chars[id].kind == 0) | any))
       goto reject;
@@ -4890,7 +4890,7 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
       break;
     }
   }
-  if (ch->kind != 6) {
+  if (ch->kind != AICHAR_PLAYER) {
     if (ev != 0)
       return 0x20;
     p = gm_FindChar(m->target);
@@ -5651,7 +5651,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
   int slot;
 
   ret = 2;
-  if (ch->kind != 6 && ch->kind != 7) {
+  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
     if (ch->money < 2)
       return 0;
     heal = abs(ch->v024) / 2;
@@ -5728,7 +5728,7 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
 
   none = -1;
   done = 0;
-  if (ch->kind != 6 && ch->kind != 7) {
+  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
     if (ch->money < 8)
       return 0x22;
     worth = (float)gm_GetWorth(ch->id);
@@ -5822,7 +5822,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
 
   if (me == 0 || victim == 0)
     return 0;
-  if (me->kind != 6 && me->kind != 7)
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER)
     return 0;
   held = gv_HeldCrimeIdsOf(victim->netId, crimes, me->id);
   win = d2_OpenForm(0, 0, "privillegien\\erpressung2");
@@ -5907,7 +5907,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
   char warn[0x200];
   LCAMOUNTROW rows[0x20];
 
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6089,7 +6089,7 @@ int ai_BlackmailContact(AICHAR *me, ORDMSG *m) {
   AMOUNTCFG cfg;
 
   ret = 2;
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6188,7 +6188,7 @@ int ai_IntimidateContact(AICHAR *me, ORDMSG *m) {
   AICHAR *victim;
 
   ret = 0;
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     victim = gm_FindChar(m->target);
     if (victim == 0)
       return 0x60;
@@ -6252,7 +6252,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
     flag = 0x100000;
   else
     return 0x60;
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     AIDEC rec;
 
     if (me->money < 2)
@@ -6265,7 +6265,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -2);
     cm_SendSetField(owner->netId, 0x1c8, 4, flag, 0);
   }
-  if (me->kind == 6) {
+  if (me->kind == AICHAR_PLAYER) {
     int base = 0;
     int apply = 1;
     int ctrl2 = -1;
@@ -6389,7 +6389,7 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
   }
   if (amt_GetKind(officeKind, &ownerKind) == 0)
     return 0x60;
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     AMTKIND kind;
     AMTREC office;
 
@@ -6483,7 +6483,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
   }
   gm_CharacterWages(owner->id, 0, &wages);
   sum = (int)(wages.amount * ((float)(util_Random(0xb0) + 0x19) * 0.005f));
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if (me->money < 4)
       return 0x20;
     cm_SendMoveGoodsUnchecked(me->netId, -1, 0, sum);
@@ -6594,7 +6594,7 @@ int ai_BewitchOrder(AICHAR *me, ORDMSG *m) {
   int n;
 
   ret = 0;
-  if (me->kind == 6 || me->kind == 7) {
+  if (me->kind == AICHAR_PLAYER || me->kind == AICHAR_NETPLAYER) {
     memset(&cfg, 0, sizeof(cfg));
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -6642,7 +6642,7 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
   int ret;
 
   ret = 2;
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     if (me->money < 4)
       return 0x20;
     memset(&msg, 0, sizeof(msg));
@@ -6722,7 +6722,7 @@ int ai_SwapSeats(AICHAR *requester, AICHAR *b, AICHAR *c) {
 
   h = amt_SendOfficeSwap(requester, b, c);
   if (h != -1) {
-    if (requester->kind == 6) {
+    if (requester->kind == AICHAR_PLAYER) {
       while (cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
       return cm_GetSlotState(h) != CM_SLOT_REFUSED;
@@ -6786,7 +6786,7 @@ int ai_SeatSwapWindow(AICHAR *me, ORDMSG *m) {
       n--;
     }
   }
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     if (me->money < 6 || n > 0)
       return 0x20;
     return ai_SwapSeats(me, second, first) ? 0x10 : 0x20;
@@ -6851,7 +6851,7 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
   AICHAR *b;
   int t;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     int r1, r2, o1, o2;
     /* clang-format off */
     int price = 0;      /* @original: the initializer (no code) moves VC6's first-reference tie key so that
@@ -6877,12 +6877,12 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
     cm_SendRelations(b->netId, a->netId, r2 - o2 - 0x7f, 1);
     cm_SendMoveGoods(-1, me->netId, ai_OwnPlayer, price);
     cm_SendMoneyDelta(me->netId, -4);
-    if (a->kind == 6 || a->kind == 7) {
+    if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, b->id,
                  b->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
     }
-    if (b->kind == 6 || b->kind == 7) {
+    if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, a->id,
                  a->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
@@ -6929,13 +6929,13 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
           cm_SendMoneyDelta(me->netId, -4);
           txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_JA, a->id, b->id);
           sv_MessageBox((intptr_t)text, 0);
-          if (a->kind == 6 || a->kind == 7) {
+          if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
                        b->id, b->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5fb,
                         "_NACHRICHTEN_HS_20");
           }
-          if (b->kind == 6 || b->kind == 7) {
+          if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
                        a->id, a->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5fb,
@@ -6975,7 +6975,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
   int t;
   int h;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if (me->money < 2)
       return 0x20;
     if (me->flags1c8 & LC_POWER_HEARING)
@@ -6986,7 +6986,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -2);
     cm_SendMoneyDelta(target->netId, -3);
     cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
-    if (target->kind == 6 || target->kind == 7) {
+    if (target->kind == AICHAR_PLAYER || target->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id, 3);
       he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
                   "_NACHRICHTEN_HS_20");
@@ -7029,7 +7029,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
           txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_JA, target->id,
                      target->id, 3, target->id, 3);
           sv_MessageBox((intptr_t)text, 0);
-          if (target->kind == 6 || target->kind == 7) {
+          if (target->kind == AICHAR_PLAYER || target->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id,
                        3);
             he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
@@ -7080,7 +7080,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
   int i;
   int n;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if (me->money < 5)
       return 0x20;
     /* @original the AI branch tests the bit as a signed int (0x80 in cl, test byte ptr [..],cl); the
@@ -7102,7 +7102,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
       return 0x60;
     cm_SendMoneyDelta(me->netId, -5);
     cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
-    if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
+    if (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_NETPLAYER) {
       txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
                  me->id, bld, target->id);
       he_ShowNews(bld->owner, bld->owner, news, 0, 0x5fb, "_NACHRICHTEN_HS_20");
@@ -7165,7 +7165,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
             }
           }
           if (worker != 0) {
-            if (owner->kind == 6 || owner->kind == 7) {
+            if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
               txt_Format(news,
                          TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
                          me->id, bld, worker->id);
@@ -7209,7 +7209,7 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
   int r2;
   int t;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     r1 = util_Random(0x28) + 0xf;
     r2 = util_Random(0x28) + 0xf;
     if (me->money < 3)
@@ -7223,12 +7223,12 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
     cm_SendRelations(a->netId, b->netId, r1, 1);
     cm_SendRelations(b->netId, a->netId, r2, 1);
     cm_SendMoneyDelta(me->netId, -3);
-    if (a->kind == 6 || a->kind == 7) {
+    if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, b->id,
                  me->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, "");
     }
-    if (b->kind == 6 || b->kind == 7) {
+    if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, a->id,
                  me->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, "");
@@ -7269,12 +7269,12 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
           txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_JA, a->id,
                      b->id);
           sv_MessageBox((intptr_t)text, 0);
-          if (a->kind == 6 || a->kind == 7) {
+          if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
                        b->id, me->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, 0);
           }
-          if (b->kind == 6 || b->kind == 7) {
+          if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
                        a->id, me->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, 0);
@@ -7313,7 +7313,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
   AICHAR *c;
   char text[0x100];
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     int faith;
     unsigned char skill;
 
@@ -7328,7 +7328,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -6);
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
-      if (c->id != 0xffff && c->kind < 0xa && c->kind != 6 && c->kind != 7 &&
+      if (c->id != 0xffff && c->kind < 0xa && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER &&
           c->faith != me->faith &&
           skill > (int)(util_Random(0x7e) + c->skills[4])) {
         cm_BeginFieldBlock(c, c->netId);
@@ -7407,13 +7407,13 @@ int ai_PenanceWindow(AICHAR *me, ORDMSG *m) {
   int n;
   int done;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if (m->amount < 1 || m->amount > 9 || m->amount > me->money)
       return 0x60;
     gv_RetireCrimesOf(me->netId, m->amount);
     cm_SendMoneyDelta(me->netId, -m->amount);
   }
-  if (me->kind == 6) {
+  if (me->kind == AICHAR_PLAYER) {
     done = 0;
     win = d2_OpenForm(0, 0, "privillegien\\abbitte");
     d2_SetPointerSprite(0, 0);
@@ -7518,12 +7518,12 @@ void ai_Miracle(AICHAR *me, int which) {
           cm_BeginFieldBlock(c, c->netId);
           cm_AddFieldDelta(4, 1, 0x24, &v);
           cm_SendFieldDeltas();
-          if (c->kind == 6 || c->kind == 7)
+          if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
             he_ShowNews(c->netId, -1, healed, 1, 0x601, 0);
-        } else if (c->kind == 6 || c->kind == 7) {
+        } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
           he_ShowNews(c->netId, -1, unhealed, 1, 0x601, 0);
         }
-      } else if (c->kind == 6 || c->kind == 7) {
+      } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
         he_ShowNews(c->netId, -1, title, 1, 0x601, 0);
       }
     }
@@ -7610,7 +7610,7 @@ void ai_Miracle(AICHAR *me, int which) {
       if (n >= 8)
         break;
       c = &ai_Chars[i];
-      if (c->kind == 6 || c->kind == 7 || c->kind == 5)
+      if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER)
         chars[n++] = c;
     }
     c = chars[0];
@@ -7637,7 +7637,7 @@ void ai_Miracle(AICHAR *me, int which) {
   }
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
-    if (c->kind == 6 || c->kind == 7)
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
       he_ShowNews(c->netId, -1, title, 1, 0x5fe, 0);
   }
 }
@@ -7656,14 +7656,14 @@ int ai_MiracleWindow(void *chp, ORDMSG *m) {
 
   ch = chp;
 
-  if (ch->kind != 6 && ch->kind != 7) {
+  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER) {
     if (ch->money < 4)
       return 0x20;
     cm_SendMoneyDelta(ch->netId, 0xfffffffc);
     ai_Miracle(ch, util_Random(6));
     return 0x10;
   }
-  if (ch->kind == 6) {
+  if (ch->kind == AICHAR_PLAYER) {
     ret = 0;
     win = d2_OpenForm(0, 0, "privillegien\\wunder");
     d2_SetPointerSprite(0, 0);
@@ -7725,7 +7725,7 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
      The exe's copy is byte without it. */
   if (0) cost = 0;
 #endif
-  if (me->kind == 6) {
+  if (me->kind == AICHAR_PLAYER) {
     ret = 0;
     ai_CampaignStep(9, 0, 0, 0);
     win = d2_OpenForm(0, 0, "privillegien\\CHOOSEPROFESSION2");

@@ -1203,7 +1203,7 @@ int ai_HasQuicksavePlayer(void) {
   else {
     p = ai_Chars;
     do {
-      if (p->health > 0 && (p->kind == 6 || p->kind == 7) && p->partyId != -1)
+      if (p->health > 0 && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER) && p->partyId != -1)
         return 0;
       p++;
     } while ((intptr_t)&p->kind < (intptr_t)&ai_Chars[0x300].kind);
@@ -1289,7 +1289,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
   ai_NumPlayers = 0;
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
-    if (c->id != 0xffff && (c->kind == 6 || c->kind == 7))
+    if (c->id != 0xffff && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER))
       ai_NumPlayers++;
   }
   strcpy(ls_stPathSave.path, name);

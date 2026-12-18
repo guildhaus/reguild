@@ -777,7 +777,7 @@ int ai_CondPlayerHoldsNoBuilding(AICHAR *c, G13TYPE *t) {
   AIBLD *b;
 
   for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
-    if (b->owner != 0xffff && ai_Chars[b->owner].kind == 5)
+    if (b->owner != 0xffff && ai_Chars[b->owner].kind == AICHAR_COMPUTER)
       return 0;
   }
   return 1;
@@ -934,7 +934,7 @@ void ai_PlayerShare(int k, G13STAT *s) {
   n = 0;
   for (; b != 0; b = gm_BuildNext(), n++) {
     w = b->owner;
-    if (w != 0xffff && (ai_Chars[w].kind == 6 || ai_Chars[w].kind == 7))
+    if (w != 0xffff && (ai_Chars[w].kind == AICHAR_PLAYER || ai_Chars[w].kind == AICHAR_NETPLAYER))
       same++;
   }
   s->same = same;

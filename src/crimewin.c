@@ -1283,7 +1283,7 @@ void ai_KidnapContact(AIBLD *building, AIOBJ *room) {
   if (bld->victimId != -1) {
     ch = gm_FindChar(bld->victimId);
     if (ch != 0) {
-      if (ch->scene == 0 && ch->kind != 6 && ch->kind != 7)
+      if (ch->scene == 0 && ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER)
         cell = gm_CreateCharModel(ch, d3_CurrentScene, 0, 0, 0,
                                   "dummy_EINGANG_ZELLE");
       if (ch->scene != 0 && ch->scene->scriptGroup != rm->objId)

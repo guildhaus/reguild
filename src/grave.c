@@ -758,7 +758,7 @@ int gv_ReserveGrave(GVORDER *m) {
                    ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood,
                    (int)(m->price * gv_SaleShares[m->size]));
       owner = &ai_Chars[bld->owner];
-      if (c != owner && ai_Chars[bld->owner].kind == 6)
+      if (c != owner && ai_Chars[bld->owner].kind == AICHAR_PLAYER)
         ai_NotifySale(owner, c, (int)bld, m->size, m->price,
                       (int)(m->price * gv_SaleShares[m->size]));
     }
@@ -1592,7 +1592,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
       if (c == pl) {
         h = gv_OrderExtendGrave(c, bld, e->size, gv_EntryIndex(bld->yard, e),
                                 10, 0);
-      } else if (c->kind == 6 || c->kind == 7) {
+      } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
         memset(&m, 0, sizeof(m));
         m.to = c->netId;
         m.fromId = bld->id;
@@ -1624,7 +1624,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
   }
   if (gv_GravesInUse(bld) < 4)
     gv_OrderNewDead(bld, util_Random(2) + 1);
-  if (pl != 0 && (pl->kind == 6 || pl->kind == 7)) {
+  if (pl != 0 && (pl->kind == AICHAR_PLAYER || pl->kind == AICHAR_NETPLAYER)) {
     if (paid > 0)
       ai_TellGravesPaid(pl, (int)bld, paid, sum);
     if (nrel != 0)

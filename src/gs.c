@@ -791,7 +791,7 @@ int gv_RetireCrimesOf(int culprit, int n) {
     for (i = 0; i < 0x300; i++) {
       if (m >= 8)
         break;
-      if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
+      if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
           ai_Chars[i].netId != culprit) {
         told[m] = 0;
         who[m] = &ai_Chars[i];
@@ -836,7 +836,7 @@ int gv_RetireCrimeIds(int culprit, int n, int *ids) {
     for (i = 0; i < 0x300; i++) {
       if (m >= 8)
         break;
-      if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
+      if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
           ai_Chars[i].netId != culprit) {
         told[m] = 0;
         who[m] = &ai_Chars[i];
@@ -1276,8 +1276,8 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     i = 3;
     for (k = 0; i < 0x10 && k < 768; k++) {
       if (c->netId != ai_Chars[k].netId &&
-          (ai_Chars[k].kind == 6 || ai_Chars[k].kind == 7 ||
-           ai_Chars[k].kind == 5))
+          (ai_Chars[k].kind == AICHAR_PLAYER || ai_Chars[k].kind == AICHAR_NETPLAYER ||
+           ai_Chars[k].kind == AICHAR_COMPUTER))
         party.members[i++] = ai_Chars[k].netId;
     }
     party.used = (unsigned char)i;
@@ -1291,7 +1291,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     party.variant = (unsigned char)util_Random(5);
     party.quiet = 0;
     party.flags = 0x22;
-    if (c->kind == 6 || c->kind == 7)
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
       party.flags = 0xa2;
     cm_SendNewParty(&party);
     if (amt_FindOffice(c, &kind, &office) != 0)
@@ -1349,7 +1349,7 @@ void gv_CheckRankUp(unsigned i) {
     if (item == 0)
       return;
     cm_SendSetField(c->netId, 0x1c8, 4, 0x4000, 0);
-    if (c->kind == 6 || c->kind == 7) {
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_VERLEIHUNG_TITEL_BUERGERRECHT_KAUFEN, c->id);
       he_MessageBoxQuickjump(c->netId, -1, text, 0, 0x5fd, bld->id, item->objId,
                              0, "_NACHRICHTEN_HS_25");
@@ -1357,7 +1357,7 @@ void gv_CheckRankUp(unsigned i) {
     return;
   } else if (worth > gv_RankWorth[next] && rank < 9) {
     nb = rank + 1;
-    if (c->kind == 6 || c->kind == 7) {
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
       AI_ZERO(&m, sizeof(m));
       m.type = HE_TITEL_VERGABE;
       m.to = c->netId;
@@ -1374,13 +1374,13 @@ void gv_CheckRankUp(unsigned i) {
       cm_AddFieldDelta(1, 1, 0xd, &nb);
       cm_SendFieldDeltas();
     }
-    if (c->kind != 5 && c->kind != 6 && c->kind != 7)
+    if (c->kind != AICHAR_COMPUTER && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER)
       return;
     n = 0;
     for (k = 0; k < 768; k++) {
       if (n >= ai_NumPlayers)
         return;
-      if ((ai_Chars[k].kind == 6 || ai_Chars[k].kind == 7) &&
+      if ((ai_Chars[k].kind == AICHAR_PLAYER || ai_Chars[k].kind == AICHAR_NETPLAYER) &&
           &ai_Chars[k] != c) {
         AI_ZERO(&m, sizeof(m));
         m.type = HE_TITEL_VERGABE;
@@ -1390,7 +1390,7 @@ void gv_CheckRankUp(unsigned i) {
         m.time = ai_Time_rec;
         m.time.hour = 7;
         m.time.min = 0;
-        if (c->kind == 5)
+        if (c->kind == AICHAR_COMPUTER)
           gm_AddTime(&m.time, util_Random(4), util_Random(8) * 7, 0);
         m.rankUp.rank = nb;
         m.rankUp.ch = c->netId;

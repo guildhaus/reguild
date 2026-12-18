@@ -194,12 +194,12 @@ AICHAR *ai_FindPartner(AICHAR *c) {
   if (c->partner == -1) {
     best = -1;
     bestf = 128.0f;
-    if (!(c->officeKind || c->secondOffice || c->kind == 5))
+    if (!(c->officeKind || c->secondOffice || c->kind == AICHAR_COMPUTER))
       return 0;
     for (i = 0; i < 768; i++) {
       o = &ai_Chars[i];
       id = c->id;
-      if (i != id && o->kind == 6 || o->kind == 7 ||
+      if (i != id && o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER ||
           ai_WorksForMaster(o) && (o->officeKind || o->secondOffice)) {
         d = abs(gm_CharLevel(i, 0) - gm_CharLevel(id, 0));
         if (ai_RelationMem_arr[i][c->id] * (f = (10.0f - (float)d * 0.5f) * 0.1f) <
@@ -233,9 +233,9 @@ AICHAR *ai_FindPartner(AICHAR *c) {
   }
   p = gm_FindChar(c->partner);
   k = 0;
-  if ((c->officeKind || c->secondOffice || c->kind == 5) && p &&
-      (p->secondOffice || p->officeKind || p->kind == 6 || p->kind == 7 ||
-       p->kind == 5) &&
+  if ((c->officeKind || c->secondOffice || c->kind == AICHAR_COMPUTER) && p &&
+      (p->secondOffice || p->officeKind || p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER ||
+       p->kind == AICHAR_COMPUTER) &&
       c->b215 <= c->b216 + 5) {
     if (c->b215 >= c->b216)
       k = 1;
@@ -412,7 +412,7 @@ void ai_UpdateCharacters(void) {
         c = &ai_Chars[idx];
         ai_UnloadCarts(c);
         if (ai_Time_rec.hour > 6 && ai_Time_rec.hour < 0x16 && !(ai_GameFlags & 0x80) &&
-            (c->kind == 5 ||
+            (c->kind == AICHAR_COMPUTER ||
              (((unsigned char)c->id ^ (unsigned char)ai_Time_rec.hour) & 1) == 0))
           ai_MasterUpdate(c);
         if ((ai_CanAct(c) && c->v024 != 0) || (c->flags1cc & 0x3000) != 0) {
@@ -439,7 +439,7 @@ void ai_UpdateCharacters(void) {
 /* 0x47e7f0, the character can act now (this machine runs it, and no flag 0x3000) */
 
 int ai_CanAct(AICHAR *c) {
-  if ((NET_OFFLINE() || c->kind == 6 ||
+  if ((NET_OFFLINE() || c->kind == AICHAR_PLAYER ||
        c->netId % ai_NumPlayers == ai_NetPlayer) &&
       (c->flags1cc & 0x3000) == 0)
     return 1;
@@ -476,9 +476,9 @@ int ai_IsLocalJob(AICHAR *c) {
   id = c->bld->owner;
   if (id == 0xffff)
     return 0;
-  if (ai_Chars[id].kind == 7)
+  if (ai_Chars[id].kind == AICHAR_NETPLAYER)
     return 0;
-  if (NET_ONLINE() && ai_Chars[id].kind != 6 &&
+  if (NET_ONLINE() && ai_Chars[id].kind != AICHAR_PLAYER &&
       ai_Chars[id].netId % ai_NumPlayers != ai_NetPlayer)
     return 0;
   return 1;
@@ -671,7 +671,7 @@ void ai_EvaluateProduction(AICHAR *ch) {
   }
   if (found)
     goto done;
-  if (ai_Chars[ch->bld->owner].kind == 6 &&
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
       if (ai_arEntries[i].item == id) {
@@ -880,7 +880,7 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
   }
   if (found)
     goto done;
-  if (ai_Chars[ch->bld->owner].kind == 6 &&
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
       if (ai_arEntries[i].item == id) {
@@ -1156,7 +1156,7 @@ void ai_EvaluateProductionCategory2(AICHAR *ch) {
       sv_MoveToGroup(ch->bld, 0, ch->id, job);
     found = 1;
   }
-  if (ai_Chars[ch->bld->owner].kind == 6) {
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER) {
     id = ai_DrawSettingGood(ch->bld);
     if (o) {
       for (i = 0; i < 32; i++) {
@@ -1948,8 +1948,8 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
             ch->name);
     return;
   }
-  if (ai_Chars[ch->bld->owner].kind == 6 ||
-      ai_Chars[ch->bld->owner].kind == 7) {
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
+      ai_Chars[ch->bld->owner].kind == AICHAR_NETPLAYER) {
     r = util_Random(2);
     if (r && ch->target != -1 && util_Random(2))
       r = 0;
@@ -2240,8 +2240,8 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
             ch->name);
     return;
   }
-  if (ai_Chars[ch->bld->owner].kind == 6 ||
-      ai_Chars[ch->bld->owner].kind == 7) {
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
+      ai_Chars[ch->bld->owner].kind == AICHAR_NETPLAYER) {
     r = util_Random(2);
     if (r && ch->target != -1 && util_Random(2))
       goto lauer;
@@ -2433,7 +2433,7 @@ void ai_CalcMeisterBank(AICHAR *ch) {
   m = ch->budget;
   if (!(v < m * 1.5) || m - sum <= 0) {
     b = ch->bld;
-    if (ai_Chars[b->owner].kind != 6 && ai_Chars[b->owner].kind != 7 &&
+    if (ai_Chars[b->owner].kind != AICHAR_PLAYER && ai_Chars[b->owner].kind != AICHAR_NETPLAYER &&
         v > m * 2)
       cm_SendMoveGoods(ai_Chars[b->owner].netId, b->id, ai_OwnPlayer,
                        (int)(v - m * 2.25));
@@ -2672,7 +2672,7 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
   }
   if (found)
     goto done;
-  if (ai_Chars[ch->bld->owner].kind == 6 &&
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
       if (ai_arEntries[i].item == id) {
@@ -2919,7 +2919,7 @@ void ai_EvaluateProductionGypsies(AICHAR *ch) {
   }
   if (found)
     goto done;
-  if (ai_Chars[ch->bld->owner].kind == 6 &&
+  if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
       if (ai_arEntries[i].item == id) {
@@ -4096,8 +4096,8 @@ void ai_UpdateStaff(AICHAR *ch) {
   if (!(fl & 0x40)) {
     fl |= 0x40;
     ch->flags1b4 = fl;
-    if ((ai_Chars[ch->bld->owner].kind != 6 &&
-         ai_Chars[ch->bld->owner].kind != 7) ||
+    if ((ai_Chars[ch->bld->owner].kind != AICHAR_PLAYER &&
+         ai_Chars[ch->bld->owner].kind != AICHAR_NETPLAYER) ||
         (fl & 2)) {
       bt = &ai_BTypesPtr[ch->bld->type];
       for (i = 0; i < 768; i++) {
@@ -4177,7 +4177,7 @@ void ai_OfferGrave(AICHAR *ch) {
       bld = ch->bld;
       fl |= 0x40;
       ch->flags1b4 = fl;
-      if ((ai_Chars[bld->owner].kind != 6 && ai_Chars[bld->owner].kind != 7) ||
+      if ((ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER) ||
           (fl & 2)) {
         n = 0;
         for (i = 0; i < 768; i++) {
@@ -4224,7 +4224,7 @@ void ai_BuyUpgrade(AICHAR *ch) {
   bld = ch->bld;
   flags |= 0x400;
   ch->flags1b4 = flags;
-  if (ai_Chars[bld->owner].kind != 6 && ai_Chars[bld->owner].kind != 7)
+  if (ai_Chars[bld->owner].kind != AICHAR_PLAYER && ai_Chars[bld->owner].kind != AICHAR_NETPLAYER)
     return;
   if (!(flags & 8))
     return;
@@ -5103,8 +5103,8 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
       }
     } else {
       if (n == 0) {
-        if ((ai_Chars[ch->bld->owner].kind == 6 ||
-             ai_Chars[ch->bld->owner].kind == 7) &&
+        if ((ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
+             ai_Chars[ch->bld->owner].kind == AICHAR_NETPLAYER) &&
             !(ch->flags1b4 & 4))
           return;
         cm_SendMoveGoods(-1, ai_Chars[ch->bld->owner].netId, ai_OwnPlayer,
@@ -5114,8 +5114,8 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
                 ch->bld->name);
         return;
       }
-      if ((ai_Chars[ch->bld->owner].kind == 6 ||
-           ai_Chars[ch->bld->owner].kind == 7) &&
+      if ((ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER ||
+           ai_Chars[ch->bld->owner].kind == AICHAR_NETPLAYER) &&
           !(ch->flags1b4 & 4))
         return;
       if (ch->flags1c8 & 8)
@@ -5211,7 +5211,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
       for (i = 0; i < ai_NEntries_pt7; i++) {
         if (!(ai_arEntries[i].flags & 6) &&
             (!(ai_arEntries[i].flags & 8) || ai_arEntries[i].amount > 3)) {
-          if (ai_Chars[ch->bld->owner].kind == 6) {
+          if (ai_Chars[ch->bld->owner].kind == AICHAR_PLAYER) {
             f = ai_SettingFactor(ch->bld);
             g = gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
             if (f <= g / gm_ItemPrice(ai_arEntries[i].item, 100)) {

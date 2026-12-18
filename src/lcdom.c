@@ -4807,7 +4807,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b) {
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, ch->netId, relation, 1);
       while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
-      if (ch->kind == 6 || ch->kind == 7) {
+      if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
         txt_Format(news, TXT_MN_BESTECHEN_MB_OPFER, ai_PlayerId, amount);
         he_ShowNews(ch->netId, -1, news, 0, 0x5fb, "_NACHRICHTEN_HS_22");
       }
@@ -5582,7 +5582,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
               msg.arg[4] = 0;
               msg.fromId = bld->id;
               msg.inviteWhen = when;
-              if (ch->kind == 6 || ch->kind == 7)
+              if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)
                 msg.flags = 9;
               else
                 msg.flags = 1;
@@ -7490,7 +7490,7 @@ void lc_UpdateGoodsReserves(void) {
             continue;
           /* the effect ran out */
           o->active = 0;
-          if (ai_Chars[i].kind == 6) {
+          if (ai_Chars[i].kind == AICHAR_PLAYER) {
             txt_Format(text, TXT_NEW_WIRKUNG_VERLOREN,
                        o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x5ec,
@@ -7501,7 +7501,7 @@ void lc_UpdateGoodsReserves(void) {
             if (bld != 0)
               cm_SendSetField(bld->id, 0x5a, 2, 0, 0x20);
           }
-          if (ai_CanAct(&ai_Chars[i]) && ai_Chars[i].kind != 7)
+          if (ai_CanAct(&ai_Chars[i]) && ai_Chars[i].kind != AICHAR_NETPLAYER)
             cm_SendExSellObject(-1, o->ownerId, o->id, 1, ai_OwnPlayer, 0);
         } else if (o->active != 0) {
           o->active = 0;
@@ -8316,8 +8316,8 @@ void ai_ChooseCoatOfArms(void) {
     for (c = 0; c < 0x300; c++) {
       if (ai_Chars[c].id != 0xffff && ai_Chars[c].ref54 == 0x59a - i &&
           ai_Chars[c].id != ai_PlayerId &&
-          (ai_Chars[c].kind == 6 || ai_Chars[c].kind == 7 ||
-           ai_Chars[c].kind == 5))
+          (ai_Chars[c].kind == AICHAR_PLAYER || ai_Chars[c].kind == AICHAR_NETPLAYER ||
+           ai_Chars[c].kind == AICHAR_COMPUTER))
         d2_SetObjEnabled(arms[i], 0);
     }
   }
@@ -8331,8 +8331,8 @@ void ai_ChooseCoatOfArms(void) {
       for (c = 0; c < 0x300; c++) {
         if (ai_Chars[c].id != 0xffff && ai_Chars[c].ref54 == i + 0x59a &&
             ai_Chars[c].id != ai_PlayerId &&
-            (ai_Chars[c].kind == 6 || ai_Chars[c].kind == 7 ||
-             ai_Chars[c].kind == 5))
+            (ai_Chars[c].kind == AICHAR_PLAYER || ai_Chars[c].kind == AICHAR_NETPLAYER ||
+             ai_Chars[c].kind == AICHAR_COMPUTER))
           d2_SetObjEnabled(arms[i], 0);
       }
     }
@@ -8355,8 +8355,8 @@ void ai_ChooseCoatOfArms(void) {
           if (ai_Chars[c].id != 0xffff &&
               ai_Chars[c].ref54 == d2_arRadios[group].sel + 0x59a &&
               ai_Chars[c].id != ai_PlayerId &&
-              (ai_Chars[c].kind == 6 || ai_Chars[c].kind == 7 ||
-               ai_Chars[c].kind == 5))
+              (ai_Chars[c].kind == AICHAR_PLAYER || ai_Chars[c].kind == AICHAR_NETPLAYER ||
+               ai_Chars[c].kind == AICHAR_COMPUTER))
             taken = 1;
         }
       }

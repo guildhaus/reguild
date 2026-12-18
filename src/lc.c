@@ -2614,7 +2614,7 @@ void ai_GameFrame(void) {
       c = &ai_Chars[i];
       if (c->id != 0xffff && c->ref54 == ai_Chars[ai_PlayerId].ref54 &&
           c->id != ai_PlayerId &&
-          (c->kind == 6 || c->kind == 7 || c->kind == 5) &&
+          (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER) &&
           c->netId > ai_Chars[ai_PlayerId].netId) {
         ai_ChooseCoatOfArms();
         break;
@@ -7477,7 +7477,7 @@ void ai_RepayLoan(AIBLD *bank, AIJOB *loan) {
   fin = gm_PlayerRecord(borrower);
   if (fin != 0)
     fin->loansRepaid += loan->loanAmount;
-  if (owner->kind != 5) {
+  if (owner->kind != AICHAR_COMPUTER) {
     txt_Format(news, TXT_MN_KREDITE_NEHMER_EVENTS_GETILGT, borrower->id, bank,
                loan->loanAmount);
     he_MessageBoxQuickjump(owner->netId, -1, news, 0, 0x5ec, bank->id, -1, 0,

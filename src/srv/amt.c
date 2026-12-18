@@ -1000,7 +1000,7 @@ int amt_IsColumnDecided(int col) {
       for (k = 0; k < 768; k++) {
         if (ai_Chars[k].appliedOffice == (unsigned char)list[j].kind) {
           f |= 1;
-          if ((ai_Chars[k].kind == 6 || ai_Chars[k].kind == 7) &&
+          if ((ai_Chars[k].kind == AICHAR_PLAYER || ai_Chars[k].kind == AICHAR_NETPLAYER) &&
               ai_Chars[k].heldRounds == 0) {
             f |= 2;
             break;
@@ -1012,7 +1012,7 @@ int amt_IsColumnDecided(int col) {
   if ((f & 1) != 0) {
     for (j = 0; j < n; j++) {
       a = gm_FindChar(list[j].owner);
-      if (a != 0 && (a->kind == 6 || a->kind == 7) && a->heldRounds == 0) {
+      if (a != 0 && (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) && a->heldRounds == 0) {
         f |= 2;
         break;
       }

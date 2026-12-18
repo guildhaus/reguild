@@ -160,7 +160,7 @@ unsigned ord_ApplyForOffice(AICHAR *c, ORDMSG *m) {
     if (m->kind == 3) {
       r = ai_CourtshipWindow(c, m);
       r |= 2;
-    } else if (m->kind == 1 && c->kind == 6) {
+    } else if (m->kind == 1 && c->kind == AICHAR_PLAYER) {
       found = 0;
       ev = he_FindEvent(1, 0, HE_WERBUNG);
       while (ev != 0) {
@@ -195,7 +195,7 @@ int ord_LevelOrder(AICHAR *c, ORDMSG *m) {
   ok = 0;
   if (c->level < 3) {
     r = 2;
-    if (m->kind == 3 && c->kind == 6) {
+    if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
       txt_Format(buf, TXT_PP_WOHNSITZ_HAUS_HILFE,
                  (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                      c->level);
@@ -204,7 +204,7 @@ int ord_LevelOrder(AICHAR *c, ORDMSG *m) {
       ok = 1;
   } else
     r = 4;
-  if (ok && m->kind == 1 && c->kind == 6) {
+  if (ok && m->kind == 1 && c->kind == AICHAR_PLAYER) {
     /* @original an equal-arm compare of m with c: VC6 merges the two calls and drops the cmp / jcc after
        allocation, so it leaves no code, but its references of m in the crowded blocks lift m above r
        (c2trace --prio: m -5 against r 3 without it), so m takes esi and r edi as in the image */
@@ -223,12 +223,12 @@ int ord_ChangeProfessionOrder(AICHAR *c, ORDMSG *m) {
   r = 2;
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if (c->kind != 6 && c->kind != 5)
+  if (c->kind != AICHAR_PLAYER && c->kind != AICHAR_COMPUTER)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     r = ai_ChangeProfessionWindow(c, m);
     r |= 2;
-  } else if (m->kind == 1 && c->kind == 6)
+  } else if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_BERUF_WECHSELN_LISTE);
   return r;
 }
@@ -244,7 +244,7 @@ int ord_MedicusOrder(AICHAR *c, ORDMSG *m) {
       (c->v024 < -20.0 || (c->ailments & 0xfffffff0) != 0)) {
     if (k == 3)
       return ai_MedicusHandler(c, m);
-    if (k == 1 && c->kind == 6)
+    if (k == 1 && c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_MEDICUS_LISTE);
     return 2;
   }
@@ -271,7 +271,7 @@ int ord_AccusationOrder(AICHAR *c, ORDMSG *m) {
     ai_AccusationWindow(c, m);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_ANKLAGE_ERHEBEN_LISTE);
   return 2;
 }
@@ -286,7 +286,7 @@ int ord_BlackmailBuildingOrder(AICHAR *c, ORDMSG *m) {
     ai_BlackmailBuildingListener(c, m);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_ERPRESSUNG_LISTE);
   return 2;
 }
@@ -301,14 +301,14 @@ int ord_Level3Order(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 3)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_WOHNSITZ_BUERGERHAUS_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_WOHNSITZ_BUERGERHAUS_LISTE);
   return 2;
 }
@@ -323,7 +323,7 @@ int ord_IntimidateOrder(AICHAR *c, ORDMSG *m) {
     ai_IntimidateContact(c, m);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_FURCHT_EINFLOESSEN_LISTE);
   return 2;
 }
@@ -336,7 +336,7 @@ int ord_BlackmailContactOrder(AICHAR *c, ORDMSG *m) {
       ai_BlackmailContact(c, m);
       return 2;
     }
-    if (m->kind == 1 && c->kind == 6)
+    if (m->kind == 1 && c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_BELEIDIGUNG_LISTE);
     return 2;
   }
@@ -353,14 +353,14 @@ int ord_Level4Order(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 4)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_WOHNSITZ_VILLA_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_WOHNSITZ_VILLA_LISTE);
   return 2;
 }
@@ -375,14 +375,14 @@ int ord_Level4Order2(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 4)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_LEIBWAECHTER_1_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_LEIBWAECHTER_1_LISTE);
   return 2;
 }
@@ -397,14 +397,14 @@ int ord_Level4To5Order(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 4)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_ERHOEHTE_KREDITWUERDIGKEIT_50_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_ERHOEHTE_KREDITWUERDIGKEIT_50_LISTE);
   return 2;
@@ -418,14 +418,14 @@ int ord_Level5UpOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->level < 5)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_WOHNSITZ_PALAZZO_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_WOHNSITZ_PALAZZO_LISTE);
   return 2;
 }
@@ -438,14 +438,14 @@ int ord_Level5UpOrder2(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->level < 5)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_LEIBWAECHTER_2_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_LEIBWAECHTER_2_LISTE);
   return 2;
 }
@@ -479,7 +479,7 @@ int ord_DivorceOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (m->kind == 3)
     return ai_DivorceDialog(c, m);
-  if (m->kind == 1 && ch->kind == 6)
+  if (m->kind == 1 && ch->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_SCHEIDUNG_LISTE);
   return 2;
 }
@@ -492,14 +492,14 @@ int ord_Level6UpOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->level < 6)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_ERHOEHTE_KREDITWUERDIGKEIT_100_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_ERHOEHTE_KREDITWUERDIGKEIT_100_LISTE);
   return 2;
@@ -513,14 +513,14 @@ int ord_Level6UpOrder2(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->level < 6)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_GERINGERE_WERBUNGSDAUER_50_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_GERINGERE_WERBUNGSDAUER_50_LISTE);
   return 2;
@@ -537,7 +537,7 @@ int ord_WageReportOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind == 0 && c->secondOffice == 0 && (c->flags1cc & 0xe00) == 0)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     ORDWAGES o;
     char buf[0x400];
     int base;
@@ -556,7 +556,7 @@ int ord_WageReportOrder(AICHAR *c, ORDMSG *m) {
       txt_Format(buf + strlen(buf), TXT_PP_AMTSEINKOMMEN_HILFE, o.kind + base,
                  o.amount3);
     ord_PrivilegeDialog(buf, 1, 0x657c7);
-  } else if (m->kind == 1 && c->kind == 6)
+  } else if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_AMTSEINKOMMEN_LISTE);
   return 2;
 }
@@ -571,7 +571,7 @@ int ord_DismissOfficeOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 || m->kind == 1) {
     if (c->officeKind == 0)
       return 1;
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_ABSETZUNG_BEANTRAGEN_LISTE);
     if ((c->flags1c8 & 0x200) != 0)
       return 9;
@@ -590,7 +590,7 @@ int ord_DismissOfficeOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (m->kind == 4) {
       r = ai_DismissOfficeAsk(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_ABSETZUNG_BEANTRAGEN_LISTE);
     return r | 0xa;
   }
@@ -609,7 +609,7 @@ int ord_LawOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (gv_FindTableRecord(c, 1, &rec) == 0)
       return 1;
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
     if ((c->flags1c8 & 0x200) != 0)
       return 9;
@@ -635,7 +635,7 @@ int ord_LawOrder(AICHAR *c, ORDMSG *m) {
     if (m->kind == 4) {
       m->answerFlag = 1;
       r = ai_LawPrivilegeWindow(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
     return r | 0xa;
   }
@@ -654,7 +654,7 @@ int ord_LawOrder2(AICHAR *c, ORDMSG *m) {
       return 1;
     if (gv_FindTableRecord(c, 2, &rec) == 0)
       return 1;
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
     if ((c->flags1c8 & 0x200) != 0)
       return 9;
@@ -680,7 +680,7 @@ int ord_LawOrder2(AICHAR *c, ORDMSG *m) {
     if (m->kind == 4) {
       m->answerFlag = 2;
       r = ai_LawPrivilegeWindow(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
     return r | 0xa;
   }
@@ -695,7 +695,7 @@ int ord_Job11Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0xb)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(
         buf, TXT_PP_PACHTANTEIL_HILFE,
@@ -703,7 +703,7 @@ int ord_Job11Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_PACHTANTEIL_LISTE);
   return 2;
 }
@@ -717,7 +717,7 @@ int ord_JobMultiOrder(AICHAR *c, ORDMSG *m) {
   if (c->officeKind != 0x1b && c->officeKind != 0xf && c->officeKind != 0x15 &&
       c->officeKind != 0xd)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_IMMUNITAET_HILFE,
                (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
@@ -725,7 +725,7 @@ int ord_JobMultiOrder(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_IMMUNITAET_LISTE);
   return 2;
 }
@@ -738,7 +738,7 @@ int ord_Job28Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->secondOffice != 0x1c)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(
         buf, TXT_PP_BILLIGES_NACHTNEBELTRAINING_HILFE,
@@ -746,7 +746,7 @@ int ord_Job28Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_BILLIGES_NACHTNEBELTRAINING_LISTE);
   return 2;
@@ -760,7 +760,7 @@ int ord_Job29Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->secondOffice != 0x1d)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(
         buf, TXT_PP_BILLIGES_KAMPFTRAINING_HILFE,
@@ -768,7 +768,7 @@ int ord_Job29Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_BILLIGES_KAMPFTRAINING_LISTE);
   return 2;
 }
@@ -781,14 +781,14 @@ int ord_Job34Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->secondOffice != 0x22)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_BILLIGES_RHETORIKTRAINING_HILFE,
                (c->sex != 0 ? (TXT_AEMTER_WEIBLICH + 34) : (TXT_AEMTER_MAENNLICH + 34)));
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_BILLIGES_RHETORIKTRAINING_LISTE);
   return 2;
 }
@@ -801,7 +801,7 @@ int ord_JobRangeOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->secondOffice < 0x1e || c->secondOffice > 0x21)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_BILLIGES_HANDWERKSKUNSTTRAINING_HILFE,
                (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
@@ -809,7 +809,7 @@ int ord_JobRangeOrder(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_BILLIGES_HANDWERKSKUNSTTRAINING_LISTE);
   return 2;
@@ -823,7 +823,7 @@ int ord_JobMultiOrder2(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0x14 && c->officeKind != 0x18 && c->officeKind != 0x19)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_BILLIGE_NIEDERTRACHT_HILFE,
                (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
@@ -831,7 +831,7 @@ int ord_JobMultiOrder2(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_BILLIGE_NIEDERTRACHT_LISTE);
   return 2;
 }
@@ -842,7 +842,7 @@ int ord_BewitchOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_BECIRCEN_LISTE);
     j = c->officeKind;
     if (j != 0x16 && j != 0x19 && j != 0x12)
@@ -863,7 +863,7 @@ int ord_BewitchOrder(AICHAR *c, ORDMSG *m) {
       ai_BewitchOrder(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_BECIRCEN_LISTE);
     return 0xa;
   }
@@ -876,7 +876,7 @@ int ord_CounterEspionageOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_GEGENSPIONAGE_LISTE);
     j = c->officeKind;
     if (j != 0x13 && j != 0x14 && j != 0x18 && j != 0x1a)
@@ -897,7 +897,7 @@ int ord_CounterEspionageOrder(AICHAR *c, ORDMSG *m) {
       ai_CounterEspionage(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_GEGENSPIONAGE_LISTE);
     return 0xa;
   }
@@ -912,7 +912,7 @@ int ord_Job17Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0x11)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(
         buf, TXT_PP_UNIQUE_FOLTER_VORTAEUSCHEN_HILFE,
@@ -920,7 +920,7 @@ int ord_Job17Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_UNIQUE_FOLTER_VORTAEUSCHEN_LISTE);
   return 2;
@@ -934,7 +934,7 @@ int ord_Job17Order2(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0x11)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(
         buf, TXT_PP_UNIQUE_VORZEITIGE_ENTLASSUNG_HILFE,
@@ -942,7 +942,7 @@ int ord_Job17Order2(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_UNIQUE_VORZEITIGE_ENTLASSUNG_LISTE);
   return 2;
@@ -956,13 +956,13 @@ int ord_JobMultiOrder4(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0xe && c->officeKind != 0xa)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_UNIQUE_2_BILLIGES_BAUEN_HILFE, c->id);
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_UNIQUE_2_BILLIGES_BAUEN_LISTE);
   return 2;
 }
@@ -974,7 +974,7 @@ int ord_MisappropriationOrder(AICHAR *c, ORDMSG *m) {
 
   r = 0;
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_UNTERSCHLAGUNG_LISTE);
     if (c->officeKind != 0xe)
       return 1;
@@ -995,7 +995,7 @@ int ord_MisappropriationOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (m->kind == 4) {
       r = ai_MisappropriationWindow(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_UNTERSCHLAGUNG_LISTE);
     return r | 0xa;
   }
@@ -1010,13 +1010,13 @@ int ord_Job10Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0xa)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_UNIQUE_STAEDTISCHER_BAU_1_HILFE, c->id);
     ord_PrivilegeDialog(buf, 2, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_UNIQUE_STAEDTISCHER_BAU_1_LISTE);
   return 2;
 }
@@ -1029,13 +1029,13 @@ int ord_Job15Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0xf)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_UNIQUE_STAEDTISCHER_BAU_2_HILFE, c->id);
     ord_PrivilegeDialog(buf, 2, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_UNIQUE_STAEDTISCHER_BAU_2_LISTE);
   return 2;
 }
@@ -1046,7 +1046,7 @@ int ord_SeatSwapOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_LISTE);
     j = c->officeKind;
@@ -1068,7 +1068,7 @@ int ord_SeatSwapOrder(AICHAR *c, ORDMSG *m) {
       ai_SeatSwapWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_LISTE);
     return 0xa;
@@ -1082,7 +1082,7 @@ int ord_HatredOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_HASS_ERZEUGEN_LISTE);
     j = c->officeKind;
     if (j != 0x18)
@@ -1103,7 +1103,7 @@ int ord_HatredOrder(AICHAR *c, ORDMSG *m) {
       ai_HatredWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_HASS_ERZEUGEN_LISTE);
     return 0xa;
   }
@@ -1118,7 +1118,7 @@ int ord_JobMultiOrder3(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind != 0x17 && c->officeKind != 0x13)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_UNIQUE_SPITZELMEISTER_HILFE,
                (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
@@ -1126,7 +1126,7 @@ int ord_JobMultiOrder3(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 1, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_UNIQUE_SPITZELMEISTER_LISTE);
   return 2;
 }
@@ -1137,7 +1137,7 @@ int ord_HearingOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_VERHOER_LISTE);
     j = c->officeKind;
     if (j != 0x17 && j != 0x13 && j != 0x14 && j != 0xd)
@@ -1158,7 +1158,7 @@ int ord_HearingOrder(AICHAR *c, ORDMSG *m) {
       ai_HearingWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_VERHOER_LISTE);
     return 0xa;
   }
@@ -1171,7 +1171,7 @@ int ord_ExpelWorkerOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_LISTE);
     j = c->officeKind;
@@ -1193,7 +1193,7 @@ int ord_ExpelWorkerOrder(AICHAR *c, ORDMSG *m) {
       ai_ExpelWorkerWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_LISTE);
     return 0xa;
@@ -1207,7 +1207,7 @@ int ord_ConvertOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_BEKEHREN_LISTE);
     j = c->officeKind;
     if (j != 0x15 && j != 0x1a)
@@ -1228,7 +1228,7 @@ int ord_ConvertOrder(AICHAR *c, ORDMSG *m) {
       ai_ConvertWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_BEKEHREN_LISTE);
     return 0xa;
   }
@@ -1241,7 +1241,7 @@ int ord_PeaceOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_FRIEDEN_STIFTEN_LISTE);
     j = c->officeKind;
     if (j != 0x1b)
@@ -1262,7 +1262,7 @@ int ord_PeaceOrder(AICHAR *c, ORDMSG *m) {
       ai_PeaceWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_FRIEDEN_STIFTEN_LISTE);
     return 0xa;
   }
@@ -1275,7 +1275,7 @@ int ord_PenanceOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_ABBITTE_LEISTEN_LISTE);
     j = c->officeKind;
     if (j != 0x18)
@@ -1296,7 +1296,7 @@ int ord_PenanceOrder(AICHAR *c, ORDMSG *m) {
       ai_PenanceWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_ABBITTE_LEISTEN_LISTE);
     return 0xa;
   }
@@ -1309,7 +1309,7 @@ int ord_SpyTargetFlagOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_INQUISITOR_BESTELLEN_LISTE);
     j = c->officeKind;
@@ -1331,7 +1331,7 @@ int ord_SpyTargetFlagOrder(AICHAR *c, ORDMSG *m) {
       ai_FaithAccusationWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s",
                  TXT_PA_UNIQUE_INQUISITOR_BESTELLEN_LISTE);
     return 0xa;
@@ -1345,7 +1345,7 @@ int ord_MiracleOrder(AICHAR *c, ORDMSG *m) {
   unsigned char j;
 
   if (m->kind == 3 || m->kind == 1) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_WUNDER_WIRKEN_LISTE);
     j = c->officeKind;
     if (j != 0x1a)
@@ -1366,7 +1366,7 @@ int ord_MiracleOrder(AICHAR *c, ORDMSG *m) {
       ai_MiracleWindow(c, m);
       return 0xa;
     }
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_WUNDER_WIRKEN_LISTE);
     return 0xa;
   }
@@ -1383,14 +1383,14 @@ int ord_Level7Order(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 7)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_BILLIGE_RESTAURATION_HERZOG_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_BILLIGE_RESTAURATION_HERZOG_LISTE);
   return 2;
@@ -1406,14 +1406,14 @@ int ord_Level8Order(AICHAR *c, ORDMSG *m) {
     return 4;
   if (c->level < 8)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_BILLIGE_RESTAURATION_FUERST_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_BILLIGE_RESTAURATION_FUERST_LISTE);
   return 2;
@@ -1427,14 +1427,14 @@ int ord_Level9UpOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->level < 9)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_BILLIGE_RESTAURATION_REICHSFUERST_HILFE,
                (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                    c->level);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s",
                TXT_PP_BILLIGE_RESTAURATION_REICHSFUERST_LISTE);
   return 2;
@@ -1450,7 +1450,7 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 || m->kind == 1) {
     if ((c->flags1cc & 0x800) == 0)
       return 1;
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_EINFLUSS_ERZEUGEN_LISTE);
     if ((c->flags1c8 & 0x200) != 0)
       return 9;
@@ -1469,7 +1469,7 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (m->kind == 4) {
       r = ai_InterrogationWindow(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_EINFLUSS_ERZEUGEN_LISTE);
     return r | 0xa;
   }
@@ -1486,7 +1486,7 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 || m->kind == 1) {
     if ((c->flags1cc & 0x800) == 0)
       return 1;
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_AMTSRAUSWURF_LISTE);
     if ((c->flags1c8 & 0x200) != 0)
       return 9;
@@ -1505,7 +1505,7 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (m->kind == 4) {
       r = ai_DismissalHandler(c, m);
-    } else if (c->kind == 6)
+    } else if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_AMTSRAUSWURF_LISTE);
     return r | 0xa;
   }
@@ -1520,14 +1520,14 @@ int ord_Flag800Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x800) == 0)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(
         buf, TXT_PP_VERBILLIGTE_BESTECHUNG_HILFE,
         (c->sex != 0 ? TXT_AEMTER_WEIBLICH + 37 : TXT_AEMTER_MAENNLICH + 37));
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_VERBILLIGTE_BESTECHUNG_LISTE);
   return 2;
 }
@@ -1540,13 +1540,13 @@ int ord_Flag800Order2(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x800) == 0)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(buf, TXT_PP_MEISTERSCHLEICHER_HILFE,
                (c->sex != 0 ? (TXT_AEMTER_WEIBLICH + 37) : (TXT_AEMTER_MAENNLICH + 37)), TXT_TALENTE + 2);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_MEISTERSCHLEICHER_LISTE);
   return 2;
 }
@@ -1563,7 +1563,7 @@ int ord_InterrogationOrder2(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x200) == 0)
     return 1;
-  if (c->kind == 6)
+  if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_STADTRAT_EINFLUSS_LISTE);
   if ((c->flags1c8 & 0x200) != 0)
     return 9;
@@ -1582,7 +1582,7 @@ int ord_Flag200Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x200) == 0)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(
         buf, TXT_PP_HEERFUEHRER_HILFE,
         (c->sex != 0 ? TXT_AEMTER_WEIBLICH + 35 : TXT_AEMTER_MAENNLICH + 35),
@@ -1590,7 +1590,7 @@ int ord_Flag200Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_HEERFUEHRER_LISTE);
   return 2;
 }
@@ -1607,7 +1607,7 @@ int ord_InterrogationOrder3(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x400) == 0)
     return 1;
-  if (c->kind == 6)
+  if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_KIRCHE_EINFLUSS_LISTE);
   if ((c->flags1c8 & 0x200) != 0)
     return 9;
@@ -1626,7 +1626,7 @@ int ord_Flag400Order(AICHAR *c, ORDMSG *m) {
     return 1;
   if ((c->flags1cc & 0x400) == 0)
     return 1;
-  if (m->kind == 3 && c->kind == 6) {
+  if (m->kind == 3 && c->kind == AICHAR_PLAYER) {
     txt_Format(
         buf, TXT_PP_MEISTERREDNER_HILFE,
         (c->sex != 0 ? TXT_AEMTER_WEIBLICH + 36 : TXT_AEMTER_MAENNLICH + 36),
@@ -1634,7 +1634,7 @@ int ord_Flag400Order(AICHAR *c, ORDMSG *m) {
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
-  if (m->kind == 1 && c->kind == 6)
+  if (m->kind == 1 && c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PP_MEISTERREDNER_LISTE);
   return 2;
 }
@@ -1647,9 +1647,9 @@ int ord_DismissWorkerOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 || m->kind == 1) {
     j = c->officeKind;
     if (j != 0 && j <= 0x1b) {
-      if (m->kind == 3 && c->kind == 6)
+      if (m->kind == 3 && c->kind == AICHAR_PLAYER)
         return ai_WorkerDismissalWindow(c, m);
-      if (m->kind == 1 && c->kind == 6) {
+      if (m->kind == 1 && c->kind == AICHAR_PLAYER) {
         txt_Format(m->text, (intptr_t)"%s", TXT_PA_AMT_NIEDERLEGEN_LISTE);
         return 2;
       }

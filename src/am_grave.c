@@ -379,10 +379,10 @@ int ai_DecideHandleGrave(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     return 0;
   if (ai_Time_rec.year % 3 != p->netId % 3)
     return 0;
-  if (p->kind != 5) {
+  if (p->kind != AICHAR_COMPUTER) {
     q = gm_FindChar(p->relatives[0]);
     if (q != 0) {
-      if (q->kind == 5)
+      if (q->kind == AICHAR_COMPUTER)
         return 0;
       if (q->sex == 0 && ai_WorksForMaster(q) != 0)
         return 0;

@@ -42,7 +42,7 @@ int ai_PokerStart(AICHAR *p, G10GAME *g) {
   AICHAR *n;
 
   ai_PokerTab = 0;
-  if (p == 0 || p->kind != 6 || g == 0)
+  if (p == 0 || p->kind != AICHAR_PLAYER || g == 0)
     return 0;
   memset(ai_PokerOpponents, 0, sizeof(ai_PokerOpponents));
   ai_PokerTab = g;

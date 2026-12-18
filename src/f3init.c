@@ -1033,7 +1033,7 @@ int init_CreateStartCharacters(int unused) {
       break;
     if (n >= 12)
       break;
-    if (ai_WorksForMaster(&ai_Chars[i]) != 0 && ai_Chars[i].kind != 5) {
+    if (ai_WorksForMaster(&ai_Chars[i]) != 0 && ai_Chars[i].kind != AICHAR_COMPUTER) {
       f0[n] = &ai_Chars[i];
       n++;
     }
@@ -1473,7 +1473,7 @@ void init_OpenBuilding(AIBLD *b) {
       if (k == 0x1d) {
         h = gv_SendGrave(b);
       } else {
-        if (ai_Chars[b->owner].kind != 6 && ai_Chars[b->owner].kind != 7)
+        if (ai_Chars[b->owner].kind != AICHAR_PLAYER && ai_Chars[b->owner].kind != AICHAR_NETPLAYER)
           cm_SendMessage3d(b, 0, p[0x230], 0);
         h = cm_SendMessage3d(b, 0, p[0x230], 0);
       }
@@ -2245,7 +2245,7 @@ void init_OpenTown(void) {
   do {
     if (ncl >= 8)
       break;
-    if (c->id != 0xffff && (c->kind == 6 || c->kind == 7 || c->kind == 5)) {
+    if (c->id != 0xffff && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER)) {
       pl[ncl] = c;
       ncl++;
     }
@@ -2253,7 +2253,7 @@ void init_OpenTown(void) {
   } while ((intptr_t)&c->kind < (intptr_t)&ai_Chars[0x300].kind);
   for (i = 0; i < ncl; i++) {
     c = pl[i];
-    if (c == 0 || !(c->kind == 6 || c->kind == 7 || c->kind == 5))
+    if (c == 0 || !(c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER))
       continue;
     ok = 0;
     k = 0;
@@ -2309,7 +2309,7 @@ void init_OpenTown(void) {
     q = gm_BuildQuery(1, 4, c->id);
     if (q != 0 && gm_IsHomeType(q) != 0)
       q = 0;
-    if (c->kind != 5 && c->kind != 4) {
+    if (c->kind != AICHAR_COMPUTER && c->kind != 4) {
       if (q != 0) {
         r = gm_NearestFreeBuilding(q, 4);
         if (r == 0)
@@ -2455,7 +2455,7 @@ void init_OpenTown(void) {
     cl = &ai_BTypesPtr[b->type];
     o = b->owner;
     if (o != 0xffff && (cls[cl->kind] == 2 || cls[cl->kind] == 1) &&
-        (ai_Chars[o].kind == 5 || ai_Chars[o].kind == 4)) {
+        (ai_Chars[o].kind == AICHAR_COMPUTER || ai_Chars[o].kind == 4)) {
       if (init_AiTown != 0) {
         if (cl->kind != gt_LAGERHAUS && cl->kind != gt_GELDLEIHE) {
           if (cl->kind == gt_DIEBESGILDE || cl->kind == gt_RAEUBERLAGER || cl->kind == gt_STADTWACHE) {
@@ -2500,10 +2500,10 @@ void init_OpenTown(void) {
           sprintf(buf260, "building %d: master %d is gone", b->id, b->masterId);
         if (b->owner == 0xffff)
           m++;
-        else if (ai_Chars[b->owner].kind == 5 ||
+        else if (ai_Chars[b->owner].kind == AICHAR_COMPUTER ||
                  ai_Chars[b->owner].kind == 4 ||
-                 ai_Chars[b->owner].kind == 6 ||
-                 ai_Chars[b->owner].kind == 7)
+                 ai_Chars[b->owner].kind == AICHAR_PLAYER ||
+                 ai_Chars[b->owner].kind == AICHAR_NETPLAYER)
           n++;
         for (j = 0; j < 6; j++) {
           if (ai_BTypesPtr[b->type].jobs[j] != 0 && b->owner != 0xffff &&
@@ -2548,7 +2548,7 @@ void init_OpenTown(void) {
     AITIME *clock = &ai_Time_rec;
 
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].kind == 6)
+      if (ai_Chars[i].kind == AICHAR_PLAYER)
         break;
     }
     memset(&m2, 0, sizeof(m2));
@@ -2567,12 +2567,12 @@ void init_OpenTown(void) {
   he_PostChurchServices();
   for (i = 0; i < 0x2ff; i++) {
     c = &ai_Chars[i];
-    if (c->kind == 6 || c->kind == 7 || c->kind == 5 || c->kind == 3 ||
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER || c->kind == 3 ||
         c->kind == 4 || c->kind == 2) {
       m = 0;
       for (j = i + 1; j < 0x300; j++) {
-        if (ai_Chars[j].kind == 6 || ai_Chars[j].kind == 7 ||
-            ai_Chars[j].kind == 5 || ai_Chars[j].kind == 3 ||
+        if (ai_Chars[j].kind == AICHAR_PLAYER || ai_Chars[j].kind == AICHAR_NETPLAYER ||
+            ai_Chars[j].kind == AICHAR_COMPUTER || ai_Chars[j].kind == 3 ||
             ai_Chars[j].kind == 4 || ai_Chars[j].kind == 2) {
           cm_SendRelations(c->netId, ai_Chars[j].netId,
                            util_Random(0x40) - 0x20, 0);
@@ -3312,7 +3312,7 @@ void init_GiveFirstPlayerBuildings(void) {
 
   c = &ai_Chars[0];
   for (i = 0; i < 0x300; i++) {
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       break;
     c += 1;
   }

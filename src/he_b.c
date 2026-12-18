@@ -560,8 +560,8 @@ void he_RunProduktion(AIJOB *ev) {
             else if (bt->kind == gt_SCHNEIDEREI || bt->kind == gt_ZIGEUNERLAGER || bt->kind == gt_FRIEDHOF)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_20");
           }
-          if (ai_Chars[bld->owner].kind == 6 ||
-              ai_Chars[bld->owner].kind == 7) {
+          if (ai_Chars[bld->owner].kind == AICHAR_PLAYER ||
+              ai_Chars[bld->owner].kind == AICHAR_NETPLAYER) {
             news = 0x5f1;
             master = gm_FindCharacterByMaster(bld);
             if (master != 0 && (master->flags1b4 & 1))
@@ -595,7 +595,7 @@ void he_RunProduktion(AIJOB *ev) {
     master = gm_FindCharacterByMaster(bld);
     if (master == 0)
       master = &ai_Chars[bld->owner];
-    f += master->kind == 6 || master->kind == 7
+    f += master->kind == AICHAR_PLAYER || master->kind == AICHAR_NETPLAYER
              ? (float)(master->sk81 * 0.000992063492063492)
              : 0.0f;
     if ((bld->flags5a & 0x20) && ai_BuildingHasItem(bld, 0x178))
@@ -724,7 +724,7 @@ void he_RunProduktion(AIJOB *ev) {
     }
     mainObj = gm_BuildingMainObject(bld);
     if (p->productionLacking == 0 &&
-        (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7)) {
+        (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_NETPLAYER)) {
       news = 0x5f1;
       master = gm_FindCharacterByMaster(bld);
       if (master != 0 && (master->flags1b4 & 1))
@@ -1942,8 +1942,8 @@ void he_RunConstruction(AIJOB *e) {
         d3q_Rebuild(bld->object, d3_QuadTree);
       if (bld->object != 0 && bld->object->type == 1)
         d3if_ShowTree(bld->object, 1);
-      if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 5 ||
-          ai_Chars[bld->owner].kind == 7)
+      if (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_COMPUTER ||
+          ai_Chars[bld->owner].kind == AICHAR_NETPLAYER)
         sv_CreateBanners(bld);
       ai_CheckBuildSites();
 #ifndef REGUILD_TARGET_tl /* no deflated objects in the TL */
@@ -1972,7 +1972,7 @@ void he_RunConstruction(AIJOB *e) {
           cm_AddFieldDelta(1, 0xe, 0x69, &now);
           cm_SendFieldDeltas();
         }
-        if (ai_Chars[bld->owner].kind == 6) {
+        if (ai_Chars[bld->owner].kind == AICHAR_PLAYER) {
           if (bld->type >= 4 && bld->type <= 7) {
             txt_Format(text, TXT_NEV_WOHNSITZ_FERTIG, bld);
             he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, e->from, text, 1,
@@ -1984,10 +1984,10 @@ void he_RunConstruction(AIJOB *e) {
           }
           sb_PlaySample(snd_SystemBank, "NeuesGebaeude_s", 1, 0x3f, 0x7f, 0, 0);
         }
-        if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 5) {
+        if (ai_Chars[bld->owner].kind == AICHAR_PLAYER || ai_Chars[bld->owner].kind == AICHAR_COMPUTER) {
           for (ch = ai_Chars;
                (intptr_t)&ch->netId < (intptr_t)&ai_Chars[0x300].netId; ch++) {
-            if ((ch->kind == 6 || ch->kind == 7) &&
+            if ((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) &&
                 ch->netId != ai_Chars[bld->owner].netId) {
               txt_Format(text, TXT_NEV_GEGNER_UPGRADE_NEUBAU, bld->owner,
                          bld->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);

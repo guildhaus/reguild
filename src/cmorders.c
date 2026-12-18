@@ -555,7 +555,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
         for (i = 0; i < cm_FightRecord->used; i++) {
           if (cm_FightRecord->members[i] != -1) {
             o = gm_FindChar(cm_FightRecord->members[i]);
-            if (o != 0 && o->kind != 6 && o->kind != 7)
+            if (o != 0 && o->kind != AICHAR_PLAYER && o->kind != AICHAR_NETPLAYER)
               cm_GiveFightOrders(o);
           }
         }

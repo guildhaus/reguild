@@ -824,7 +824,7 @@ int ai_DecideLaw8(AICHAR *p, int a, int *out) {
   for (i = 0; i < 256; i++, b++) {
     if (b->type == gb_DOMIZIL || b->type == gb_BURG || b->type == gb_SCHLOSS) {
       found++;
-      if (p->kind != 5)
+      if (p->kind != AICHAR_COMPUTER)
         break;
       if (b->owner == p->id) {
         own = 1;
@@ -835,7 +835,7 @@ int ai_DecideLaw8(AICHAR *p, int a, int *out) {
   if (!found)
     return 0;
   gv_GetTableRecord(8, &d);
-  if (p->kind == 5) {
+  if (p->kind == AICHAR_COMPUTER) {
     if (own) {
       if (d.cur == 1) {
         *out = 0;

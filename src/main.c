@@ -3423,8 +3423,8 @@ void main_RundenBeginn(void) {
     ch = &ai_Chars[i];
     if (ch->id != 0xffff && ch->kind >= 1 && ch->kind <= 8 &&
         (NET_OFFLINE() ||
-         (ai_CanAct(ch) != 0 && (NET_OFFLINE() || ch->kind != 7)))) {
-      if (ch->kind == 6 || ch->kind == 5) {
+         (ai_CanAct(ch) != 0 && (NET_OFFLINE() || ch->kind != AICHAR_NETPLAYER)))) {
+      if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_COMPUTER) {
         rec = gm_PlayerRecord(ch);
         k = 0;
         do {
@@ -3731,8 +3731,8 @@ void main_EndRound(void) {
   }
   k = 0;
   do {
-    if (ai_Chars[k].id != 0xffff && ai_Chars[k].kind != 6 &&
-        ai_Chars[k].kind != 7) {
+    if (ai_Chars[k].id != 0xffff && ai_Chars[k].kind != AICHAR_PLAYER &&
+        ai_Chars[k].kind != AICHAR_NETPLAYER) {
       int value;
       float cost, budget;
 
@@ -3865,7 +3865,7 @@ void main_ReplaceFigure(unsigned p) {
 
   n = 0xffff;
   for (i = 0; i < 768; i++) {
-    if (ai_Chars[i].kind == 6 && ai_Chars[i].health != 0) {
+    if (ai_Chars[i].kind == AICHAR_PLAYER && ai_Chars[i].health != 0) {
       n = i;
       break;
     }
@@ -3874,7 +3874,7 @@ void main_ReplaceFigure(unsigned p) {
     ai_GameOver = 1;
     return;
   }
-  if (ai_Chars[p].kind == 6 && ai_Chars[p].health == 0) {
+  if (ai_Chars[p].kind == AICHAR_PLAYER && ai_Chars[p].health == 0) {
     ch = &ai_Chars[p];
     e = he_Evts;
     do {
@@ -4211,12 +4211,12 @@ void main_UpdateFigure(int i) {
   AIMSG msg;
   char txt[256];
 
-  if (ai_Chars[i].kind != 6 && ai_Chars[i].kind != 7 && ai_Chars[i].kind < 10) {
+  if (ai_Chars[i].kind != AICHAR_PLAYER && ai_Chars[i].kind != AICHAR_NETPLAYER && ai_Chars[i].kind < 10) {
     int one;
 
     c = &ai_Chars[i];
     one = 1;
-    if (ai_Chars[i].bld != 0 || ai_Chars[i].kind == 5 ||
+    if (ai_Chars[i].bld != 0 || ai_Chars[i].kind == AICHAR_COMPUTER ||
         ai_Chars[i].kind == 1 || ai_Chars[i].kind == 2 ||
         ai_Chars[i].kind == 4) {
       cm_BeginFieldBlock(c, c->netId);
@@ -4249,7 +4249,7 @@ void main_UpdateFigure(int i) {
         gm_SendMoneyDelta(c->netId, -4);
       }
     }
-  } else if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) {
+  } else if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) {
     int one = 1;
 
     c = &ai_Chars[i];
@@ -4270,7 +4270,7 @@ void main_UpdateFigures(void) {
     if (ch->id != 0xffff) {
       if (ch->jobId != 0 || ch->title != 0)
         main_UpdateFigure(i);
-      if (ch->kind == 2 || ch->kind == 5 || ch->kind == 4) {
+      if (ch->kind == 2 || ch->kind == AICHAR_COMPUTER || ch->kind == 4) {
         if (gm_IsBankrupt(ch, 0) != 0) {
           k = (int)-(ch->f01c + 5.0f);
           gm_AddHealth(ch->id, k);
@@ -4356,7 +4356,7 @@ void main_SettleRound(unsigned short pl) {
                              &zero);
           cm_SendFieldValues();
           cnt++;
-          if (ai_Chars[pl].kind != 6 && ai_Chars[pl].kind != 7 &&
+          if (ai_Chars[pl].kind != AICHAR_PLAYER && ai_Chars[pl].kind != AICHAR_NETPLAYER &&
               gm_GetGoodsValue(&ai_Chars[pl]) < 160000) {
             cnt++;
             cm_SendMoveGoods(ai_Chars[pl].netId, -1, ai_OwnPlayer,
@@ -4651,7 +4651,7 @@ void main_BeginPlayerRound(void) {
     ai_DebugDumpPerson(&ai_Chars[i]);
     ai_Chars[i].flags1c8 &= 0xe0874703;
     ai_Chars[i].flags1cc &= 0x3d31ffc7;
-    if (ai_Chars[i].kind == 6)
+    if (ai_Chars[i].kind == AICHAR_PLAYER)
       cur = i;
   }
   ai_PlayerId = (unsigned short)cur;
@@ -5094,7 +5094,7 @@ void main_GameLoop(int ctl) {
         iv = (5 - ai_Difficulty) * 0xfa;
       for (i = 0; i < 0x300; i++) {
         if (ai_Chars[i].health != 0 &&
-            (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7))
+            (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER))
           cm_SendMoveGoods(ai_Chars[i].netId, -1, ai_OwnPlayer,
                            gm_PlayerFactor(iv, ai_OwnPlayer));
       }
@@ -5135,7 +5135,7 @@ void main_GameLoop(int ctl) {
     }
   }
   while (ai_PlayerId < 0x300 && ai_GameOver == 0 &&
-         ai_Chars[ai_PlayerId].kind != 6)
+         ai_Chars[ai_PlayerId].kind != AICHAR_PLAYER)
     ai_PlayerId++;
   if ((ai_GameFlags & 0x80) != 0) {
     ai_TutorialStart();
@@ -5156,14 +5156,14 @@ void main_GameLoop(int ctl) {
       main_RundenBeginn();
     } else {
       for (i = 0; i < ai_PlayerId; i++) {
-        if (ai_Chars[i].kind == 6)
+        if (ai_Chars[i].kind == AICHAR_PLAYER)
           ai_CurrentPlayer++;
       }
     }
     while (ai_PlayerId < 0x300 && ai_GameOver == 0 &&
-           ai_Chars[ai_PlayerId].kind != 6)
+           ai_Chars[ai_PlayerId].kind != AICHAR_PLAYER)
       ai_PlayerId++;
-    if (ai_Chars[ai_PlayerId].kind == 6) {
+    if (ai_Chars[ai_PlayerId].kind == AICHAR_PLAYER) {
       if ((ai_GameFlags & 0x46) == 0) {
         clk.time = ai_Time_rec;
         gm_SetTime(&clk.time, 6, 0, 0);
@@ -5284,11 +5284,11 @@ void main_GameLoop(int ctl) {
           memset(&party, 0, sizeof(party));
           n = 0;
           for (i = 0; i < 0x300; i++) {
-            if (ai_Chars[i].kind == 6) {
+            if (ai_Chars[i].kind == AICHAR_PLAYER) {
               party.host = ai_Chars[i].netId;
               party.members[n] = ai_Chars[i].netId;
               n++;
-            } else if (ai_Chars[i].kind == 7) {
+            } else if (ai_Chars[i].kind == AICHAR_NETPLAYER) {
               party.members[n] = ai_Chars[i].netId;
               n++;
             }

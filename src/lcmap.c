@@ -397,7 +397,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     }
     if (m->marks[i].bld->owner != 0xffff) {
       owner = &ai_Chars[m->marks[i].bld->owner];
-      if (owner->kind == 5 || owner->kind == 6 || owner->kind == 7)
+      if (owner->kind == AICHAR_COMPUTER || owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER)
         d2_WinOpenPic(x - 8, y - 8, owner->ref54, d2_LastWindow);
     }
   }
@@ -451,7 +451,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   for (i = 0; i < m->nMarks; i++) {
     if (m->marks[i].ctrl != -1 && m->marks[i].bld->owner != 0xffff) {
       owner = &ai_Chars[m->marks[i].bld->owner];
-      if (owner->kind == 5 || owner->kind == 6 || owner->kind == 7)
+      if (owner->kind == AICHAR_COMPUTER || owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER)
         d2_WinOpenPic(m->marks[i].cellX - 8, m->marks[i].cellZ - 8,
                       owner->ref54, d2_LastWindow);
     }
@@ -829,7 +829,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
             pic = ai_Chars[bld->owner].ref54 - 0x53;
           } else if (ch->obj->owner != 0 && ch->transport != 0 &&
                      (rec = gm_ObjectBuildingOwner(ch->obj->owner)) != 0 &&
-                     (rec->kind == 6 || rec->kind == 7 || rec->kind == 5))
+                     (rec->kind == AICHAR_PLAYER || rec->kind == AICHAR_NETPLAYER || rec->kind == AICHAR_COMPUTER))
             pic = rec->ref54 - 0x53;
           else
             goto removed;
@@ -1322,7 +1322,7 @@ void ai_ShowIndulgenceNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
   int text;
 
   owner = ownerRec;
-  if (owner->kind == 6 || owner->kind == 7) {
+  if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
     if (owner->faith == 0)
       text = 0x20b7;
     else
@@ -1341,7 +1341,7 @@ void ai_ShowPaymentNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld) {
   AICHAR *owner;
 
   owner = ownerRec;
-  if (owner->kind == 6 || owner->kind == 7) {
+  if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_BEICHTE, buyer->id, bld);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ec, "");
   }
@@ -1355,7 +1355,7 @@ void ai_ShowPurchaseNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
   AICHAR *owner;
 
   owner = ownerRec;
-  if (owner->kind == 6 || owner->kind == 7) {
+  if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_DUNKLE_ECKE, buyer->id, bld, value);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, "");
   }
@@ -1369,7 +1369,7 @@ void ai_ShowOfficeNews(AICHAR *holder, AICHAR *ownerRec) {
   AICHAR *owner;
 
   owner = ownerRec;
-  if (owner->kind == 6 || owner->kind == 7) {
+  if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_ABSETZUNG, holder->id);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fd, "");
   }
@@ -1383,7 +1383,7 @@ void ai_ShowTributeDelayedNews(AICHAR *rec) {
   AICHAR *c;
 
   c = rec;
-  if (c->kind == 6 || c->kind == 7) {
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_KEIN_PLATZ);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, "");
   }
@@ -1397,7 +1397,7 @@ void ai_ShowTributeCollectNews(AICHAR *rec) {
   AICHAR *c;
 
   c = rec;
-  if (c->kind == 6 || c->kind == 7) {
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_OPFER);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
@@ -1413,11 +1413,11 @@ void ai_ShowTributeClaimNews(AICHAR *collectorRec, AICHAR *payerRec) {
 
   collector = collectorRec;
   payer = payerRec;
-  if (collector->kind == 6 || collector->kind != 7) {
+  if (collector->kind == AICHAR_PLAYER || collector->kind != AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_SCHUTZKREUZ);
     he_ShowNews(collector->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
-  if (payer->kind == 6 || payer->kind != 7) {
+  if (payer->kind == AICHAR_PLAYER || payer->kind != AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_ABGERISSEN, collector->id);
     he_ShowNews(payer->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
@@ -1436,7 +1436,7 @@ void ai_ShowSermonNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
 
   owner = ownerRec;
   helper = helperRec;
-  if (helper->kind == 6 || helper->kind == 7) {
+  if (helper->kind == AICHAR_PLAYER || helper->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_OPFER, owner->id, bld);
     he_ShowNews(helper->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
@@ -1445,7 +1445,7 @@ void ai_ShowSermonNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
   p = (char *)&ai_Chars[0].kind;
   do {
     c = (AICHAR *)(p - 2);
-    if (c != owner && c != helper && (c->kind == 6 || c->kind == 7))
+    if (c != owner && c != helper && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER))
       he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, "");
     p += 0x21c;
   } while ((intptr_t)p < (intptr_t)&ai_Chars[0x300].kind);
@@ -1462,7 +1462,7 @@ void ai_ShowPartingNews(AICHAR *cRec, AICHAR *pRec) {
 
   c = cRec;
   p = pRec;
-  if (p->kind == 6 || p->kind == 7) {
+  if (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_DYNASTY_PEACE, c->id,
                util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_PEACE_FEMALE
                                              : TXT_DYNASTY_PEACE_MALE),
@@ -1485,7 +1485,7 @@ void ai_ShowFeudNews(AICHAR *cRec, AICHAR *pRec) {
 
   c = cRec;
   p = pRec;
-  if (p->kind == 6 || p->kind == 7) {
+  if (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER) {
     txt_Format(local, util_Random(3) + TXT_DYNASTY_WARNING_TEXT, c->id);
     txt_Format(ai_NewsText, TXT_DYNASTY_WARNING, c->id,
                util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_WARNING_FEMALE
@@ -1505,7 +1505,7 @@ void ai_ShowPartnerNews(AICHAR *cRec, AICHAR *pRec) {
 
   c = cRec;
   p = pRec;
-  if (p->kind == 6 || p->kind == 7) {
+  if (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER) {
     txt_Format(local, util_Random(3) + TXT_DYNASTY_WAR_TEXT, c->id);
     txt_Format(ai_NewsText, TXT_DYNASTY_WAR, c->id,
                util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_WAR_FEMALE
@@ -1538,7 +1538,7 @@ void ai_NotifyPlayerOfChar(AICHAR *cRec, AICHAR *pRec) {
 
   c = cRec;
   p = pRec;
-  if (p->kind == 6 || p->kind == 7) {
+  if (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_MESSAGES_SPIONAGE, c->id);
     he_ShowNews(p->netId, -1, ai_NewsText, 0, 0x5fa, "_NACHRICHTEN_HS_46");
   }
@@ -1558,7 +1558,7 @@ void ai_PlagueNews(void) {
   txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_INTRO);
   c = ai_Chars;
   do {
-    if (c->kind == 6 || c->kind == 7)
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
       he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x600, local);
     c++;
   } while ((intptr_t)&c->kind < (intptr_t)&ai_Chars[0x300].kind);
@@ -1572,7 +1572,7 @@ void ai_PlagueMessage(AICHAR *c, void *bld) {
   int v;
 
   v = util_Random(2);
-  if (c->kind == 6 || c->kind == 7) {
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
     sprintf(local, "_KATASTROPHE_PEST_HS_0%i", v + 3);
     txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_EVT);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x600, local);
@@ -1591,7 +1591,7 @@ void ai_PlagueMessageAll(void) {
   sprintf(local, "_KATASTROPHE_PEST_HS_%i", v + 0x12);
   txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_OUTRO);
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].kind == 6)
+    if (ai_Chars[i].kind == AICHAR_PLAYER)
       he_ShowNews(ai_Chars[i].netId, -1, ai_NewsText, 0, 0x600, local);
   }
 }
@@ -1609,19 +1609,19 @@ void ai_SendSwapText(AICHAR *cRec, AICHAR *o1Rec, AICHAR *o2Rec) {
   c = cRec;
   o1 = o1Rec;
   o2 = o2Rec;
-  if (o1->kind == 6) {
+  if (o1->kind == AICHAR_PLAYER) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
                c->id, o2->id);
     he_ShowNews(o1->netId, -1, ai_NewsText, 0, 0x5fd, "");
     return;
   }
-  if (o2->kind == 6) {
+  if (o2->kind == AICHAR_PLAYER) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
                c->id, o1->id);
     he_ShowNews(o2->netId, -1, ai_NewsText, 0, 0x5fd, "");
     return;
   }
-  if (c->kind != 6) {
+  if (c->kind != AICHAR_PLAYER) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_ANDERE,
                c->id, o1->id, o2->id);
     he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, ai_NewsText, 0, 0x5fe,
@@ -1698,7 +1698,7 @@ void ai_TellGraveNeglect(AICHAR *plRec, int bld) {
   AICHAR *pl;
 
   pl = plRec;
-  if (pl->kind == 6 || pl->kind == 7) {
+  if (pl->kind == AICHAR_PLAYER || pl->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_NEV_GRAB_ZUSTAND, bld);
     he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, "");
   }
@@ -1709,7 +1709,7 @@ void ai_TellGraveNeglect(AICHAR *plRec, int bld) {
 
 void ai_NotifySale(AICHAR *owner, AICHAR *buyer, int bld, int size, int price,
                    int share) {
-  if (owner->kind != 6 && owner->kind != 7)
+  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
     return;
   switch (ls_GetLanguage()) {
   case 0:
@@ -1734,7 +1734,7 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
   AICHAR *pl;
 
   pl = plRec;
-  if (pl->kind == 6 || pl->kind == 7) {
+  if (pl->kind == AICHAR_PLAYER || pl->kind == AICHAR_NETPLAYER) {
     txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER_COMMON, bld, paid,
                (paid != 1) + (TXT_NEV_GRAB_RENT_LONGER_COMMON + 1), sum);
     he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, "");
@@ -1746,7 +1746,7 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
 
 void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
                                int price, int share) {
-  if (owner->kind != 6 && owner->kind != 7)
+  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
     return;
   switch (ls_GetLanguage()) {
   case 0:
@@ -1767,7 +1767,7 @@ void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
 
 void ai_ShowGraveOrderCancelled(AICHAR *owner, AICHAR *lessee, int bld,
                                 int size) {
-  if (owner->kind != 6 && owner->kind != 7)
+  if (owner->kind != AICHAR_PLAYER && owner->kind != AICHAR_NETPLAYER)
     return;
   switch (ls_GetLanguage()) {
   case 0:

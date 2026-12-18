@@ -71,7 +71,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
     for (i = 0; i < 768; i++) {
       AICHAR *c = &ai_Chars[i];
 
-      if (c->kind == 6 || c->kind == 7 || c->kind == 5)
+      if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER)
         ai_NumPlayerChars++;
     }
     ai_PlayerCountYear = ai_Time_rec.year;
@@ -82,7 +82,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
       *out = bld;
     if (bld)
       return 2;
-    if (p->kind == 5)
+    if (p->kind == AICHAR_COMPUTER)
       return 1;
     if ((p->kind == 2 || p->kind == 4) && p->level > 6)
       return 1;
@@ -620,7 +620,7 @@ int ai_FindOwnBuilding(AICHAR *p, AIBLD **out) {
       *out = b;
     if (b)
       return 2;
-    if (p->kind == 5)
+    if (p->kind == AICHAR_COMPUTER)
       return 1;
     if ((p->kind == 2 || p->kind == 4) && p->level > 6)
       return 1;

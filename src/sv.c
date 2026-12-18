@@ -1312,7 +1312,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
   int h, n, who;
   D2WIN *win;
 
-  if (ai_Chars[ai_PlayerId].kind != 6)
+  if (ai_Chars[ai_PlayerId].kind != AICHAR_PLAYER)
     return;
   /* 0x522f42: the grabbed view shape back onto the screen at the view rectangle. The skeleton called
      d2_ShpBlit(0, 0, 0), so the shape was whatever the stack held (a click on "Weiter" then crashed in
@@ -3508,7 +3508,7 @@ void sv_ColourBanners(int c) {
     if (m != 0) {
       d3if_SelectScene(d3t_SceneIndex(m->scene), 1);
       if (ch != 0 && ch->ref54 != 0 &&
-          (ch->kind == 5 || ch->kind == 6 || ch->kind == 7)) {
+          (ch->kind == AICHAR_COMPUTER || ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)) {
         set = ch->ref54 - 0x599;
         if (set != 0)
           d3if_SelectTextureSet(m->transport->obj, m->transport->obj->info, set,
@@ -7211,7 +7211,7 @@ void sv_ChatConsole(void) {
   d2_SetForm(f, 3);
   i = 0;
   for (k = 0; k < 768; k++) {
-    if (ai_Chars[k].kind == 7) {
+    if (ai_Chars[k].kind == AICHAR_NETPLAYER) {
       w = d2_WinOpenPic(i * 0x30 + 100, 4, ai_Chars[k].ref54, d2_LastWindow);
       ids[i] = w;
       d2_Objs_ptr[w].checkable = 1;
@@ -7495,8 +7495,8 @@ int sv_RunFrame(void (*cb)(), unsigned mask) {
     if (sv_Frames[sv_FrameDepth].cb != cb)
       di_ClearButtons();
     if (ai_PlayerId != 0xffff) {
-      if ((ai_Chars[ai_PlayerId].kind == 6 ||
-           ai_Chars[ai_PlayerId].kind == 7) &&
+      if ((ai_Chars[ai_PlayerId].kind == AICHAR_PLAYER ||
+           ai_Chars[ai_PlayerId].kind == AICHAR_NETPLAYER) &&
           ai_Chars[ai_PlayerId].health == 0 && sv_FrameDepth > sv_FrameBase &&
           (party = cm_PartyById(ai_Chars[ai_PlayerId].partyId)) != 0 &&
           party->kind == 8 && (mask & 0x10000) == 0) {

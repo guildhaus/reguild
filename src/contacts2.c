@@ -250,7 +250,7 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
         cm_SendSetField(rec->netId, 0x1cc, 4, 0x20000, 0);
         txt_Format(buf, TXT_MN_PLAUSCH_HALTEN_EVENT_SPIELER, req->id);
         he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, buf, 0, 0x5ec, 0);
-        if (req->kind == 6 || req->kind == 7) {
+        if (req->kind == AICHAR_PLAYER || req->kind == AICHAR_NETPLAYER) {
           txt_Format(buf, TXT_MN_PLAUSCH_HALTEN_EVENT_OPFER, ai_PlayerId, 1);
           he_ShowNews(req->netId, -1, buf, 0, 0x5ec, "_NACHRICHTEN_NEU_15");
         }
@@ -818,7 +818,7 @@ void ai_HomageWindow(AIBLD *building) {
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -value);
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, target->netId,
                            value * 5, 1);
-          if (target->kind == 6 || target->kind == 7) {
+          if (target->kind == AICHAR_PLAYER || target->kind == AICHAR_NETPLAYER) {
             txt_Format(text, TXT_MN_EHRERBIETUNG_EVENT_OPFER, ai_PlayerId);
             he_ShowNews(target->netId, -1, text, 0, 0x5f0,
                         "_NACHRICHTEN_ZIGEUNER_04");

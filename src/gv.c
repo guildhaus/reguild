@@ -161,7 +161,7 @@ int gv_EffectNotifyOwner(GVEFFARG *a) {
           if (!(a->recs[i].value > 25.0f))
             m = 1;
         }
-        if (ch->kind == 6)
+        if (ch->kind == AICHAR_PLAYER)
           ai_DomizilMessage12(ch, b, m);
       }
     }

@@ -597,7 +597,7 @@ int cm_CheckCutsceneReady(G17MSG *m) {
     return 1;
   for (i = 0; i < 0x10; i++) {
     c = gm_FindChar(m->ready.members[i]);
-    if (c != 0 && (c->kind == 6 || c->kind == 7) && c->partyId != -1 &&
+    if (c != 0 && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c->partyId != -1 &&
         c->partyId != m->ready.partyId)
       return 1;
   }
@@ -729,9 +729,9 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   m->named.seed = rand();
   util_Seed(m->named.seedRead);
   if (s != 0)
-    type = 6;
+    type = AICHAR_PLAYER;
   else
-    type = 7;
+    type = AICHAR_NETPLAYER;
   k = gm_CreateCharacter(type, m->named.parent1, m->named.parent2, m->named.age,
                          0, m->named.job, 0, m->named.a8);
   if (k == 0xffff)
@@ -1016,7 +1016,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         o2->count++;
         if ((gd->type == 0x17 || gd->type == 0x25) &&
             (y2->type == ob_LAGERFLAECHE || y2->type == ob_LAGERFLAECHE_ALLGEMEIN) && r2 != 0 &&
-            (r2->kind == 6 || r2->kind == 7))
+            (r2->kind == AICHAR_PLAYER || r2->kind == AICHAR_NETPLAYER))
           o2->reserve = 4;
       }
     }
@@ -1121,7 +1121,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
     if (y->type == ob_LAGERFLAECHE)
       o->count++;
     if ((g->type == 0x17 || g->type == 0x25) &&
-        (y->type == ob_LAGERFLAECHE || y->type == ob_LAGERFLAECHE_ALLGEMEIN) && (r->kind == 6 || r->kind == 7))
+        (y->type == ob_LAGERFLAECHE || y->type == ob_LAGERFLAECHE_ALLGEMEIN) && (r->kind == AICHAR_PLAYER || r->kind == AICHAR_NETPLAYER))
       o->reserve = 4;
   }
   v = (int)(gm_ItemPrice(m->make.item, 100) * n);

@@ -488,7 +488,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
           if (i >= ai_NumPlayers)
             break;
           c = &ai_Chars[k];
-          if ((c->kind == 6 || c->kind == 7) && c != me) {
+          if ((c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c != me) {
             D3_ZERO(&msg, sizeof(msg));
             msg.to = c->netId;
             msg.type = HE_TITEL_VERGABE;
@@ -1530,7 +1530,7 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
                        (ai_Time_rec.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517 : TXT_MN23_TAUFE_SUB) + faith);
             for (i = 0; i < 768; i++) {
               c = &ai_Chars[i];
-              if (c->netId != me->netId && (c->kind == 6 || c->kind == 7))
+              if (c->netId != me->netId && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER))
                 he_ShowNews(c->netId, -1, buf, 0, 0x5fe, 0);
             }
             txt_Format(buf, TXT_MN_BESITZERTAUFE_FB_ICH,
@@ -1584,7 +1584,7 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
           cm_BeginFieldBlock(me, me->netId);
           cm_AddFieldDelta(1, 1, 0xc, &faith);
           cm_SendFieldDeltas();
-          if (owner->kind == 6 || owner->kind == 7) {
+          if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
             txt_Format(buf, TXT_MN_TAUFE_EVENT_KIRCHENBESITZER, me->id, price);
             he_ShowNews(owner->netId, -1, buf, 0, 0x5ff, 0);
           }

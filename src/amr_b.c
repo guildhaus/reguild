@@ -755,7 +755,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
     k = 4.0f;
   cm_SendRelations(p->netId, c->netId, (int)((s2->arg2 + 1) * k), 1);
   cm_SendSetField(p->netId, 0x1e8, 4, 0x400, 0);
-  if (c->kind == 6 || c->kind == 7) {
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
     txt_Format(buf, TXT_MN_BESTECHEN_MB_OPFER, p->id, s2->arg);
     he_ShowNews(c->netId, -1, buf, 0, 0x5fb, "_NACHRICHTEN_HS_22");
   }
@@ -1413,7 +1413,7 @@ found:
         return 0;
       if (ai_CanBuildType(a, p, f, &s1, &s2, 1) == 0)
         return 0;
-      if (p->kind != 5)
+      if (p->kind != AICHAR_COMPUTER)
         return 0;
       price = gm_BuildingKindCost(p, s1.ref);
       if (money < price) {
@@ -1502,7 +1502,7 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   tot = 0;
   ones = 0;
   cnt = 0;
-  maxn = (p->kind == 5) + 2;
+  maxn = (p->kind == AICHAR_COMPUTER) + 2;
   sel = 0;
   if (p->kind == 3)
     return 0;
@@ -1768,7 +1768,7 @@ int ai_EvalSabotage(float *a, float *b, int i, AICHAR *p, int f, AIARG *o1,
   *a = 0.0f;
   *b = 0.0f;
   gv_GetTableRecord(0x18, &d);
-  if (d.cur && (p->kind != 5 || !(p->flags1c8 & 2)))
+  if (d.cur && (p->kind != AICHAR_COMPUTER || !(p->flags1c8 & 2)))
     return ai_EvalGuiltWeights(a, b, i, p, &d);
   return ai_EvalMoodWeights(a, b, i, p, f, o1, o2);
 }
@@ -1914,7 +1914,7 @@ int ai_EvalBeatUp(float *a, float *b, int i, AICHAR *p, int f, AIARG *o1,
   *a = 0.0f;
   *b = 0.0f;
   gv_GetTableRecord(0x15, &d);
-  if (d.cur && (p->kind != 5 || !(p->flags1c8 & 2)))
+  if (d.cur && (p->kind != AICHAR_COMPUTER || !(p->flags1c8 & 2)))
     return ai_EvalGuiltWeights(a, b, i, p, &d);
   return ai_EvalMoodWeights(a, b, i, p, f, o1, o2);
 }
@@ -2097,12 +2097,12 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
   cm_SendSetField(p->netId, 0x1c8, 4, 0, 0x4000);
   t = ai_Time_rec;
   gm_AddTime(&t, util_Random(4) + 1, util_Random(8) * 7, 0);
-  if (p->kind == 5) {
+  if (p->kind == AICHAR_COMPUTER) {
     n = 0;
     for (i = 0; i < 768; i++) {
       if (n >= (int)ai_NumPlayers)
         break;
-      if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) {
+      if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) {
         AI_ZERO(&m, 0xf8);
         m.to = ai_Chars[i].netId;
         m.type = HE_TITEL_VERGABE;
@@ -4698,7 +4698,7 @@ int ai_EvalChangeProfession(float *a, float *b, int i, AICHAR *p, int f,
     *b = -1e30f;
     return 0;
   }
-  if (p->kind != 5 || p->secondOffice != 0)
+  if (p->kind != AICHAR_COMPUTER || p->secondOffice != 0)
     return 0;
   n = gm_TitlesLeft(p->jobId);
   if (n < 3)
@@ -4729,7 +4729,7 @@ int ai_DecideChangeProfession(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   int money, k, n, r, c, x, y;
 
   q = gm_PlayerRecord(p);
-  if (p->kind != 5 || p->money < 4 || q == 0)
+  if (p->kind != AICHAR_COMPUTER || p->money < 4 || q == 0)
     return 0;
   money = gm_CharCurrency(p, ai_OwnPlayer);
   if (money / 32 < 5000)
@@ -5554,10 +5554,10 @@ int ai_EvalApprenticeship(float *a, float *b, int i, AICHAR *p, int f,
     *b = -1e30f;
     return 0;
   }
-  if (p->kind != 5) {
+  if (p->kind != AICHAR_COMPUTER) {
     c = gm_FindChar(p->relatives[0]);
     if (c != 0) {
-      if (c->kind == 5)
+      if (c->kind == AICHAR_COMPUTER)
         return 0;
       if (c->sex == 0 && ai_WorksForMaster(c) != 0)
         return 0;
@@ -5595,7 +5595,7 @@ int ai_DecideApprenticeship(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     return 0;
   if (a != 0)
     return 0;
-  if (p->kind != 5) {
+  if (p->kind != AICHAR_COMPUTER) {
     c = gm_FindChar(p->relatives[0]);
     if (c != 0) {
       k = c->kind;
@@ -5619,7 +5619,7 @@ int ai_DecideApprenticeship(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   if (gm_CharCurrency(p, ai_OwnPlayer) < price * 6)
     return 0;
   q = util_Random(0xf) + 1;
-  if (p->kind == 5) {
+  if (p->kind == AICHAR_COMPUTER) {
     fin = gm_PlayerRecord(p);
     m = util_Random(0x10);
     for (n = 0x10; n != 0; n--) {
@@ -5676,7 +5676,7 @@ int ai_DecideStudy(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     return 0;
   if (a != 0)
     return 0;
-  if (p->kind != 5) {
+  if (p->kind != AICHAR_COMPUTER) {
     c = gm_FindChar(p->relatives[0]);
     if (c != 0) {
       k = c->kind;

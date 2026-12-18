@@ -1852,7 +1852,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         if (cart != 0) {
           keeper = gm_ObjectOwnerChar(o);
           if (keeper != 0 && keeper->ref54 != 0 &&
-              (keeper->kind == 5 || keeper->kind == 6 || keeper->kind == 7))
+              (keeper->kind == AICHAR_COMPUTER || keeper->kind == AICHAR_PLAYER || keeper->kind == AICHAR_NETPLAYER))
             colour = (unsigned char)keeper->ref54 + 'g';
           else
             colour = 0;
@@ -2563,7 +2563,7 @@ int ls_ReceiveGame(void) {
   if (ls_ReadCharacters(h) == 0)
     LS_LOADFAIL
   for (i = 0; i < 768; i++) {
-    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 6)
+    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == AICHAR_PLAYER)
       ai_Chars[i].kind = 5;
   }
   if (ls_ReadPlayerSlots(h) == 0)

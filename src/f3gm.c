@@ -727,7 +727,7 @@ void ord_ReportStatistics(void) {
     txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_POSITIV, txt0, txt1,
                txt2, txt3, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_POSITIV + 1);
     for (i = 0; i < 768; i++)
-      if (ai_Chars[i].kind == 6) {
+      if (ai_Chars[i].kind == AICHAR_PLAYER) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
         if (any)
           he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
@@ -738,7 +738,7 @@ void ord_ReportStatistics(void) {
     txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_NEGATIV, txt0, txt1,
                txt2, txt3, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_NEGATIV + 1);
     for (i = 0; i < 768; i++)
-      if (ai_Chars[i].kind == 6) {
+      if (ai_Chars[i].kind == AICHAR_PLAYER) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
         if (any)
           he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
@@ -747,7 +747,7 @@ void ord_ReportStatistics(void) {
   }
   if (any) {
     for (i = 0; i < 768; i++)
-      if (ai_Chars[i].kind == 6)
+      if (ai_Chars[i].kind == AICHAR_PLAYER)
         he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
   }
 }
@@ -1412,7 +1412,7 @@ int gm_HandOutMoney(AIBLD *b, GMHANDOUT *out) {
   f = (float)gm_BuildingSkill(b, 9, 1) * 0.0125f + 1.0f;
   for (i = 0; i < 0x300; i++) {
     c = &ai_Chars[i];
-    if (c->id != 0xffff && c->kind != 6 && c->kind != 7 && c->kind != 8 &&
+    if (c->id != 0xffff && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER && c->kind != 8 &&
         c->kind < 10 && c->netId != u->netId) {
       p = (float)c->b1b0 * 0.25f;
       if (c->faith == u->faith) {
@@ -1467,8 +1467,8 @@ void gm_ShiftLoyalty(void) {
     gm_NetMsgCount = 0;
     for (i = 0; i < 0x300; i++) {
       c = &ai_Chars[i];
-      if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != 6 &&
-          c->kind != 7 && c->kind != 8 && c->age >= 12 &&
+      if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != AICHAR_PLAYER &&
+          c->kind != AICHAR_NETPLAYER && c->kind != 8 && c->age >= 12 &&
           util_RandomF() * 0.2f > c->loyalty) {
         flip = c->faith == 0;
         cm_SendFloatDelta(c->netId, 0x1d0, util_RandomF() * 0.5f + 0.25f);
@@ -1496,8 +1496,8 @@ void gm_ShiftLoyalty(void) {
   gm_NetMsgCount = 0;
   for (i = 0; i < 0x300; i++) {
     c = &ai_Chars[i];
-    if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != 6 &&
-        c->kind != 7 && c->kind != 8 && c->age >= 12 && c->faith != faith) {
+    if (c->id != 0xffff && c->kind < 10 && c->kind > 0 && c->kind != AICHAR_PLAYER &&
+        c->kind != AICHAR_NETPLAYER && c->kind != 8 && c->age >= 12 && c->faith != faith) {
       t = -1;
       if (c->bld2 != 0)
         t = c->bld2->id;
@@ -1994,7 +1994,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       GM_SENDDEATH(m, c);
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
-          (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
+          (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
         txt_Format(buf, TXT_NEV_GEHILFE_TOT, c->id, mst);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     "");
@@ -2085,7 +2085,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       gm_NetMsgCount++;
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
-          (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
+          (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
         txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     "");
@@ -2117,7 +2117,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
   fl = (float)c->v024 + t;
   if (fl <= 0.0) {
     b = 0;
-    if ((c->flags1cc & 1) != 0 && c->kind != 6 && c->kind != 7) {
+    if ((c->flags1cc & 1) != 0 && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER) {
       int zero = 0;
 
       t = 100.0f;
@@ -2138,7 +2138,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     gm_NetMsgCount++;
     mst = c->bld;
     if (mst != 0 && mst->owner != 0xffff &&
-        (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
+        (ai_Chars[mst->owner].kind == AICHAR_PLAYER || ai_Chars[mst->owner].kind == AICHAR_NETPLAYER)) {
       if (c->flags1cc & 4) {
         txt_Format(buf, TXT_NEV_DOMIZIL_ALCHIMIST_TOT, c->first, c->family,
                    c->age);
@@ -2418,7 +2418,7 @@ void gm_PartnerStep(AICHAR *c) {
     clk.hour = util_Random(4) + 8;
     clk.min = 0;
     t = c->bld2 != 0 ? c->bld2->id : -1;
-    if (o->kind == 6 || o->kind == 7) {
+    if (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER) {
       kids = 0;
       for (k = 3; k < 7; k++)
         if (o->relatives[k] != -1)
@@ -2435,7 +2435,7 @@ void gm_PartnerStep(AICHAR *c) {
         t = c->bld2 != 0 ? c->bld2->id : -1;
         mate = o;
       }
-    } else if (c->kind == 6 || c->kind == 7) {
+    } else if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
       kids = 0;
       for (k = 3; k < 7; k++)
         if (c->relatives[k] != -1)
@@ -2490,7 +2490,7 @@ void gm_PartnerStep(AICHAR *c) {
   }
   if (n == 4)
     return;
-  if (o->kind == 6 || o->kind == 7) {
+  if (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER) {
     m = 0;
     for (k = 3; k < 8; k++) {
       if (o->relatives[k] != -1) {
@@ -2516,14 +2516,14 @@ int gm_IsNoPlayerKin(AICHAR *c) {
   AICHAR *p;
   int id, i, k, n, found;
 
-  if (c->kind == 6 || c->kind == 7)
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
     return 0;
   id = c->netId;
   for (i = 0; i < 0x300; i++) {
     p = &ai_Chars[i];
     found = 0;
     n = 0;
-    if (p->netId != id && (p->kind == 6 || p->kind == 7)) {
+    if (p->netId != id && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER)) {
       if (p->relatives[0] == id || p->relatives[1] == id ||
           p->relatives[2] == id)
         return 0;

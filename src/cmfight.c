@@ -262,7 +262,7 @@ char cm_FightWeaponLoss(AICHAR *ch) {
       cm_SendFieldDeltas();
       if (c->bld != 0 && c->bld->owner != 0xffff) {
         owner = &ai_Chars[c->bld->owner];
-        if (owner->kind == 6 || owner->kind == 7) {
+        if (owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER) {
           w = cm_CharWeapon(c);
           if (w->id != 0) {
             txt_Format(buf, TXT_NEV_WAFFE_WEG, w->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, c->id,
@@ -4479,7 +4479,7 @@ void cm_PlantEscapeFlag(CMCUTENTRY *f) {
         d3t_PlayAnim(r, "sonstiges/anim_FLUCHTFLAGGE.baf", 1);
         side = c->side; /* in a fight: the leader of the fighter's side */
         if (side != 0 && side->ref54 != 0 &&
-            (side->kind == 5 || side->kind == 6 || side->kind == 7))
+            (side->kind == AICHAR_COMPUTER || side->kind == AICHAR_PLAYER || side->kind == AICHAR_NETPLAYER))
           k = side->ref54 + 'g';
         else
           k = 0;

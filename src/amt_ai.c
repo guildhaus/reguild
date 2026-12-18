@@ -226,13 +226,13 @@ void ai_FillNearRing(AICHAR *c) {
       }
     }
   }
-  if (p->appliedOffice != 0 || p->kind == 5) {
+  if (p->appliedOffice != 0 || p->kind == AICHAR_COMPUTER) {
     for (j = 0; j < 768; j++) {
       o = &ai_Chars[j];
       f = 0;
       if (p == o || o->id == 0xffff)
         continue;
-      if ((o->kind == 6 || o->kind == 7 || o->kind == 5) && p->kind == 5)
+      if ((o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER || o->kind == AICHAR_COMPUTER) && p->kind == AICHAR_COMPUTER)
         f = 1;
       if (o->appliedOffice == p->appliedOffice)
         f |= 4;

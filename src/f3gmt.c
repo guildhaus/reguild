@@ -1425,7 +1425,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       if (owner == 0 && b != 0 && b->owner != 0xffff)
         owner = &ai_Chars[b->owner];
       if (owner != 0 && owner->ref54 != 0 &&
-          (owner->kind == 5 || owner->kind == 6 || owner->kind == 7))
+          (owner->kind == AICHAR_COMPUTER || owner->kind == AICHAR_PLAYER || owner->kind == AICHAR_NETPLAYER))
         set = (unsigned char)owner->ref54 + 0x67;
       else
         set = 0;
@@ -1836,7 +1836,7 @@ int gm_FreeBuilding(AIBLD *b) {
     return -1;
   if (b->type == 0)
     return -2;
-  if (b->owner != 0xffff && ai_Chars[b->owner].kind == 6)
+  if (b->owner != 0xffff && ai_Chars[b->owner].kind == AICHAR_PLAYER)
     ai_FreeProdSetting(b->id);
   switch (b->type) {
   case gb_WALDSTUECK:
@@ -1963,7 +1963,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   b->priceFactor = 1.0f;
   b->level = 100;
   b->smokeEffect = -1;
-  if (own != 0xffff && ai_Chars[own].kind == 6)
+  if (own != 0xffff && ai_Chars[own].kind == AICHAR_PLAYER)
     ai_ProdSetting(b);
   memset(&b->workSet, 0, sizeof(b->workSet));
   b->workSet.flags |= 1;
@@ -2346,7 +2346,7 @@ int gm_MayTakeJob(int k, int c) {
   if (c == 0xffff)
     return 0;
   ch = &ai_Chars[c];
-  if (gm_AllowAll != 0 && (ch->kind == 6 || ch->kind == 7))
+  if (gm_AllowAll != 0 && (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER))
     return 1;
   if (cls == 1) {
     JOB_FIND(p, v, 1);
@@ -2543,9 +2543,9 @@ void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
   if (own != 0xffff) {
     o = bd->owner;
     if (o != own) {
-      if (o != 0xffff && ai_Chars[o].kind == 6)
+      if (o != 0xffff && ai_Chars[o].kind == AICHAR_PLAYER)
         ai_FreeProdSetting(bd->id);
-      if (ai_Chars[own].kind == 6)
+      if (ai_Chars[own].kind == AICHAR_PLAYER)
         ai_ProdSetting(b);
     }
     o = bd->owner;
@@ -3088,7 +3088,7 @@ void gm_KillSpieler(int c, int mode) {
     peer = 0;
     cnt = 0;
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].kind == 6) {
+      if (ai_Chars[i].kind == AICHAR_PLAYER) {
         peer = &ai_Chars[i];
         break;
       }
@@ -3554,8 +3554,8 @@ void gm_SetJob(int i, unsigned n) {
   if (n != ai_Chars[i].jobId)
     ai_Chars[i].jobDays = 0;
   rec = gm_PlayerRecord(&ai_Chars[i]);
-  if (rec != 0 && (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7 ||
-                   ai_Chars[i].kind == 5)) {
+  if (rec != 0 && (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER ||
+                   ai_Chars[i].kind == AICHAR_COMPUTER)) {
     rec->jobByGroup[gm_TitleGroup(ai_Chars[i].jobId)] = ai_Chars[i].jobId;
     k = gm_TitleGroup(n);
     if ((int)n < rec->jobByGroup[k] || rec->jobByGroup[k] == 0)
@@ -4638,8 +4638,8 @@ void gm_RankPlayers(int *count, GMRANK *out) {
   n = 0;
   r = out;
   for (; i < 0x300 && n < 8; i++) {
-    if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7 ||
-        ai_Chars[i].kind == 5) {
+    if (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER ||
+        ai_Chars[i].kind == AICHAR_COMPUTER) {
       r->id = i;
       n++;
       r++;
@@ -4664,7 +4664,7 @@ void gm_RankPlayers(int *count, GMRANK *out) {
     for (j = 0, liked = 0; j < 0x300; j++) {
       c = &ai_Chars[j];
       if (j != r->id && c->id != 0xffff &&
-          (c->kind == 6 || c->kind == 7 || c->kind == 5 || c->kind == 4)) {
+          (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER || c->kind == 4)) {
         acc = gm_Liking(r->id, j, 1) + acc;
         liked++;
       }
@@ -4694,7 +4694,7 @@ AIFIN *gm_PlayerRecord(AICHAR *c) {
   AICHAR *ch = c;
   int slot;
 
-  if ((ch->kind == 6 || ch->kind == 7 || ch->kind == 5) && (ch->w050 & 0x8000))
+  if ((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER || ch->kind == AICHAR_COMPUTER) && (ch->w050 & 0x8000))
     slot = ch->w050 & 0xf;
   else
     slot = -1;
@@ -4901,7 +4901,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
     int kind; /* the kind a heir with a building gets */
 
     k = gm_CharSumAmounts(dead);
-    kind = dead->kind == 5 ? 5 : 4;
+    kind = dead->kind == AICHAR_COMPUTER ? 5 : 4;
     cm_SendMoveGoods(heir->netId, -1, ai_OwnPlayer, k);
     k = gm_GetWorth(dead->id);
     cm_BeginFieldBlock(heir, heir->netId);
@@ -4910,12 +4910,12 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       cm_AddFieldDelta(1, 1, (char *)&heir->kind - cm_FieldObject, &kind);
     cm_SendFieldDeltas();
   }
-  if (heir->kind != 6 && heir->kind != 7) {
-    if ((dead->kind == 6 || dead->kind == 7 || dead->kind == 5) &&
+  if (heir->kind != AICHAR_PLAYER && heir->kind != AICHAR_NETPLAYER) {
+    if ((dead->kind == AICHAR_PLAYER || dead->kind == AICHAR_NETPLAYER || dead->kind == AICHAR_COMPUTER) &&
         heir == ai_PlayerChar) {
       for (i = 0; i < 0x300; i++) {
         c = &ai_Chars[i];
-        if ((c->kind == 6 || c->kind == 7) && c->netId != dead->netId) {
+        if ((c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) && c->netId != dead->netId) {
           txt_Format(t1, TXT_NEV_DYNASTIE_TOD, dead->id);
           he_ShowNews(c->netId, -1, t1, 0, 0x5fe, "_NACHRICHTEN_HS_70");
         }
@@ -4924,7 +4924,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
     }
     for (i = 0; i < 0x300; i++) {
       for (j = 0; j < 8; j++) {
-        if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
+        if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
             ai_Chars[i].relatives[j] == dead->netId) {
           txt_Format(t1, TXT_NEV_DYNASTIE_MITGLIED_TOD, dead->id);
           he_ShowNews(ai_Chars[i].netId, -1, t1, 0, 0x5f4,
@@ -5136,13 +5136,13 @@ int gm_MayRemoveChar(AICHAR *c) {
   AICHAR *p;
   int *q;
 
-  if (c->kind != 6 && c->kind != 7) {
+  if (c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER) {
     id = c->netId;
     for (i = 0; i < 0x300; i++) {
       p = &ai_Chars[i];
       found = 0;
       n = 0;
-      if (p->netId != id && (p->kind == 6 || p->kind == 7)) {
+      if (p->netId != id && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER)) {
         if (p->relatives[0] == id)
           return 0;
         if (p->relatives[1] == id)
@@ -5349,11 +5349,11 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   p2 = gm_FindChar(a3);
   if (p1 != 0 && p2 != 0) {
     c->level = 1;
-    if (p1->kind == 6 || p1->kind == 7 || p1->kind == 5) {
+    if (p1->kind == AICHAR_PLAYER || p1->kind == AICHAR_NETPLAYER || p1->kind == AICHAR_COMPUTER) {
       c->faith = p1->faith;
       c->loyalty = p1->loyalty;
       c->b217 = p1->b217;
-    } else if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5) {
+    } else if (p2->kind == AICHAR_PLAYER || p2->kind == AICHAR_NETPLAYER || p2->kind == AICHAR_COMPUTER) {
       c->faith = p2->faith;
       c->loyalty = p2->loyalty;
       c->b217 = p2->b217;
@@ -5421,7 +5421,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       }
     }
     c->pregnancy = 0;
-    if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5) {
+    if (p2->kind == AICHAR_PLAYER || p2->kind == AICHAR_NETPLAYER || p2->kind == AICHAR_COMPUTER) {
       c->w050 = p2->w050;
       c->generation = p2->generation + 1;
       c->ref54 = p2->ref54;
@@ -5447,7 +5447,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     f3gmt_Relations_tbl[p1->id][c->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[c->id][p2->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[p2->id][c->id] = 0x7f - util_Random(0x20);
-    if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5)
+    if (p2->kind == AICHAR_PLAYER || p2->kind == AICHAR_NETPLAYER || p2->kind == AICHAR_COMPUTER)
       strcpy(c->family, p2->family);
     else
       strcpy(c->family, p1->family);
@@ -5644,7 +5644,7 @@ float gm_JobWage(AICHAR *c, int k, int a, int b) {
     f = (unsigned char)p[0x229 + a] * 0x380;
   else if (b != -1)
     f = (unsigned char)p[0x233 + b] * 0x380;
-  if (c->kind == 6 || c->kind == 7)
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
     f = (1.0 - (2 - ai_Difficulty) * 0.25) * f;
   return f;
 }
@@ -6557,9 +6557,9 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
   if (p == 0 || b == 0 || bank->owner == 0xffff || cnt == 0)
     return 0;
   budget = gm_SumSlotAmounts(bank->objList, ai_OwnPlayer);
-  if (ch->kind == 6) {
-    if (ai_Time_rec.year < 6 && ai_Chars[bank->owner].kind != 6 &&
-        ai_Chars[bank->owner].kind != 7) {
+  if (ch->kind == AICHAR_PLAYER) {
+    if (ai_Time_rec.year < 6 && ai_Chars[bank->owner].kind != AICHAR_PLAYER &&
+        ai_Chars[bank->owner].kind != AICHAR_NETPLAYER) {
       worth = gm_GetWorth(p->id);
       add = worth * 0.2;
       if ((f = (float)budget) < add) {
@@ -6611,8 +6611,8 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
     interest =
         (int)(bank->interest * 0.7 +
               (bank->interest * 1.5 - bank->interest * 0.7) * (term / 6.0f));
-    if (ai_Chars[bank->owner].kind != 6 && ai_Chars[bank->owner].kind != 7 &&
-        (ch->kind == 6 || ch->kind == 7)) {
+    if (ai_Chars[bank->owner].kind != AICHAR_PLAYER && ai_Chars[bank->owner].kind != AICHAR_NETPLAYER &&
+        (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER)) {
       interest =
           (int)((float)interest -
                 (float)((gm_Liking(p->id, bank->owner, 1) - 50.0f) * 0.01) *
@@ -6622,7 +6622,7 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
     offers[k].amount = amount;
     offers[k].term = term;
   }
-  if (ch->kind == 6) {
+  if (ch->kind == AICHAR_PLAYER) {
     for (i = 0; i < 3; i++)
       bank->credits[i] = offers[i];
   }
@@ -6663,7 +6663,7 @@ int gm_IsBankrupt(AICHAR *p, int n) {
   if (money > 0.0f)
     return 0;
   rest = (float)gm_GetWorth(c->id) + (-money);
-  if (c->kind != 6 && c->kind != 7) {
+  if (c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER) {
     if (abs((int)money) / rest > 0.2)
       return 1;
     return 0;
@@ -6687,7 +6687,7 @@ struct AICHAR *gm_FindCharacterByMaster(AIBLD *m) {
     return found;
   for (i = 0; i < 0x300; i++) {
     if (ai_Chars[i].jobId != 0 && ai_Chars[i].bld == m &&
-        (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7 ||
+        (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER ||
          ai_Chars[i].kind == 1 || ai_Chars[i].kind == 2)) {
       found = &ai_Chars[i];
       break;
@@ -6910,7 +6910,7 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
       break;
     }
   ch = c;
-  if (((ch->kind == 6 || ch->kind == 7) && ai_FindWeaponRecord(proto) != 0) ||
+  if (((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) && ai_FindWeaponRecord(proto) != 0) ||
       proto == ob_KOERNERMAHZEIT || proto == ob_DUENNBIER || !found)
     return 0;
   o = gm_Query(ch->inventory, 1, 0, proto);
@@ -7744,7 +7744,7 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
       bt->kind != gt_RAEUBERLAGER) {
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
-      if (c->kind == 6 || c->kind == 7) {
+      if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
         if (c->id != bld->owner) {
           txt_Format(other, TXT_NEV_GEBAEUDE_ZERSTOERT, bld->owner, bld);
           he_ShowNews(c->netId, -1, other, 0, 0x5fe, "_NACHRICHTEN_HS_67");
@@ -7831,7 +7831,7 @@ float gm_StaffFactor(AIBLD *b, int n, int *ids) {
   c = gm_FindCharacterByMaster(b);
   if (c == 0)
     c = &ai_Chars[bld->owner];
-  if (c->kind == 6 || c->kind == 7)
+  if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
     f = c->skills[1] * 0.000992063492063492;
   else
     f = 0.0f;

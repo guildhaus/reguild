@@ -682,7 +682,7 @@ int ls_ReceiveGame(void) {
   if (ls_ReadCharacters(h) == 0)
     LS_LOADFAIL
   for (i = 0; i < 768; i++) {
-    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 6)
+    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == AICHAR_PLAYER)
       ai_Chars[i].kind = 5;
   }
   if (ls_ReadPlayerSlots(h) == 0)

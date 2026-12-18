@@ -539,7 +539,7 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
   LCAMOUNTROW rows[0x20];
 
   ret = 0x20;
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     if (me->officeKind == 0xd)
       return 0x60;
     ch = gm_FindChar(m->target);
@@ -629,7 +629,7 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
   LCAMOUNTROW rows[0x20];
 
   ret = 0x20;
-  if (me->kind != 6 && me->kind != 7) {
+  if (me->kind != AICHAR_PLAYER && me->kind != AICHAR_NETPLAYER) {
     if (me->officeKind == 0xd)
       return 0x60;
     ch = gm_FindChar(m->target);
@@ -717,7 +717,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       continue;
     if (ch->netId == offices[i].owner) {
       cm_SendRelations(me->netId, offices[i].owner, 100, 1);
-      if (ch->kind == 6 || ch->kind == 7) {
+      if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
         txt_Format(text, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_1, me->id);
         he_ShowNews(ch->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_NEU_05");
       }
@@ -726,7 +726,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
       if (holder == 0)
         continue;
       cm_SendRelations(me->netId, offices[i].owner, -20, 1);
-      if (holder->kind == 6 || holder->kind == 7) {
+      if (holder->kind == AICHAR_PLAYER || holder->kind == AICHAR_NETPLAYER) {
         txt_Format(news, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_2, me->id, ch->id,
                    me->id);
         he_ShowNews(holder->netId, -1, news, 0, 0x5fb, "_NACHRICHTEN_NEU_06");
@@ -752,7 +752,7 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   int no;
   int ret;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if ((me->flags1cc & 0x80000) != 0)
       return 0x20;
     ch = gm_FindChar(m->target);
@@ -820,7 +820,7 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
 
   ch = chp;
   ret = 0x22;
-  if (ch->kind != 6 && ch->kind != 7)
+  if (ch->kind != AICHAR_PLAYER && ch->kind != AICHAR_NETPLAYER)
     return 0x20;
   i = amt_GetFirstOffice(ch->officeKind, &out);
   if (i == 0)
@@ -878,7 +878,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   int slot;
   int ret;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if ((me->flags1cc & 0x40000) != 0)
       return 0x20;
     if (me->money < 8)
@@ -894,7 +894,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
                           0xff);
     gm_SendMoneyDelta(me->netId, -8);
     cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
-    if (ch->kind == 6 || ch->kind == 7) {
+    if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
       txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                  ch->sex == 0 ? TXT_AEMTER_MAENNLICH
                               : ch->officeKind + TXT_AEMTER_WEIBLICH);
@@ -936,7 +936,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = 0x91;
-        if (ch->kind == 6 || ch->kind == 7) {
+        if (ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) {
           txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                      ch->sex == 0 ? TXT_AEMTER_MAENNLICH
                                   : ch->officeKind + TXT_AEMTER_WEIBLICH);
@@ -991,7 +991,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   int slot;
   int ret;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if ((me->flags1c8 & 0x100) != 0)
       return 0x20;
     if (me->money < 4)
@@ -1058,7 +1058,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   int slot;
   int ret;
 
-  if (me->kind != 6) {
+  if (me->kind != AICHAR_PLAYER) {
     if ((me->flags1c8 & 0x100) != 0)
       return 0x20;
     if (me->money < 4)

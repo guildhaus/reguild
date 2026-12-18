@@ -171,7 +171,7 @@ int ai_DuelStart(AICHAR *p, AGDUEL *d, int k) {
   float old;
 
   fin = gm_PlayerRecord(p);
-  if (p == 0 || p->kind != 6 || d == 0 || (k != 1 && k != 2 && k != 4))
+  if (p == 0 || p->kind != AICHAR_PLAYER || d == 0 || (k != 1 && k != 2 && k != 4))
     return 0;
   d->stake = 0;
   stats = ai_MakeDuelOpponent(k);
@@ -381,21 +381,21 @@ int ai_DuelAct(AGDUEL *d, AICHAR *c, int k) {
     return 0;
   switch (k) {
   case 1:
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       cm_SendMoveGoodsUnchecked(-1, c->netId, 0, d->stake);
     d->total += d->stake;
     ai_DuelThrow(d, c, 1);
     ai_DuelSetAction(d, c, k);
     return 1;
   case 2:
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       cm_SendMoveGoodsUnchecked(-1, c->netId, 0, d->raiseAmount);
     d->total += d->raiseAmount;
     ai_DuelThrow(d, c, 0);
     ai_DuelSetAction(d, c, k);
     return 1;
   case 3:
-    if (c->kind == 6)
+    if (c->kind == AICHAR_PLAYER)
       cm_SendMoveGoodsUnchecked(-1, c->netId, 0, d->raiseAmount);
     d->total += d->raiseAmount;
     ai_DuelSetAction(d, c, k);
@@ -630,7 +630,7 @@ AICHAR *ai_FindSuccessor(AICHAR *p) {
   }
   if (m != 0)
     found = list[util_Random(m)];
-  if (p->kind == 5) {
+  if (p->kind == AICHAR_COMPUTER) {
     if (found != 0)
       return found;
     if (n != 0) {

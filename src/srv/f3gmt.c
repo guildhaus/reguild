@@ -2837,7 +2837,7 @@ AIFIN *gm_PlayerRecord(AICHAR *c) {
   AICHAR *ch = c;
   int slot;
 
-  if ((ch->kind == 6 || ch->kind == 7 || ch->kind == 5) && (ch->w050 & 0x8000))
+  if ((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER || ch->kind == AICHAR_COMPUTER) && (ch->w050 & 0x8000))
     slot = ch->w050 & 0xf;
   else
     slot = -1;
@@ -3129,11 +3129,11 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   p2 = gm_FindChar(a3);
   if (p1 != 0 && p2 != 0) {
     c->level = 1;
-    if (p1->kind == 6 || p1->kind == 7 || p1->kind == 5) {
+    if (p1->kind == AICHAR_PLAYER || p1->kind == AICHAR_NETPLAYER || p1->kind == AICHAR_COMPUTER) {
       c->faith = p1->faith;
       c->loyalty = p1->loyalty;
       c->b217 = p1->b217;
-    } else if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5) {
+    } else if (p2->kind == AICHAR_PLAYER || p2->kind == AICHAR_NETPLAYER || p2->kind == AICHAR_COMPUTER) {
       c->faith = p2->faith;
       c->loyalty = p2->loyalty;
       c->b217 = p2->b217;
@@ -3201,7 +3201,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       }
     }
     c->pregnancy = 0;
-    if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5) {
+    if (p2->kind == AICHAR_PLAYER || p2->kind == AICHAR_NETPLAYER || p2->kind == AICHAR_COMPUTER) {
       c->w050 = p2->w050;
       c->generation = p2->generation + 1;
       c->ref54 = p2->ref54;
@@ -3870,7 +3870,7 @@ struct AICHAR *gm_FindCharacterByMaster(AIBLD *m) {
     return found;
   for (i = 0; i < 0x300; i++) {
     if (ai_Chars[i].jobId != 0 && ai_Chars[i].bld == m &&
-        (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7 ||
+        (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER ||
          ai_Chars[i].kind == 1 || ai_Chars[i].kind == 2)) {
       found = &ai_Chars[i];
       break;
@@ -4060,7 +4060,7 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
       break;
     }
   ch = c;
-  if (((ch->kind == 6 || ch->kind == 7) && ai_FindWeaponRecord(proto) != 0) ||
+  if (((ch->kind == AICHAR_PLAYER || ch->kind == AICHAR_NETPLAYER) && ai_FindWeaponRecord(proto) != 0) ||
       proto == ob_KOERNERMAHZEIT || proto == ob_DUENNBIER || !found)
     return 0;
   o = gm_Query(ch->inventory, 1, 0, proto);

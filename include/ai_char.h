@@ -22,9 +22,14 @@ typedef struct
       fvalue; /* 0x14, a float value of the kind: the share 0..1 of a money amount to use (0x4a.. callbacks scale by it), a weight factor, a count */
 } AIARG;
 
+/* AICHAR.kind of the dynasty heads, the characters with a player record (gm_CreateCharacter) */
+#define AICHAR_COMPUTER 5  /* a computer player */
+#define AICHAR_PLAYER 6    /* the player of this machine (the named character its own message created) */
+#define AICHAR_NETPLAYER 7 /* another machine's player in a network game */
+
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */
-  unsigned char kind;   /* 0x002 */
+  unsigned char kind;   /* 0x002, AICHAR_COMPUTER / AICHAR_PLAYER / AICHAR_NETPLAYER for a player; 0 an inhabitant */
   char pad003;
   unsigned int netId; /* 0x004 */
   unsigned char

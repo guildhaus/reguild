@@ -1085,28 +1085,28 @@ int cm_CheckTrial(G28REC *p) {
   }
   if (code == 0) {
     txt_Format(intro, (intptr_t)"%s", TXT_CUTSCENES_MB_PROZESS_OK_DORTHIN);
-    if (c0->kind == 6 || c0->kind == 7) {
+    if (c0->kind == AICHAR_PLAYER || c0->kind == AICHAR_NETPLAYER) {
       txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_ANKLAEGER, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c0, p, msg, "");
     }
-    if (c1->kind == 6 || c1->kind == 7) {
+    if (c1->kind == AICHAR_PLAYER || c1->kind == AICHAR_NETPLAYER) {
       txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_ANGEKLAGTER, c0->id);
       strcat(msg, intro);
       cm_SendPartyNote(c1, p, msg, "");
     }
-    if (c2->kind == 6 || c2->kind == 7) {
+    if (c2->kind == AICHAR_PLAYER || c2->kind == AICHAR_NETPLAYER) {
       txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_RICHTER, c0->id, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c2, p, msg, "");
     }
     txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_BEISITZER, c0->id, c1->id);
     strcat(msg, intro);
-    if (c3->kind == 6 || c3->kind == 7)
+    if (c3->kind == AICHAR_PLAYER || c3->kind == AICHAR_NETPLAYER)
       cm_SendPartyNote(c3, p, msg, "");
-    if (c4->kind == 6 || c4->kind == 7)
+    if (c4->kind == AICHAR_PLAYER || c4->kind == AICHAR_NETPLAYER)
       cm_SendPartyNote(c4, p, msg, "");
-    if (c5 != 0 && (c5->kind == 6 || c5->kind == 7)) {
+    if (c5 != 0 && (c5->kind == AICHAR_PLAYER || c5->kind == AICHAR_NETPLAYER)) {
       txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_FOLTERKNECHT, c0->id, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c5, p, msg, "");
@@ -1136,17 +1136,17 @@ int cm_CheckTrial(G28REC *p) {
     txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCELJAIL, held->id);
     break;
   }
-  if (c0 != 0 && c0 != held && (c0->kind == 6 || c0->kind == 7))
+  if (c0 != 0 && c0 != held && (c0->kind == AICHAR_PLAYER || c0->kind == AICHAR_NETPLAYER))
     he_ShowNews(c0->netId, -1, msg, 0, 0x5f5, 0);
-  if (c1 != 0 && c1 != held && (c1->kind == 6 || c1->kind == 7))
+  if (c1 != 0 && c1 != held && (c1->kind == AICHAR_PLAYER || c1->kind == AICHAR_NETPLAYER))
     he_ShowNews(c1->netId, -1, msg, 0, 0x5f5, 0);
-  if (c2 != 0 && c2 != held && (c2->kind == 6 || c2->kind == 7))
+  if (c2 != 0 && c2 != held && (c2->kind == AICHAR_PLAYER || c2->kind == AICHAR_NETPLAYER))
     he_ShowNews(c2->netId, -1, msg, 0, 0x5f5, 0);
-  if (c3 != 0 && c3 != held && (c3->kind == 6 || c3->kind == 7))
+  if (c3 != 0 && c3 != held && (c3->kind == AICHAR_PLAYER || c3->kind == AICHAR_NETPLAYER))
     he_ShowNews(c3->netId, -1, msg, 0, 0x5f5, 0);
-  if (c4 != 0 && c4 != held && (c4->kind == 6 || c4->kind == 7))
+  if (c4 != 0 && c4 != held && (c4->kind == AICHAR_PLAYER || c4->kind == AICHAR_NETPLAYER))
     he_ShowNews(c4->netId, -1, msg, 0, 0x5f5, 0);
-  if (c5 != 0 && c5 != held && (c5->kind == 6 || c5->kind == 7))
+  if (c5 != 0 && c5 != held && (c5->kind == AICHAR_PLAYER || c5->kind == AICHAR_NETPLAYER))
     he_ShowNews(c5->netId, -1, msg, 0, 0x5f5, 0);
   cm_SendHandOverCrimes(p->members[0], p->members[0], p->crimeState, 0);
   return 0;
@@ -1692,7 +1692,7 @@ void cm_RunTrial(G28REC *m) {
     for (i = 0; i < m->used && cm_CutInfos[i].playerId != plan.ids[2]; i++)
       ;
     sentence = cm_CutInfos[i].session.answer;
-    if ((unsigned)sentence >= 4 && c0->kind == 6 && c1->officeKind != 0)
+    if ((unsigned)sentence >= 4 && c0->kind == AICHAR_PLAYER && c1->officeKind != 0)
       ai_CountMissionEvent(c0, 0x13);
     cm_SetViewEnabled(cm_TextBox, 1);
     d2_SetForm(cm_TextBox, 0);
@@ -2208,7 +2208,7 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
     d2_SetForm(cm_TextBox, 0);
     fa = gm_GetSkill(a, 2);
     if ((float)cm_RandomFloat() < fa) {
-      if (a->kind == 6 || a->kind == 7)
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER)
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_ERFOLG, a->id);
       else
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_ERFOLG + 1, a->id);
@@ -2217,7 +2217,7 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
       else
         cm_DuelRightRollWon = 1;
     } else {
-      if (a->kind == 6 || a->kind == 7)
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER)
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_MISSERFOLG, a->id);
       else
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_MISSERFOLG + 1,
@@ -2239,7 +2239,7 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
     fa = (float)(cm_RandomFloat() + fa);
     if ((float)(cm_RandomFloat() + fb) < fa) {
       d2_SetForm(cm_TextBox, 0);
-      if (b->kind == 6 || b->kind == 7)
+      if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER)
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_ERFOLG, b->id);
       else
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_ERFOLG + 1, b->id);
@@ -2249,7 +2249,7 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
         cm_DuelRightInsultWon = 1;
     } else {
       d2_SetForm(cm_TextBox, 0);
-      if (b->kind == 6 || b->kind == 7)
+      if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER)
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_MISSERFOLG, b->id);
       else
         io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_MISSERFOLG + 1, b->id);
@@ -2289,7 +2289,7 @@ void cm_DuelOutcome(G28REC *m) {
   amt_SendOfficeMessage(office.idx, 0, 0, 4, 0xff);
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
-    if (c->kind == 6 || c->kind == 7) {
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
       if (w->sex != 0)
         txt = TXT_DUELL_AMT_VERLOREN_REPLACE + 1;
       else
@@ -2538,7 +2538,7 @@ void cm_RunDuel(G28REC *m) {
         for (i = 0; i < 768; i++) {
           AICHAR *c = &ai_Chars[i];
 
-          if (c->kind == 6 || c->kind == 7) {
+          if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
             int txt;
 
             if (w->sex != 0)
@@ -2592,26 +2592,26 @@ int cm_DuelAftermath(G28REC *m) {
     return 0;
   if (b->heldRounds == 0 && a->heldRounds == 0) {
     if (gm_HealthRatio(a) <= 0.0f) {
-      if (b->kind != 6 && b->kind != 7)
+      if (b->kind != AICHAR_PLAYER && b->kind != AICHAR_NETPLAYER)
         return 0;
       he_ShowNews(ai_Chars[b->id].netId, -1,
                   txt_Ptrs[TXT_CUTSCENES_MB_DUELL_SCHON_TOT], 0, 0x5ec, 0);
       return 0;
     }
     if (gm_HealthRatio(b) <= 0.0f) {
-      if (a->kind != 6 && a->kind != 7)
+      if (a->kind != AICHAR_PLAYER && a->kind != AICHAR_NETPLAYER)
         return 0;
       he_ShowNews(ai_Chars[a->id].netId, -1,
                   txt_Ptrs[TXT_CUTSCENES_MB_DUELL_SCHON_TOT], 0, 0x5ec, 0);
       return 0;
     }
-    if (a->kind == 6 || a->kind == 7) {
+    if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
       txt_Format(buf, TXT_CUTSCENES_MB_DUELL_BETEILIGTE, b->id);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_DUELL_DORTHIN]);
       cm_SendPartyNote(a, m, buf, "");
       flag = 1;
     }
-    if (b->kind == 6 || b->kind == 7) {
+    if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER) {
       txt_Format(buf, TXT_CUTSCENES_MB_DUELL_BETEILIGTE, a->id);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_DUELL_DORTHIN]);
       cm_SendPartyNote(b, m, buf, "");
@@ -2627,10 +2627,10 @@ int cm_DuelAftermath(G28REC *m) {
     }
     return flag;
   }
-  if (b->kind == 6 || b->kind == 7)
+  if (b->kind == AICHAR_PLAYER || b->kind == AICHAR_NETPLAYER)
     he_ShowNews(ai_Chars[b->id].netId, -1,
                 txt_Ptrs[TXT_CUTSCENES_MB_DUELL_VERHINDERT], 0, 0x5ec, 0);
-  if (a->kind == 6 || a->kind == 7)
+  if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER)
     he_ShowNews(ai_Chars[a->id].netId, -1,
                 txt_Ptrs[TXT_CUTSCENES_MB_DUELL_VERHINDERT], 0, 0x5ec, 0);
   return 0;
@@ -2758,7 +2758,7 @@ int cm_ExecutionAftermath(G28REC *m) {
     c = gm_FindChar(m->members[0]);
     if (c == 0)
       return 0;
-    if (c->kind == 6 || c->kind == 7) {
+    if (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER) {
       txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_OPFER);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_HINRICHTUNG_DORTHIN]);
       cm_SendPartyNote(c, m, buf, "");
@@ -2766,7 +2766,7 @@ int cm_ExecutionAftermath(G28REC *m) {
     txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_HISTORIE, c->id);
     for (i = 1; i < m->used; i++) {
       o = gm_FindChar(m->members[i]);
-      if (o != 0 && (o->kind == 6 || o->kind == 7))
+      if (o != 0 && (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER))
         cm_SendPartyNote(o, m, buf, "");
     }
   } else {
@@ -2776,7 +2776,7 @@ int cm_ExecutionAftermath(G28REC *m) {
     txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_HISTORIE, c->id);
     for (i = 1; i < m->used; i++) {
       o = gm_FindChar(m->members[i]);
-      if (o != 0 && (o->kind == 6 || o->kind == 7))
+      if (o != 0 && (o->kind == AICHAR_PLAYER || o->kind == AICHAR_NETPLAYER))
         cm_SendPartyNote(o, m, buf, "");
     }
   }
@@ -2882,20 +2882,20 @@ int cm_CheckWedding(G28REC *m) {
   b = gm_FindChar(m->members[1]);
   if (a != 0) {
     if (b != 0 && a->sex != b->sex) {
-      if (a->kind == 6 || a->kind == 7) {
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
         txt_Format(buf, TXT_CUTSCENES_MB_HOCHZEIT_BETEILIGTE, b->id);
         cm_SendPartyNote(a, m, buf, "_PA_WERBUNG_EVENT_ZUSAGE_M1_00");
       }
-      if (a->kind == 6 || a->kind == 7 || a->kind == 5) {
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER || a->kind == AICHAR_COMPUTER) {
         txt_Format(buf, TXT_CUTSCENES_MB_HOCHZEIT_OTHER, a->id, b->id);
         for (i = 0; i < 768; i++) {
-          if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
+          if ((ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER) &&
               ai_Chars[i].netId != a->netId && ai_Chars[i].netId != b->netId)
             he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fe,
                         "_PA_WERBUNG_EVENT_NACHRICHT_HOCHZEIT_M1_00");
         }
       }
-      if (a->kind == 6 || a->kind == 7)
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER)
         return 1;
     }
     cm_SendSetField(a->netId, 0x1c8, 4, 0, 0x40000);
@@ -2975,9 +2975,9 @@ int cm_RunWedding(G28REC *m) {
   b = gm_FindChar(m->members[1]);
   if (b == 0)
     return;
-  if (a->kind == 6)
+  if (a->kind == AICHAR_PLAYER)
     ai_CountMissionEvent(a, 0x28);
-  if (b->kind == 6)
+  if (b->kind == AICHAR_PLAYER)
     ai_CountMissionEvent(b, 0x28);
   cm_DialogFrameFlags = 0x702c6;
   d2_CutsceneActive = 1;
@@ -3083,7 +3083,7 @@ int cm_CheckBirth(G28REC *m) {
   if (a != 0 && b != 0) {
     p = gm_FindChar(a->relatives[0]);
     if (p != 0 && p->kind != 0xf) {
-      if (a->kind == 6 || a->kind == 7) {
+      if (a->kind == AICHAR_PLAYER || a->kind == AICHAR_NETPLAYER) {
         txt_Format(buf, TXT_CUTSCENES_MB_GEBURT);
         strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_GEBURT_DORTHIN]);
         cm_SendPartyNote(a, m, buf, "");
@@ -3399,7 +3399,7 @@ int cm_CheckAuction(G28REC *m) {
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_PACHT_JA_NEIN]);
   for (i = 0; i < m->used; i++) {
     p = gm_FindChar(m->members[i]);
-    if (p != 0 && (p->kind == 6 || p->kind == 7))
+    if (p != 0 && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER))
       cm_SendPartyNote(p, m, buf, "");
   }
   return 1;
@@ -4419,7 +4419,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
              esi over the tests and takes one scratch register step */
           if (c == 0 && party->members[i] == -1)
             continue;
-          if (c == 0 || c->kind == 6 || c->kind == 7 ||
+          if (c == 0 || c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER ||
               cm_CutInfos[i].valid != 0)
             continue;
           r = cm_CutInfos[i];
@@ -4500,7 +4500,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
         if (party->host == ai_Chars[ai_PlayerId].netId) {
           for (i = 0; i < party->used; i++) {
             c = gm_FindChar(party->members[i]);
-            if (c == 0 || c->kind == 6 || c->kind == 7)
+            if (c == 0 || c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)
               continue;
             if (i != 0 && cm_CutInfos[cm_PrevPartyMember(party, i)].valid != 1)
               continue;
@@ -4604,14 +4604,14 @@ void cm_ExecCutscene(G28REC *m) {
     ours = 1;
     for (i = 0; i < party->used; i++) {
       if (party->members[i] != -1 &&
-          (c = gm_FindChar(party->members[i])) != 0 && c->kind == 6) {
+          (c = gm_FindChar(party->members[i])) != 0 && c->kind == AICHAR_PLAYER) {
         ours = 0;
         break;
       }
     }
     for (i = 0; i < party->used; i++) {
       if (party->members[i] != -1 &&
-          (c = gm_FindChar(party->members[i])) != 0 && c->kind == 6) {
+          (c = gm_FindChar(party->members[i])) != 0 && c->kind == AICHAR_PLAYER) {
         ours = 0;
         break;
       }
@@ -4872,7 +4872,7 @@ int cm_CheckMaster(G28REC *party) {
     for (i = 0; i < 0x10 && flag != 0; i++) {
       if (party->members[i] != -1) {
         c = gm_FindChar(party->members[i]);
-        if (c != 0 && (c->kind == 6 || c->kind == 7))
+        if (c != 0 && (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER))
           flag = 0;
       }
     }
@@ -4906,7 +4906,7 @@ int cm_CutsceneReady(G28REC *party) {
         continue;
       c = gm_FindChar(party->members[i]);
       if (c == 0 || (c->partyId != -1 && c->partyId != party->id &&
-                     (c->kind == 6 || c->kind == 7)))
+                     (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER)))
         h = cm_SendLeaveParty(party->id, party->members[i]);
     }
     while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
@@ -4917,7 +4917,7 @@ int cm_CutsceneReady(G28REC *party) {
         continue;
       c = gm_FindChar(party->members[i]);
       if (c != 0 && c->partyId != -1 && c->partyId != party->id &&
-          (c->kind == 6 || c->kind == 7))
+          (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER))
         return 0;
     }
   }
