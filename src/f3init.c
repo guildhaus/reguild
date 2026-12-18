@@ -2897,7 +2897,7 @@ int init_StartNetworkGame(char *name) {
     ai_MissionMode = -1;
     args[0] = 0xffffffff;
     ai_nSeedMission = timeGetTime();
-    args[1] = ai_nSeedMission;
+    args[CMSYS_MISSION_SEED] = ai_nSeedMission;
     cm_SendExSysMessage(CMSYS_MISSION_MODE, args);
   }
   while (ai_MissionMode == -2) {

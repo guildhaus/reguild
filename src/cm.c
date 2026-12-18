@@ -3672,8 +3672,8 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       AITIME t;
 
       memset(&t, 0, sizeof(t));
-      t.year = msg.sys.arg[0];
-      util_Seed(msg.sys.arg[1]);
+      t.year = msg.sys.arg[CMSYS_WEATHER_YEAR];
+      util_Seed(msg.sys.arg[CMSYS_WEATHER_SEED]);
       sv_SetupWeather(&t, 1);
       break;
     }
@@ -3697,9 +3697,9 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
         tb_SetFunctionOff(sv_UpdateClock, 0);
       break;
     case CMSYS_BUILDING_SCENE:
-      b = gm_BuildQuery(1, 1, msg.sys.arg[0]);
+      b = gm_BuildQuery(1, 1, msg.sys.arg[CMSYS_SCENE_BLD]);
       if (b != 0) {
-        o = gm_Query(b->objList, 1, 1, msg.sys.arg[1]);
+        o = gm_Query(b->objList, 1, 1, msg.sys.arg[CMSYS_SCENE_OBJ]);
         if (o != 0)
           init_ShowBuildingScene(b, o->id);
         else
@@ -3728,15 +3728,15 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       break;
     case CMSYS_MISSION_MODE:
       ai_MissionMode = msg.sys.b;
-      ai_nSeedMission = msg.sys.arg[1];
+      ai_nSeedMission = msg.sys.arg[CMSYS_MISSION_SEED];
       break;
     case CMSYS_MISSION_END:
-      if (ai_MissionPartner == msg.sys.arg[0]) {
+      if (ai_MissionPartner == msg.sys.arg[CMSYS_MISSION_PARTNER_ID]) {
         ai_MissionPartner = -1;
-        if (msg.sys.arg[4] == 1)
+        if (msg.sys.arg[CMSYS_MISSION_GAME_OVER] == 1)
           ai_GameOver = 1;
         if (ai_MissionMode == 5)
-          ai_SetFirstMission(ai_Chars[ai_PlayerId].netId, msg.sys.arg[8]);
+          ai_SetFirstMission(ai_Chars[ai_PlayerId].netId, msg.sys.arg[CMSYS_MISSION_NEXT]);
       } else
         ret = 2;
       break;
@@ -3760,8 +3760,8 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
     case CMSYS_SAVE_ACK:
       for (i = 0; i < 8; i++) {
         if (cm_SaveAcks[i][0] == -1) {
-          cm_SaveAcks[i][0] = msg.sys.arg[0];
-          cm_SaveAcks[i][1] = msg.sys.arg[1];
+          cm_SaveAcks[i][0] = msg.sys.arg[CMSYS_SAVE_ACK_CHAR];
+          cm_SaveAcks[i][1] = msg.sys.arg[CMSYS_SAVE_ACK_HASH];
           break;
         }
       }

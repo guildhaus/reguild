@@ -1124,19 +1124,19 @@ void ai_MissionCompleteDialog(int id) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == o1) {
         nm = ai_NewRandomMission(c->netId, ai_MissionMode, 1);
-        msg1[0] = c->netId;
-        msg1[4] = 0;
+        msg1[CMSYS_MISSION_PARTNER_ID] = c->netId;
+        msg1[CMSYS_MISSION_GAME_OVER] = 0;
         again = 1;
-        msg1[8] = nm->type;
+        msg1[CMSYS_MISSION_NEXT] = nm->type;
         h = cm_SendExSysMessage(CMSYS_MISSION_END, msg1);
         while (!cm_GetSlotState(h))
           sv_PumpNet();
         sv_PopRequest = 1;
       } else if (d2_PointerObj == o2) {
         ai_MissionMode = -1;
-        msg2[0] = c->netId;
-        msg2[4] = 0;
-        msg2[8] = 0;
+        msg2[CMSYS_MISSION_PARTNER_ID] = c->netId;
+        msg2[CMSYS_MISSION_GAME_OVER] = 0;
+        msg2[CMSYS_MISSION_NEXT] = 0;
         h = cm_SendExSysMessage(CMSYS_MISSION_END, msg2);
         while (!cm_GetSlotState(h))
           sv_PumpNet();
@@ -1210,17 +1210,17 @@ void ai_MissionNextDialog(int id) {
         sv_PopRequest = 1;
       } else if (d2_PointerObj == o2) {
         ai_MissionMode = -1;
-        msg2[0] = c->netId;
-        msg2[4] = 0;
+        msg2[CMSYS_MISSION_PARTNER_ID] = c->netId;
+        msg2[CMSYS_MISSION_GAME_OVER] = 0;
         h = cm_SendExSysMessage(CMSYS_MISSION_END, msg2);
         while (!cm_GetSlotState(h))
           sv_PumpNet();
         sv_PopRequest = 1;
       } else if (d2_PointerObj == o3) {
         ai_MissionMode = -1;
-        msg1[0] = c->netId;
+        msg1[CMSYS_MISSION_PARTNER_ID] = c->netId;
         quit = 1;
-        msg1[4] = 1;
+        msg1[CMSYS_MISSION_GAME_OVER] = 1;
         h = cm_SendExSysMessage(CMSYS_MISSION_END, msg1);
         while (!cm_GetSlotState(h))
           sv_PumpNet();
@@ -1231,8 +1231,8 @@ void ai_MissionNextDialog(int id) {
   d2_CloseView(view);
   if (again) {
     nm = ai_NewRandomMission(c->netId, next, 1);
-    msg1[0] = c->netId;
-    msg1[4] = 0;
+    msg1[CMSYS_MISSION_PARTNER_ID] = c->netId;
+    msg1[CMSYS_MISSION_GAME_OVER] = 0;
     h = cm_SendExSysMessage(CMSYS_MISSION_END, msg1);
     while (!cm_GetSlotState(h))
       sv_PumpNet();

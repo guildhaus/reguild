@@ -1308,8 +1308,8 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
     vfs_fclose(h);
   }
   memset(rec, 0, sizeof(rec));
-  rec[0] = ai_Chars[ai_PlayerId].netId;
-  rec[1] = hash;
+  rec[CMSYS_SAVE_ACK_CHAR] = ai_Chars[ai_PlayerId].netId;
+  rec[CMSYS_SAVE_ACK_HASH] = hash;
   cm_SendExSysMessage(CMSYS_SAVE_ACK, rec);
   if (ai_NumPlayers > 0) {
     do {

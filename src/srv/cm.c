@@ -1578,11 +1578,11 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
 
   /* the server notes the lobby's ready (kind 1) and the sync (kind 0xe) of the sender and keeps the game speed
      (kind 18); the clients act on the rest */
-  if (m->sys.kind == 1)
+  if (m->sys.kind == CMSYS_END_ROUND)
     srv_Conns[m->sender].flags |= SRV_LOBBY_READY;
-  if (m->sys.kind == 0xe)
+  if (m->sys.kind == CMSYS_SYNC)
     srv_Conns[m->sender].flags |= SRV_SYNC;
-  if (m->sys.kind == 18) {
+  if (m->sys.kind == CMSYS_SPEED) {
     k = m->sys.arg[0];
     if (k >= 4)
       k = 4;

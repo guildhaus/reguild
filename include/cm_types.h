@@ -923,26 +923,39 @@ typedef struct
 #define CMMSG_COUNT 0x6a  /* net.h's NET_TYPES */
 
 /* the kinds of the system message CMMSG_SYS (G17SYSMSG.kind, data[0]; cm_SendExSysMessage, cm_ExSysMessage) */
-#define CMSYS_WEATHER 0  /* the year and a seed: sets up the weather */
+/* the payload (G17SYSMSG: arg[n] the ints, b the first byte) of each kind is noted with it; the struct cannot get a
+   named view: any member added to its union changes VC6's code for unrelated functions (like an enum) */
+#define CMSYS_WEATHER 0  /* sets up the weather: arg[CMSYS_WEATHER_YEAR] the year, arg[CMSYS_WEATHER_SEED] a seed */
+#define CMSYS_WEATHER_YEAR 0
+#define CMSYS_WEATHER_SEED 1
 #define CMSYS_END_ROUND 1  /* sent when a round's turn is done; no kind of the handler */
 #define CMSYS_DAY_END 2  /* the server's day end: arg[0] 1 makes the receiver CM_NET_MASTER, 0 CM_NET_NOT_MASTER */
-#define CMSYS_CLOCK 3  /* sets the game clock */
-#define CMSYS_BUILDING_SCENE 4  /* shows a building's scene */
-#define CMSYS_SEED 5  /* seeds the random numbers (hst_YearlyHistory) */
-#define CMSYS_NUM_PLAYERS 6  /* ai_NumPlayers */
-#define CMSYS_NET_PLAYER 7  /* ai_NetPlayer, the player index of the receiver (the server's, by connection) */
-#define CMSYS_MISSION_PARTNER 8  /* takes ai_MissionPartner */
-#define CMSYS_MISSION_MODE 9  /* ai_MissionMode and its seed */
-#define CMSYS_MISSION_END 10  /* ends the mission with ai_MissionPartner */
+#define CMSYS_CLOCK 3  /* sets the game clock: time */
+#define CMSYS_BUILDING_SCENE 4  /* shows a building's scene: arg[CMSYS_SCENE_BLD] the building, arg[CMSYS_SCENE_OBJ] its room */
+#define CMSYS_SCENE_BLD 0
+#define CMSYS_SCENE_OBJ 1
+#define CMSYS_SEED 5  /* seeds the random numbers (hst_YearlyHistory): arg[0] */
+#define CMSYS_NUM_PLAYERS 6  /* ai_NumPlayers: b */
+#define CMSYS_NET_PLAYER 7  /* ai_NetPlayer, the player index of the receiver (the server's, by connection): arg[0] */
+#define CMSYS_MISSION_PARTNER 8  /* takes ai_MissionPartner: arg[0] the partner's netId */
+#define CMSYS_MISSION_MODE 9  /* ai_MissionMode (b) and its seed arg[CMSYS_MISSION_SEED] */
+#define CMSYS_MISSION_SEED 1
+#define CMSYS_MISSION_END 10  /* ends the mission with ai_MissionPartner: arg[CMSYS_MISSION_PARTNER_ID] the partner, \
+                                 arg[CMSYS_MISSION_GAME_OVER] 1 ends the game, arg[CMSYS_MISSION_NEXT] the next mission */
+#define CMSYS_MISSION_PARTNER_ID 0
+#define CMSYS_MISSION_GAME_OVER 4
+#define CMSYS_MISSION_NEXT 8
 #define CMSYS_REBUILD_HMAP 12  /* rebuilds the default scene's height map */
-#define CMSYS_BANNERS 13  /* colours the banners */
+#define CMSYS_BANNERS 13  /* colours the banners of the character arg[0] */
 #define CMSYS_SYNC 14  /* sv_NetworkSyncWait: the server holds each until every connection sent one */
-#define CMSYS_SAVE_REQUEST 15
-#define CMSYS_SAVE_ACK 16
-#define CMSYS_PARTY_NOTICE 17  /* a scene party's notice (CMCUTTYPEMSG) */
-#define CMSYS_SPEED 18  /* the game speed 0 .. 4 */
-#define CMSYS_PLAYER_LEFT 19  /* cm_LeftPlayerId */
-#define CMSYS_ELECTION 20  /* a pending election (hmt_SetPendingElection) */
+#define CMSYS_SAVE_REQUEST 15  /* asks for a save: save */
+#define CMSYS_SAVE_ACK 16  /* answers it: arg[CMSYS_SAVE_ACK_CHAR] the player's netId, arg[CMSYS_SAVE_ACK_HASH] its save header's hash */
+#define CMSYS_SAVE_ACK_CHAR 0
+#define CMSYS_SAVE_ACK_HASH 1
+#define CMSYS_PARTY_NOTICE 17  /* a scene party's notice (CMCUTTYPEMSG): arg[0] the party */
+#define CMSYS_SPEED 18  /* the game speed 0 .. 4: arg[0] */
+#define CMSYS_PLAYER_LEFT 19  /* cm_LeftPlayerId: arg[0] */
+#define CMSYS_ELECTION 20  /* a pending election (hmt_SetPendingElection): arg[0] */
 
 /* cm_NetFlags, this client's role in the network game: the server ORs them in with CMMSG_NETFLAGS, the day end
    (CMSYS_DAY_END) swaps CM_NET_MASTER and CM_NET_NOT_MASTER */
