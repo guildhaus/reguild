@@ -440,7 +440,7 @@ int he_NoEvent4bPair(AICHAR *a, AICHAR *b) {
   }
   return 1;
 }
-/* 0x553db0, 1 unless a pamphlet event 0x35 of the character *a is running about the character b (AIJOB.idbc is
+/* 0x553db0, 1 unless a pamphlet event 0x35 of the character *a is running about the character b (AIJOB.tributeChr is
    that character's netId; ai_PamphletAmountCB), then 0; *count (when given) receives the number of a's pamphlets */
 
 int he_NoEvent35Pair(AICHAR *a, AICHAR *b, int *count) {
@@ -450,7 +450,7 @@ int he_NoEvent35Pair(AICHAR *a, AICHAR *b, int *count) {
 
   e = he_FindEvent(2, 2, a->id, 0, HE_PAMPHLET);
   while (e != 0) {
-    if (c->netId == e->idbc)
+    if (c->netId == e->tributeChr)
       return 0;
     e = he_NextEvent();
     n++;

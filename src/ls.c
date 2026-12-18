@@ -2167,10 +2167,10 @@ int ls_ReadEventTables(VFSFILE *f) {
       }
       if (rec->kind == HE_OBJEKT_BAUEN) {
         LS_R(&rec->cart, size2)
-        rec->alwin = (char *)mem_Alloc(0x58, "f3_alwin_t:d");
+        rec->researchAlwin = (char *)mem_Alloc(0x58, "f3_alwin_t:d");
       } else if (rec->kind == HE_GEBAEUDE_BAUEN) {
         LS_R(&rec->cart, size2)
-        rec->idbc = -1;
+        rec->buildWbc = -1;
         if (rec->stage == 6)
           rec->constructPlacing = 0;
       } else {

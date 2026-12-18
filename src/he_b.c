@@ -1261,7 +1261,7 @@ void he_AllocBuildObject(AIJOB *ev) {
   ev->end = ev->start;
   ev->clock60 = ev->start;
   gm_AddTime(&ev->end, 0, 1, 0);
-  r->researchWbc = 0;
+  r->researchAlwin = 0;
   r->researchLimit = 0;
   r->researchRounds = 0;
 }

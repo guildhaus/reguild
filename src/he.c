@@ -984,7 +984,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
       he_CreateGfxInfo(ev, "he_fernglas", b->object);
     break;
   case HE_PAMPHLET:
-    ch = (unsigned short *)gm_FindChar(ev->idbc);
+    ch = (unsigned short *)gm_FindChar(ev->tributeChr);
     if (ch != 0 && *ch == ai_PlayerId && d3_CurrentScene == 0) {
       o = d3_FindObject(0, 0x40, 0, "ob_SCHWARZES_BRETT");
       if (o != 0)
@@ -1006,7 +1006,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
     break;
   case HE_PRODUKTION:
     if (ev->chr == ai_PlayerId && ev->argc8 != 0) {
-      b = gm_FindBuildingById(ev->idbc);
+      b = gm_FindBuildingById(ev->prodBld);
       if (b != 0 && b->object != 0)
         he_CreateGfxInfo(ev, "he_ausrufezeichen", b->object);
     }

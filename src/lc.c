@@ -5266,7 +5266,7 @@ void ai_FeastContact(AIBLD *bld, AIOBJ *room) {
    with her character record and her pair event 0x6f): her name and her amount row, two buttons (the texts
    txt_Ptrs[TXT_MN_GELIEBTE_BTN_CANCEL] / [0x1a5d]). The window closes (sv_PopRequest) once she or her event is gone or on a right click.
    The first button asks (0x1a57, or 0x1a58 for a female player) and then sets the event's end time to now, sends it
-   (cm_SendExSetHE 1) and waits for its slot. The second, enabled once a year (the event's idbc against the year of
+   (cm_SendExSetHE 1) and waits for its slot. The second, enabled once a year (the event's loverAffairYear against the year of
    ai_Time_rec), picks a character in the amount menu (mode 0x20400, the gypsy filter, kind 6; title 0x1a5a), asks
    (0x1a5b) and, the player paying 2, stamps the year, sends the event (cm_SendExSetHE 3), takes the 2 off the
    player's money and lowers the picked character's relation to her by 0x21 (player: the player's record) */
@@ -5318,7 +5318,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
       alive = 1;
     else
       alive = 0;
-    if (alive && ev->idbc < ai_Time_rec.year) /* once a year */
+    if (alive && ev->loverAffairYear < ai_Time_rec.year) /* once a year */
       d2_SetObjEnabled(affair, 1);
     else
       d2_SetObjEnabled(affair, 0);
@@ -5331,7 +5331,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
             txt_Format(text, TXT_MN_GELIEBTE_MB_CANCEL + 1, ch->id);
           if (sv_MessageBox((intptr_t)text, 1) != 0) {
             ev->end = ai_Time_rec;
-            ev->idbc = ai_Time_rec.year;
+            ev->loverAffairYear = ai_Time_rec.year;
             slot = cm_SendExSetHE(1, ev);
             if (slot != -1)
               do {
@@ -5358,7 +5358,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
                        pick->id);
             if (sv_MessageBox((intptr_t)ask, 1) != 0 &&
                 sv_CheckMoney(&ai_Chars[ai_PlayerId], 2) != 0) {
-              ev->idbc = ai_Time_rec.year;
+              ev->loverAffairYear = ai_Time_rec.year;
               cm_SendExSetHE(3, ev);
               gm_SendMoneyDelta(player->netId, -2);
               cm_SendRelations(pick->netId, ch->netId, -0x21, 1);

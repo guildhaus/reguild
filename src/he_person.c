@@ -1170,7 +1170,7 @@ void he_RunFeastInvitation(AIJOB *e) {
   }
 }
 /* 0x544070, a Ghidra miss (disassembled): the alloc handler of the tribute event 0x35, once it is started (opts bit 4
-   clear). Without its collector (idbc) the event is re-posted; with more than four tribute events running it is
+   clear). Without its collector (tributeChr) the event is re-posted; with more than four tribute events running it is
    re-posted and the event's character hears the delay (ai_ShowTributeDelayedNews). Else it runs from now to a day
    later (tributeEnd), the first round due in a minute; the character pays 1 (gm_SendMoneyDelta) and is accused
    (gv_Accuse 3, 1 with the collector and the character's home building), the round robin over all 0x300 characters
@@ -1183,7 +1183,7 @@ void he_AllocPamphlet(AIJOB *e) {
 
   if (e->opts & 4)
     return;
-  coll = gm_FindChar(e->idbc);
+  coll = gm_FindChar(e->tributeChr);
   if (coll == 0) {
     e->end = ai_Time_rec;
     e->exSlot = cm_SendExSetHE(-1, e);
@@ -1206,7 +1206,7 @@ void he_AllocPamphlet(AIJOB *e) {
   gm_AddTime(&e->end, 0, 1, 0);
   gm_AddTime(&e->tributeEnd, 0x18, 0, 0);
   gm_SendMoneyDelta(ai_Chars[e->chr].netId, -1);
-  gv_Accuse(3, 1, ai_Chars[e->chr].netId, e->idbc,
+  gv_Accuse(3, 1, ai_Chars[e->chr].netId, e->tributeChr,
             ai_Chars[e->chr].bld2 != 0 ? ai_Chars[e->chr].bld2->id : -1);
   e->tributeNext = util_Random(0x300);
   e->tributeStride = ai_CharWalkSteps[util_Random(0x10)];
@@ -1225,7 +1225,7 @@ void he_AllocPamphlet(AIJOB *e) {
 /* ---- drafted out of address order (the big 0x53f6b0 / 0x541b40 / 0x5437c0 are still missing above this point; move the functions below into address order when those exist) ---- */
 
 /* 0x544330, the run handler of the tribute event 0x35: ends it at stage -1 / -2; runs once started (opts bit 4
-   clear) and once its last post is settled (exSlot -1 or cm_GetSlotState nonzero). Without its collector (idbc) it
+   clear) and once its last post is settled (exSlot -1 or cm_GetSlotState nonzero). Without its collector (tributeChr) it
    re-posts itself a minute later. Else one round visits up to 0x10 of the characters left (from tributeNext, stepping
    tributeStride mod 0x300): each living one (id not 0xffff, health above 0) of a kind below 10 other than the
    collector gets the relation change 1 - 10 * gm_Mix2(tributeSkill, its skill 4) from him, doubled while the
@@ -1237,7 +1237,7 @@ void he_RunPamphlet(AIJOB *ev) {
   int mul, left, next, i, delta;
   float f;
 
-  coll = gm_FindChar(e->idbc);
+  coll = gm_FindChar(e->tributeChr);
   owner = gm_FindChar(e->netId);
   mul = 1;
   if (e->stage == -1 || e->stage == -2) {
@@ -1258,11 +1258,11 @@ void he_RunPamphlet(AIJOB *ev) {
   next = e->tributeNext;
   for (i = 0; left != 0 && i < 0x10;
        i++, left = --e->tributeLeft, next = (e->tributeStride + next) % 0x300) {
-    if (ai_Chars[next].id != 0xffff && ai_Chars[next].netId != e->idbc &&
+    if (ai_Chars[next].id != 0xffff && ai_Chars[next].netId != e->tributeChr &&
         ai_Chars[next].kind < AICHAR_FIRST_SPECIAL && ai_Chars[next].health > 0) {
       f = -gm_Mix2(e->tributeSkill, gm_GetSkill(&ai_Chars[next], 4));
       delta = (int)(f * 10.0f + 1.0f) * mul;
-      cm_SendRelations(e->idbc, ai_Chars[next].netId, delta, 1);
+      cm_SendRelations(e->tributeChr, ai_Chars[next].netId, delta, 1);
     }
   }
   e->tributeNext = next;
@@ -5545,7 +5545,7 @@ void he_StartLover(AIJOB *e) {
   cm_EndGroup("Alloc_Geliebte AI");
   l->loverRounds = 0;
   l->loverPay = 2;
-  e->idbc = -1;
+  e->loverAffairYear = -1;
   e->exSlot = cm_SendExSetHE(2, e);
 }
 /* 0x54e890, the run handler of the lover event ("Geliebte"): stage 2 waits for the posting (cm_GetSlotState: 1 goes

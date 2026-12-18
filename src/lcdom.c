@@ -5134,7 +5134,7 @@ void ai_PamphletWindow(AIBLD *bld) {
 /* 0x5b5690, the notice board window "misc\pamphlet_brett" (the SCHWARZES_BRETT plate of the market,
    ai_MarketStandListener; text 0x1912): every half second (d3_Time + 500) it lists up to four running pamphlet
    events 0x35 whose stage is set and whose character exists, two forms each (text 0x1913 with the variant's word
-   0x1916 + AIJOB.pamphletVariant and the character, and the tear-down button 0x1914), and hides the forms of the
+   0x1916 + AIJOB.tributeVariant and the character, and the tear-down button 0x1914), and hides the forms of the
    empty rows. A clicked button tears that pamphlet down for 2 money: the event's end is set to now
    (cm_SendExSetHE, waiting for its slot) and on success the 2 go off (gm_SendMoneyDelta); a right click closes
    the window. The camera follows */
@@ -5169,13 +5169,13 @@ void ai_NoticeBoardWindow(void) {
       for (ev = he_FindEvent(1, 0, HE_PAMPHLET); ev != 0 && n < 5;
            ev = he_NextEvent()) {
         if (ev->stage > -1) {
-          ch = gm_FindChar(ev->idbc);
+          ch = gm_FindChar(ev->tributeChr);
           if (ch != 0) {
             d2_SetForm(win, n * 2 - 1);
             io_PrintText((intptr_t)"$C");
             io_PrintText(TXT_MN_PAMPHLET_SCHWARZES_BRETT_WINDOWINHALT,
                          TXT_MN_PAMPHLET_SCHWARZES_BRETT_VERUNGLIMPFUNG +
-                             ev->pamphletVariant,
+                             ev->tributeVariant,
                          ch->id);
             d2_SetForm(win, n * 2);
             io_PrintText((intptr_t)"$C");

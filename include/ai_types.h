@@ -1231,21 +1231,6 @@ typedef struct
             int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
             struct {
-              char padidbc[8];
-              int idbc;
-            }; /* 0xbc, a kind-specific id: of a kind 4 a building (shown with an exclamation mark
-                  while argc8 is set), of a pamphlet event 0x35 the netId of the character it is about (he_NoEvent35Pair) */
-            struct {
-              char padalwin[8];
-              void *alwin;
-            }; /* 0xbc, of the kind 0xc event: the 0x58-byte "f3_alwin_t:d"
-                  record ls_ReadEventTables allocates at it */
-            struct {
-              char padpamph[0xd];
-              unsigned char pamphletVariant;
-            }; /* 0xc1, of a pamphlet event 0x35 the text
-variant the notice board shows (0x1916 + it; ai_NoticeBoardWindow) */
-            struct {
               char padbldd0[0x1c];
               int bldd0;
             }; /* 0xd0, of a kind 0x1a the building id the blows are shown over (he.c 0x53e8b0) */
@@ -1326,6 +1311,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
           float
               prodLeft; /* 0xb4, the work still to do (the progress shown is 1 - prodLeft / prodWork) */
           float prodWork; /* 0xb8, the work of the whole run */
+          int prodBld; /* 0xbc, a building shown with an exclamation mark while argc8 is set (he.c) */
         };
         struct
         { /* 0xac, of the harvest event (its alloc handler 0x55d490, run handler 0x55d5c0) */
@@ -1403,11 +1389,17 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
           int raidParty; /* 0xb8, the id of that party (cm_GetSlotValue of the slot; cm_PartyById) */
         };
         struct
-        { /* 0xac, of the tribute event 0x35 (alloc handler 0x544070, run handler 0x544330;
-             the collector's netId is idbc) */
+        { /* 0xac, of the tribute (pamphlet) event 0x35 (alloc handler 0x544070, run handler 0x544330) */
           AITIME
           tributeEnd; /* 0xac, the end of the collection: a day after its start */
-          char padtrib[0xa];
+          char tributePadba[2];
+          int tributeChr; /* 0xbc, the netId of the collector, the character the pamphlet is about
+                             (he_NoEvent35Pair; he.c shows an exclamation mark on the notice board for it) */
+          char tributePadc0;
+          unsigned char
+              tributeVariant; /* 0xc1, the text variant the notice board shows (0x1916 + it;
+                                 ai_NoticeBoardWindow) */
+          char tributePadc2[2];
           int tributeNext; /* 0xc4, the ai_Chars index the next round starts at, random at the start */
           int tributeStride; /* 0xc8, the step from one character to the next (mod 0x300), a random
                                 ai_CharWalkSteps entry */
@@ -1595,7 +1587,8 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       char researchPadb0[4];
       int researchGood; /* 0xb4, the goods prototype researched (AIJOB.research) */
       int researchObjId; /* 0xb8, the objId of the object the order made (the reply's AIOBJ.objId) */
-      int researchWbc;    /* 0xbc, 0 at the allocation (no reader known) */
+      void *researchAlwin; /* 0xbc, the 0x58-byte "f3_alwin_t:d" record ls_ReadEventTables allocates
+                              at it, 0 at the allocation */
       int researchLimit;  /* 0xc0, the rounds waited for that object (0x20) */
       int researchRounds; /* 0xc4, the rounds since the order (one per minute) */
       int researchSlot; /* 0xc8, the send slot of the order (cm_SendExSellObject) */
@@ -1606,7 +1599,9 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
          searches the plot around */
       char buildPadac[0x4];
       int buildBldType; /* 0xb0, the building kind id (ai_BuildingName's id) */
-      char buildPadb4[0x1c];
+      char buildPadb4[8];
+      int buildWbc; /* 0xbc, -1 after a load (ls_ReadEventTables) */
+      char buildPadc0[0x10];
       unsigned char
           buildCount; /* 0xd0, the placements left (the object callback counts it down; reasoned) */
       char buildPadd1[3];
@@ -1908,6 +1903,8 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       int loverLover; /* 0xb0, the netId of the lover (flagged HE_LOVER_FLAG while it lasts) */
       int loverRounds; /* 0xb4, the days paid, 0 at the start */
       int loverPay;    /* 0xb8, what the keeper pays a day, 2 at the start */
+      int loverAffairYear; /* 0xbc, the year of the last affair (ai_MistressAffairWindow: once a year), -1 at
+                              the start */
     };
     struct { /* of the "Dunkle Ecke" robbery event 0x74 (its init
                 he_StartDarkCorner, run handler 0x54f160) */
@@ -2465,6 +2462,8 @@ extern int declpad_aijob_19;
 extern int declpad_aijob_20;
 extern int declpad_aijob_21;
 extern int declpad_aijob_22;
+extern int declpad_aijob_23;
+
 
 
 
