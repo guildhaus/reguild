@@ -537,7 +537,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
     cm_FightAmbient = msx_PlayAmbient("Athmos\\Kampfathmo_2.mp3", 0xb);
   cm_FightPaused = 0;
   while (sv_RunFrame(cm_FightLoop, 0xfd6c6) != 0 && cm_FightSettled == 0) {
-    if ((ai_GameFlags & 4) == 0 && dii_Last == DIK_SPACE) {
+    if ((ai_GameFlags & GAME_NETWORK) == 0 && dii_Last == DIK_SPACE) {
       cm_FightPaused = cm_FightPaused == 0;
       for (i = 0; i < 32; i++) {
         o = ai_SceneCharsEntries[i];

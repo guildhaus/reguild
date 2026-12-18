@@ -3994,7 +3994,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
     ai_NextPartyId = d->partyId;
   o = cm_AllocParty(buf);
   if (o != 0) {
-    if (ai_GameFlags & 4)
+    if (ai_GameFlags & GAME_NETWORK)
       o->flags |= 0x80;
   } else
     ret = 1;
@@ -4007,7 +4007,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
     }
   }
   if (o->kind == 5) {
-    if (ai_Chars[ai_PlayerId].netId != o->members[0] && !(ai_GameFlags & 4))
+    if (ai_Chars[ai_PlayerId].netId != o->members[0] && !(ai_GameFlags & GAME_NETWORK))
       o->flags &= 0x7f;
   }
   ai_NextPartyId++;
@@ -4025,7 +4025,7 @@ int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
     err_Message("cm_ExAllocCutscene(): Cutscene-Queue is full!");
     return 1;
   }
-  if (ai_GameFlags & 4)
+  if (ai_GameFlags & GAME_NETWORK)
     o->flags |= 0x80;
   if (s != 0) {
     s->state = CM_SLOT_DONE;

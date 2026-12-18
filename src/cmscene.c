@@ -3284,7 +3284,7 @@ void cm_RunDeath(G28REC *m) {
     cm_AddFieldDelta(4, 1, 0x24, &zero);
     cm_SendFieldDeltas();
     cm_SendSetField(a->netId, 0x1cc, 4, 2, 0);
-  } else if ((ai_GameFlags & 8) != 0) {
+  } else if ((ai_GameFlags & GAME_SINGLE) != 0) {
     a->health = 0;
     ai_GameOver = 1;
     if (kin != 0)
@@ -3355,7 +3355,7 @@ void cm_RunBankruptcy(G28REC *m) {
     }
   }
   d2_CutsceneActive = 0;
-  if ((ai_GameFlags & 4) != 0)
+  if ((ai_GameFlags & GAME_NETWORK) != 0)
     txt_Format(buf, TXT_CUT_PLEITE_NET, a->id);
   else
     txt_Format(buf, TXT_CUT_PLEITE, a->id);
@@ -3370,7 +3370,7 @@ void cm_RunBankruptcy(G28REC *m) {
   sb_UnloadSampleBank(bank);
   cm_EndSpecialTrack();
   cm_FightStart = 0;
-  if ((ai_GameFlags & 8) != 0) {
+  if ((ai_GameFlags & GAME_SINGLE) != 0) {
     a->health = 0;
     ai_GameOver = 1;
     sv_PopTo(main_GameLoop);
@@ -3380,7 +3380,7 @@ void cm_RunBankruptcy(G28REC *m) {
 }
 /* 0x4e19a0, the check function of the auction (scene kind 10, run function 0x4e1a80) for its party m: the auctioned
    building m->auction.building and its start price m->auction.price go into the text 0x3fd9, joined with
-   TXT_CUTSCENES_MB_PACHT_JA in the net run (ai_GameFlags & 4) or TXT_CUTSCENES_MB_PACHT_JA_NEIN; every member of the kinds 6 / 7 gets
+   TXT_CUTSCENES_MB_PACHT_JA in the net run (ai_GameFlags & GAME_NETWORK) or TXT_CUTSCENES_MB_PACHT_JA_NEIN; every member of the kinds 6 / 7 gets
    it as a note (cm_SendPartyNote). 0 when the building is gone (the auction is cancelled), else 1 */
 
 int cm_CheckAuction(G28REC *m) {
@@ -3393,7 +3393,7 @@ int cm_CheckAuction(G28REC *m) {
   if (o == 0)
     return 0;
   txt_Format(buf, TXT_CUTSCENES_NEU_MB_PACHT, o, m->auction.price);
-  if ((ai_GameFlags & 4) != 0)
+  if ((ai_GameFlags & GAME_NETWORK) != 0)
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_PACHT_JA]);
   else
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_PACHT_JA_NEIN]);
@@ -4354,7 +4354,7 @@ int cm_PrevPartyMember(G28REC *party, int n) {
   return 0;
 }
 /* 0x4e3830, runs the scene party m for the scene context ctx: the party's cutscene records are reset (cm_ResetCutInfos),
-   the owner announces the scene ("cut_type:%i", message 0x11). In the local run (ai_GameFlags & 8) every member's callback
+   the owner announces the scene ("cut_type:%i", message 0x11). In the local run (ai_GameFlags & GAME_SINGLE) every member's callback
    of the scene kind (cm_KindsArr[].askPlayer for a player's character, kind 6, .askOther for the others) fills his record and its
    text is shown. In the net run (& 4) the records are sent as the long message with cm_RequestSendCutInfo: with the kind's
    flag cm_KindsArr[].allAtOnce 1 the owner answers for the computer members, then each player for his own character, all at once;
@@ -4371,7 +4371,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
 
   saved = cut_GetRandSeed();
   cm_ResetCutInfos(party);
-  if (ai_GameFlags & 4) {
+  if (ai_GameFlags & GAME_NETWORK) {
     if (party->host == ai_Chars[ai_PlayerId].netId && cm_SkipEvents == 0) {
       memset(&msg, 0, sizeof(msg));
       msg.party = party->id;
@@ -4382,7 +4382,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
       sv_SyncText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SYNC]);
   }
   sv_SetStatusText("");
-  if (ai_GameFlags & 8) {
+  if (ai_GameFlags & GAME_SINGLE) {
     for (i = 0; i < party->used; i++) {
       cm_PartyTurn = i;
       if (party->members[i] == -1)
@@ -4405,7 +4405,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
       io_PrintText((intptr_t)cm_CutInfos[i].text);
       io_PrintText((intptr_t)"$A");
     }
-  } else if (ai_GameFlags & 4) {
+  } else if (ai_GameFlags & GAME_NETWORK) {
     cm_CutChar = &ai_Chars[ai_PlayerId];
     if (cm_KindsArr[party->kind].allAtOnce == 1) {
       if (party->host == ai_Chars[ai_PlayerId].netId) {
@@ -4599,7 +4599,7 @@ void cm_ExecCutscene(G28REC *m) {
   cm_DialogFrameFlags = 0x717c6;
   if (party->flags & 0x40)
     cm_DialogFrameFlags = 0x716c6;
-  if (ai_GameFlags & 8) {
+  if (ai_GameFlags & GAME_SINGLE) {
     /* ours: no player's character (kind 6) is a member */
     ours = 1;
     for (i = 0; i < party->used; i++) {
@@ -4621,10 +4621,10 @@ void cm_ExecCutscene(G28REC *m) {
       return;
   }
   if (party->flags & 2) {
-    if (ai_GameFlags & 8) {
+    if (ai_GameFlags & GAME_SINGLE) {
       if (ours != 0)
         cm_SkipEvents = 1;
-    } else if ((ai_GameFlags & 4) &&
+    } else if ((ai_GameFlags & GAME_NETWORK) &&
                cm_IsPartyMember(ai_Chars[ai_PlayerId].netId, party) == 0)
       cm_SkipEvents = 1;
   }
@@ -4639,7 +4639,7 @@ void cm_ExecCutscene(G28REC *m) {
     rot[0] = sv_ViewRotEntries.x;
     rot[1] = sv_ViewRotEntries.y;
     rot[2] = sv_ViewRotEntries.z;
-    if (ai_GameFlags & 8)
+    if (ai_GameFlags & GAME_SINGLE)
       cm_PauseSceneChars();
     tb_OpenFunction(cm_SceneTick, 0x46);
     savedFog = d3_FogByDistance;
@@ -4721,7 +4721,7 @@ void cm_ExecCutscene(G28REC *m) {
   if (cm_SkipEvents == 0) {
     cm_DeleteSceneChars();
     ch_LowPoly = savedLowPoly;
-    if (ai_GameFlags & 8)
+    if (ai_GameFlags & GAME_SINGLE)
       cm_ResumeSceneChars();
     cm_SceneDuration = 10;
     tb_CloseFunction(cm_SceneTick);
@@ -4950,7 +4950,7 @@ int cm_UpdateParties(void) {
       continue;
     soon = p->time;
     gm_AddTime(&soon, 0, -60, 0);
-    if (p->host == -1 && ((cm_NetFlags & CM_NET_MASTER) || (ai_GameFlags & 8)))
+    if (p->host == -1 && ((cm_NetFlags & CM_NET_MASTER) || (ai_GameFlags & GAME_SINGLE)))
       p->host = ai_Chars[ai_PlayerId].netId;
     if (ai_Chars[ai_PlayerId].netId == p->host && p->state == 0 &&
         gm_CompareTime(&ai_Time_rec, &soon) > 0) {

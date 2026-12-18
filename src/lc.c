@@ -2573,7 +2573,7 @@ void ai_CampaignKey1(void) {
 }
 /* 0x591520, the main game frame loop (1445 B): the season of the clock, the terrain divided once
    (init_TerrainDivide), the mouse limits saved and restored around the loop, the ambient sounds on; in a network
-   game (ai_GameFlags & 4) a relative of the player (the same AICHAR.ref54, kind 5 .. 7) with a higher netId makes
+   game (ai_GameFlags & GAME_NETWORK) a relative of the player (the same AICHAR.ref54, kind 5 .. 7) with a higher netId makes
    the player choose a coat of arms; in the first round of a single game (& 1) the camera goes to the player's first
    building that is not the home. Per frame (sv_RunFrame (this, 0x67fff)): the jail check of a held player, the
    camera, the chimney smoke of the buildings by the day hours of the season (off before gm_DayStartHours / from
@@ -2609,7 +2609,7 @@ void ai_GameFrame(void) {
   minY = di_MinY;
   snd_AmbientOn = 1;
   ai_GameState = 1;
-  if (ai_GameFlags & 4) {
+  if (ai_GameFlags & GAME_NETWORK) {
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
       if (c->id != 0xffff && c->ref54 == ai_Chars[ai_PlayerId].ref54 &&
@@ -2621,7 +2621,7 @@ void ai_GameFrame(void) {
       }
     }
   }
-  if ((ai_GameFlags & 1) && main_Round == 1) {
+  if ((ai_GameFlags & GAME_NEW) && main_Round == 1) {
     for (it = gm_BuildQuery(1, 4, ai_PlayerId); it != 0; it = gm_BuildNext()) {
       if (it != ai_Chars[ai_PlayerId].bld2) {
         sv_CameraToObject(it);
@@ -8941,7 +8941,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
   perm = gm_PermissionBits(ai_PlayerId, b, 0, 0);
   if ((b->flags5aw & 0x400) != 0)
     return 0;
-  if ((ai_GameFlags & 0x80) != 0 ||
+  if ((ai_GameFlags & GAME_TUTORIAL) != 0 ||
       (ai_Chars[ai_PlayerId].heldRounds > 0 &&
        (type->kind == gt_GEFAENGNIS || type->kind == gt_DIEBESGILDE)) ||
       (perm & 0x200) != 0 || b->owner == ai_PlayerId)

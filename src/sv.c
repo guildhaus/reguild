@@ -7773,14 +7773,14 @@ l2:
   }
   sv_UpdateQuickChat();
   if (ai_GameState != 0) {
-    if ((ai_GameFlags & 4) != 0 && d2_FocusedInput == 0 && dii_Last == DIK_RETURN &&
+    if ((ai_GameFlags & GAME_NETWORK) != 0 && d2_FocusedInput == 0 && dii_Last == DIK_RETURN &&
         (mask & 0x2000) != 0)
       sv_ChatConsole();
     if (ai_GameState != 0) {
       if ((dii_Last == DIK_END ||
            (dm_L.lup != 0 && d2_HitUnderPointer == sv_AdvanceHit)) &&
           (mask & 0x10000) == 0 && sv_Advancing == 0 &&
-          (ai_GameFlags & 4) == 0) {
+          (ai_GameFlags & GAME_NETWORK) == 0) {
         if (gm_AllowAll == 0)
           sv_AdvanceGame();
         else {
@@ -7789,7 +7789,7 @@ l2:
         }
       }
       if (ai_GameState != 0) {
-        if (sv_MenuOpen == 0 && (ai_GameFlags & 4) == 0 && u5 == 0 &&
+        if (sv_MenuOpen == 0 && (ai_GameFlags & GAME_NETWORK) == 0 && u5 == 0 &&
             dii_Last == DIK_SPACE)
           ai_PauseGame();
         if (ai_GameState != 0 && (mask & 0x300000) == 0)
@@ -7838,7 +7838,7 @@ l2:
     if (sv_PopRequest == 0 && sv_QuickJump.panelFlag == 0 &&
         cm_DayEndRequest != 0 && main_DayEnding == 0) {
     l3f5:
-      if ((ai_GameFlags & 0x80) == 0) {
+      if ((ai_GameFlags & GAME_TUTORIAL) == 0) {
         main_DayEnding = 1;
         tb_SetFunctionOff(sv_UpdateClock, 1);
         sv_FrameMask |= 0x100000;
@@ -7894,7 +7894,7 @@ void sv_UpdateClock(void) {
   int t, h, m;
 
   if ((ai_TimeCopyRec.hour >= 0x17 || ai_Time_rec.hour >= 0x17) &&
-      (ai_GameFlags & 0x80) == 0)
+      (ai_GameFlags & GAME_TUTORIAL) == 0)
     return;
   t = (int)(((float)ai_OptionSpeed * 0.00625f + 0.5) * main_ClockScale);
   h = t / 3600;

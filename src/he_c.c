@@ -1852,14 +1852,14 @@ void he_RunMessageBox(AIJOB *e) {
           he_FreeEvent(e);
           return;
         }
-        if ((ai_GameFlags & 8) != 0)
+        if ((ai_GameFlags & GAME_SINGLE) != 0)
           cm_RemovePartyMember(m->msgBoxParty, ai_Chars[ai_PlayerId].netId);
-        else if ((ai_GameFlags & 4) != 0)
+        else if ((ai_GameFlags & GAME_NETWORK) != 0)
           cm_SendLeaveParty(m->msgBoxParty, ai_Chars[ai_PlayerId].netId);
         e->stage = -1;
       }
     } else if (gm_CompareTime(&ai_Time_rec, &e->end) > 0) {
-      if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & 4) == 0)
+      if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & GAME_NETWORK) == 0)
         tb_Paused = 0;
       he_ReleaseSlot(e);
       he_FreeEvent(e);
@@ -1880,16 +1880,16 @@ void he_RunMessageBox(AIJOB *e) {
               if ((m->msgBoxFlags & 2) == 0 || m->msgBoxBld == -1 ||
                   (p->flags & 0x10) == 0)
                 p->done = 1;
-            } else if ((ai_GameFlags & 8) != 0)
+            } else if ((ai_GameFlags & GAME_SINGLE) != 0)
               cm_RemovePartyMember(m->msgBoxParty, ai_Chars[ai_PlayerId].netId);
-            else if ((ai_GameFlags & 4) != 0)
+            else if ((ai_GameFlags & GAME_NETWORK) != 0)
               cm_SendLeaveParty(m->msgBoxParty, ai_Chars[ai_PlayerId].netId);
           }
           if ((m->msgBoxFlags & 0x10) != 0 && m->msgBoxVoice != 0) {
             sb_Stop(m->msgBoxVoice, 0);
             m->msgBoxVoice = 0;
           }
-          if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & 4) == 0)
+          if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & GAME_NETWORK) == 0)
             tb_Paused = 0;
           if (dm_L.lclick != 0) {
             di_GuiClick = 1;
@@ -1916,7 +1916,7 @@ void he_RunMessageBox(AIJOB *e) {
           sb_Stop(m->msgBoxVoice, 0);
           m->msgBoxVoice = 0;
         }
-        if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & 4) == 0)
+        if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & GAME_NETWORK) == 0)
           tb_Paused = 0;
         if (dm_L.lclick != 0) {
           di_GuiClick = 1;
@@ -1934,7 +1934,7 @@ void he_RunMessageBox(AIJOB *e) {
       sb_Stop(m->msgBoxVoice, 0);
       m->msgBoxVoice = 0;
     }
-    if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & 4) == 0)
+    if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & GAME_NETWORK) == 0)
       tb_Paused = 0;
     he_ReleaseSlot(e);
     he_FreeEvent(e);
@@ -5272,7 +5272,7 @@ void he_RunRoutine(AIJOB *ev) {
     }
     return;
   case 1:
-    if ((ai_GameFlags & 0x80) != 0 || ai_Time_rec.year != ev->start.year) {
+    if ((ai_GameFlags & GAME_TUTORIAL) != 0 || ai_Time_rec.year != ev->start.year) {
       he_FreeEvent(ev);
       return;
     }
@@ -5539,7 +5539,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       k = (int)(amount * 0.33);
       if (k < 1)
         k = 1;
-      if ((ai_GameFlags & 0x80) == 0)
+      if ((ai_GameFlags & GAME_TUTORIAL) == 0)
         cm_SendExSellObject(-1, o->objId, s.item, k, ai_OwnPlayer, 0);
     } else {
       s.mean += g * 0.8f;

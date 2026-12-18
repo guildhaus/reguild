@@ -305,7 +305,16 @@ float gm_ItemPrice(int item, unsigned char n);          /* 0x5087f0 */
 float gm_Liking(unsigned a, unsigned b, int c);         /* 0x50c550 */
 int gm_ListAmount(struct AIOBJ *l, struct AIOBJ *o);    /* 0x50aaf0 */
 extern struct AIOBJ *ai_Objects;                        /* 0x7e3f34 */
-extern int ai_GameFlags;                                /* 0x6f23f8 */
+extern int ai_GameFlags;                                /* 0x6f23f8 */ /* GAME_* */
+/* ai_GameFlags, the kind of game the main menu started (main_GameLoop sets it up by them) */
+#define GAME_NEW 0x01      /* a new game on a city (the start couple, the city file) */
+#define GAME_LOADED 0x02   /* a save game loaded (cleared after the first round, as GAME_NETSAVED) */
+#define GAME_NETWORK 0x04  /* a network game (cm_NetFlags tells the machine's role) */
+#define GAME_SINGLE 0x08   /* a single player game: this machine runs everything (cm_NetFlags' CM_NET_MASTER for
+                              a network game) */
+#define GAME_HOST 0x10     /* the host of a network game: it starts the server */
+#define GAME_NETSAVED 0x40 /* a saved network game (the host's or a joined one) */
+#define GAME_TUTORIAL 0x80 /* the tutorial: the building windows' buttons are off */
 extern struct AIGOOD *ai_Goods;                         /* 0x91aaf0 */
 int gm_RemoveObject(struct AIOBJ **list, unsigned id);  /* 0x4ffff0 */
 void gm_KillSpieler(int c, int mode);                   /* 0x503c60 */

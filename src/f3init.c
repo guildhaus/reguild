@@ -549,7 +549,7 @@ void init_LoadObjectScene(int n) {
 #endif
     cb = sv_SceneLoadProgress;
   }
-  if ((ai_GameFlags & 8) != 0 && tb_IsFunctionOff(sv_UpdateClock) == 0) {
+  if ((ai_GameFlags & GAME_SINGLE) != 0 && tb_IsFunctionOff(sv_UpdateClock) == 0) {
     tb_SetFunctionOff(sv_UpdateClock, 1);
     changed = 1;
   }
@@ -568,7 +568,7 @@ void init_LoadObjectScene(int n) {
       init_ObjectUniverse[n] = uni;
       d3if_SelectScene(save, 0);
     }
-    if ((ai_GameFlags & 8) != 0 && changed)
+    if ((ai_GameFlags & GAME_SINGLE) != 0 && changed)
       tb_SetFunctionOff(sv_UpdateClock, 0);
     return;
   } else if (d3_Scenes_afa5[init_ObjectUniverse[n]].dirty != 0) {
@@ -609,7 +609,7 @@ void init_LoadObjectScene(int n) {
       d3if_SelectScene(save, 0);
     }
   }
-  if ((ai_GameFlags & 8) != 0 && changed)
+  if ((ai_GameFlags & GAME_SINGLE) != 0 && changed)
     tb_SetFunctionOff(sv_UpdateClock, 0);
 }
 /* 0x50dba0, the name of the building kind k into out ("FRIEDHOF" for the type 0x1d, "ZIGEUNERLAGER" for 0x1f, else the prototype's name; that copy is a byte loop over the source with the destination as an offset from it, not strcpy's two-pointer form) */
@@ -664,7 +664,7 @@ void init_LoadBuildingScene(int k) {
   save = d3_CurrentScene;
   cb = 0;
   changed = 0;
-  if ((ai_GameFlags & 8) != 0 && tb_IsFunctionOff(sv_UpdateClock) == 0) {
+  if ((ai_GameFlags & GAME_SINGLE) != 0 && tb_IsFunctionOff(sv_UpdateClock) == 0) {
     tb_SetFunctionOff(sv_UpdateClock, 1);
     changed = 1;
   }
@@ -706,13 +706,13 @@ void init_LoadBuildingScene(int k) {
       d3_ForEachObject2(d3_DefaultScene, 0, 6, init_AdjustSceneLights);
       *slot = uni;
       d3if_SelectScene(save, 0);
-      if ((ai_GameFlags & 8) != 0 && changed)
+      if ((ai_GameFlags & GAME_SINGLE) != 0 && changed)
         tb_SetFunctionOff(sv_UpdateClock, 0);
       return;
     }
   } else {
     if (d3_Scenes_afa5[*slot].dirty == 0) {
-      if ((ai_GameFlags & 8) != 0 && changed)
+      if ((ai_GameFlags & GAME_SINGLE) != 0 && changed)
         tb_SetFunctionOff(sv_UpdateClock, 0);
       return;
     }
@@ -772,7 +772,7 @@ void init_LoadBuildingScene(int k) {
       d3if_SelectScene(save, 0);
     }
   }
-  if ((ai_GameFlags & 8) != 0 && changed)
+  if ((ai_GameFlags & GAME_SINGLE) != 0 && changed)
     tb_SetFunctionOff(sv_UpdateClock, 0);
 }
 /* 0x50e0d0, the start of a new game: the first 16 character records are opened in the game - every occupied
@@ -3032,7 +3032,7 @@ int init_SetupNewGame(int n) {
     tab[5] = 0x4b;
     tab[6] = 0x12;
     tab[7] = 6;
-    if (ai_GameFlags & 0x80) {
+    if (ai_GameFlags & GAME_TUTORIAL) {
       D3_ZERO(tab, sizeof(tab));
       tab[0] = 0x12;
     } else {
@@ -3238,7 +3238,7 @@ void init_LocalData(void) {
   int i, n;
 
   d3if_SelectScene(0, 0);
-  if ((ai_GameFlags & 0x40) == 0) {
+  if ((ai_GameFlags & GAME_NETSAVED) == 0) {
     gm_UpdatePlayers();
     for (i = 0; i < 4; i++) {
       if (ai_PlayerSlotsArr[i].name[0] == 0)
@@ -3268,7 +3268,7 @@ void init_LocalData(void) {
     err_Message("init_LocalData(): gm_RichterKatholisch==NULL");
   if (ai_JudgeProtestant == 0)
     err_Message("init_LocalData(): gm_RichterEvangelisch==NULL");
-  if ((ai_GameFlags & 0x44) == 0)
+  if ((ai_GameFlags & (GAME_NETWORK | GAME_NETSAVED)) == 0)
     init_NameBuildings();
   gm_ResetStock();
 }

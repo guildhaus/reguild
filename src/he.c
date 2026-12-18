@@ -446,7 +446,7 @@ void he_SetBarEnabled(int state) {
 #define HE_PAUSES(e)                                                           \
   ((e) != 0 &&                                                                 \
    ((e)->kind == 0x11 && ((e)->modes & 0x40) != 0 || (e)->kind == 0x87) &&     \
-   (ai_GameFlags & 4) ==                                                       \
+   (ai_GameFlags & GAME_NETWORK) ==                                                       \
        0) /* the event pauses the game while its window is active (kinds 0x11 with mode 0x40, 0x87; not with game flag 4) */
 
 /* 0x53daf0, picks the active event window (he_ActiveSlot): drops the active slot whose object is no longer checked (hides

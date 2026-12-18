@@ -411,7 +411,7 @@ void ai_UpdateCharacters(void) {
       if (ai_Chars[idx].id != 0xffff) {
         c = &ai_Chars[idx];
         ai_UnloadCarts(c);
-        if (ai_Time_rec.hour > 6 && ai_Time_rec.hour < 0x16 && !(ai_GameFlags & 0x80) &&
+        if (ai_Time_rec.hour > 6 && ai_Time_rec.hour < 0x16 && !(ai_GameFlags & GAME_TUTORIAL) &&
             (c->kind == AICHAR_COMPUTER ||
              (((unsigned char)c->id ^ (unsigned char)ai_Time_rec.hour) & 1) == 0))
           ai_MasterUpdate(c);

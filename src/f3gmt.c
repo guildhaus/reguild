@@ -6084,7 +6084,7 @@ int gm_WorkMinutesBetween(AITIME *a, AITIME *b, AIBLD *bld) {
   season = gm_ClockSeason(a);
   lo = gm_DayStartHours[season];
   hi = gm_DayEndHours[season];
-  if (ai_GameFlags & 0x80)
+  if (ai_GameFlags & GAME_TUTORIAL)
     return gm_MinutesBetween(a, b);
   if (bld != 0 && ai_BTypesPtr[bld->type].kind == gt_FRIEDHOF)
     return gm_MinutesBetween(a, b);

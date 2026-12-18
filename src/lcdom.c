@@ -882,7 +882,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
         }
         if (d2_ClickId != -1) {
           if (d2_PointerObj == bonusButton && nWorkers != 0 &&
-              (ai_GameFlags & 0x80) == 0) {
+              (ai_GameFlags & GAME_TUTORIAL) == 0) {
             amount = ai_AskBonusAmount();
             if (amount != 0) {
               per = amount / nWorkers;
@@ -915,7 +915,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
           }
           if (d2_ClickId != -1) {
             if (d2_PointerObj == hireMasterButton && hireMasterButton != -1 &&
-                (ai_GameFlags & 0x80) == 0) {
+                (ai_GameFlags & GAME_TUTORIAL) == 0) {
               if (master == 0 || master->health == 0) {
                 for (job = he_FindEvent(2, 0, HE_MEISTER_EINSTELLEN, 3, bld->id); job != 0;
                      job = he_NextEvent())
@@ -1093,7 +1093,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
       }
       ai_CampaignStep(0x22, 0, 0, 0);
     } else if (d2_PointerObj == fireButton && sel != -1 &&
-               (ai_GameFlags & 0x80) == 0) {
+               (ai_GameFlags & GAME_TUTORIAL) == 0) {
       if (sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_PERSONALBUCH_ENTLASSEN], 1) !=
           0) {
         for (k = 0; k < 3; k++) {
@@ -3516,7 +3516,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         }
       }
       d2_SetViewEnabled(win, 1);
-    } else if (d2_PointerObj == btn1 && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == btn1 && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       /* repair: refill the selected carts, 0.008 of the cart's price per missing percent, 4 minutes each */
       k = 0;
       maxEmpty = 0;
@@ -3561,7 +3561,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           }
         }
       }
-    } else if (d2_PointerObj == btn2 && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == btn2 && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       /* buy a cart */
       d2_SetViewEnabled(win, 0);
       ai_BuyCartWindow(b);
@@ -3575,7 +3575,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           ai_LayoutStoreGoods(win, 1, 1, b, stall);
         }
       }
-    } else if (d2_PointerObj == btn3 && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == btn3 && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       /* sell the selected carts */
       n = 0;
       for (i = 0; i < 16; i++) {
@@ -3904,7 +3904,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                txt_Ptrs[TXT_M_HANDEL_LAGEROPTIONEN_OPTIONEN + 1]);
   btn0 = btns[0];
   btn1 = btns[1];
-  if (ai_GameFlags & 0x80)
+  if (ai_GameFlags & GAME_TUTORIAL)
     d2_SetObjEnabled(btn1, 0);
   ai_InitProductionTables();
   d2_SetPointerSprite(0, 0);
@@ -4020,7 +4020,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
             }
           }
         }
-      } else if (d2_PointerObj == btn1 && (ai_GameFlags & 0x80) == 0) {
+      } else if (d2_PointerObj == btn1 && (ai_GameFlags & GAME_TUTORIAL) == 0) {
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], 0x3200, ai_OwnPlayer) !=
             0) {
           char text[0x400];
@@ -6636,27 +6636,27 @@ void ai_BuildingWindow(AIBLD *bld) {
       d2_SetViewEnabled(win, 1);
       continue;
     }
-    if (d2_PointerObj == sellBtn && (ai_GameFlags & 0x80) == 0) {
+    if (d2_PointerObj == sellBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_SellBuildingWindow(bld);
       d2_SetViewEnabled(win, 1);
       redraw = 1;
-    } else if (d2_PointerObj == renovateBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == renovateBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_RenovationWindow(bld);
       d2_SetViewEnabled(win, 1);
       redraw = 1;
-    } else if (d2_PointerObj == offerBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == offerBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_BuyBuildingOfferWindow(bld);
       d2_SetViewEnabled(win, 1);
       redraw = 1;
-    } else if (d2_PointerObj == withdrawBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == withdrawBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_WithdrawSaleWindow(bld);
       d2_SetViewEnabled(win, 1);
       redraw = 1;
-    } else if (d2_PointerObj == roomBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == roomBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_RoomUpgradeWindow(bld);
       d2_SetViewEnabled(win, 1);
@@ -6667,12 +6667,12 @@ void ai_BuildingWindow(AIBLD *bld) {
       d2_SetViewEnabled(win, 1);
       redraw = 1;
       continue;
-    } else if (d2_PointerObj == upgradeBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == upgradeBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       d2_SetViewEnabled(win, 0);
       ai_UpgradeBuilding(bld);
       d2_SetViewEnabled(win, 1);
       redraw = 1;
-    } else if (d2_PointerObj == demolishBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == demolishBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       txt_Format(text, TXT_MN_GEBAEUDE_ABREISSEN, bld);
       d2_SetViewEnabled(win, 0);
       if (sv_MessageBox((intptr_t)text, 1) != 0) {
@@ -6689,7 +6689,7 @@ void ai_BuildingWindow(AIBLD *bld) {
       d2_SetViewEnabled(win, 1);
       redraw = 1;
       continue;
-    } else if (d2_PointerObj == buyBtn && (ai_GameFlags & 0x80) == 0) {
+    } else if (d2_PointerObj == buyBtn && (ai_GameFlags & GAME_TUTORIAL) == 0) {
       if (gm_MayTakeJob(bld->type, ai_PlayerId) != 1) {
         sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_GEBAEUDE_KAUFEN + 2], 0);
         continue;
@@ -7555,7 +7555,7 @@ int ai_UseGoodWindow(AIOBJ *o) {
         if (d2_ClickId == D2CLICK_TEXT) {
           used = 1;
           sv_PopRequest = 1;
-        } else if (d2_ClickId == 1 && !(ai_GameFlags & 0x80)) {
+        } else if (d2_ClickId == 1 && !(ai_GameFlags & GAME_TUTORIAL)) {
           /* sell the amounts picked in the inventory rows */
           txt_Format(text, TXT_OBJ_SUB_WIRKLICH_WEGWERFEN,
                      o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
