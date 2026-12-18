@@ -582,7 +582,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
       gm_AddTime(&m.due, 0, 0, 1);
       m.sold.bld = b->id;
       m.sold.objId = q->objId;
-      cm_SendExSysMessage(4, &m);
+      cm_SendExSysMessage(CMSYS_BUILDING_SCENE, &m);
     }
     he_FreeEvent(e);
   }
@@ -1577,7 +1577,7 @@ void he_RunTransport(AIJOB *e) {
     gm_AddTime(&m.due, 0, 0, 1);
     b = gm_BuildQuery(1, 1, t->transportGoal);
     m.sold.bld = b->id;
-    cm_SendExSysMessage(4, &m);
+    cm_SendExSysMessage(CMSYS_BUILDING_SCENE, &m);
     if (ai_PlayerBuilding == b || ai_FallbackBuilding == b)
       sb_PlaySample(snd_TransportBank, "Karrenrumpeln_r", 1, 0x3f, 0x7f, 0, 0);
     e->exSlot = cm_SendExSetHE(3, e);
@@ -3750,7 +3750,7 @@ void he_RunRoomUpgrade(AIJOB *e) {
         gm_AddTime(&msg.due, 0, 0, 1);
         msg.sold.bld = b->id;
         msg.sold.objId = q->objId;
-        cm_SendExSysMessage(4, &msg);
+        cm_SendExSysMessage(CMSYS_BUILDING_SCENE, &msg);
       }
     }
     he_FreeEvent(e);

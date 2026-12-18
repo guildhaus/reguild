@@ -8364,7 +8364,7 @@ void ai_ChooseCoatOfArms(void) {
         sv_PopRequest = 1;
         memset(msg, 0, sizeof(msg));
         msg[0] = ai_PlayerId;
-        cm_SendExSysMessage(0xd, msg);
+        cm_SendExSysMessage(CMSYS_BANNERS, msg);
       }
     }
   } while (sv_RunFrame(ai_ChooseCoatOfArms, 0x677c7) != 0);

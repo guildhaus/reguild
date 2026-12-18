@@ -2893,9 +2893,9 @@ void hst_LastYearCmdDialog(int cmd) {
 void hst_YearlyHistory(int cmd) {
   int msg[0x1f];
 
-  if ((cm_NetFlags & 8) || net_Conn_rec.s == -1) {
+  if ((cm_NetFlags & CM_NET_MASTER) || net_Conn_rec.s == -1) {
     msg[0] = GetTickCount();
-    cm_SendExSysMessage(5, msg);
+    cm_SendExSysMessage(CMSYS_SEED, msg);
   }
   while (hst_SeedPending != 0) {
     if (net_Conn_rec.closed != 0)

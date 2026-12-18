@@ -81,85 +81,85 @@ int cm_MessageSize(G17MSG *m) {
   int i;
 
   switch (m->type) {
-  case 3:
+  case CMMSG_HELLO:
     return 0x1c;
-  case 0x13:
+  case CMMSG_MOVE_OBJECT:
     return 0x1c;
-  case 0x1a:
+  case CMMSG_FLOAT_DELTA:
     return 0x1c;
-  case 0x25:
+  case CMMSG_DROP_EVIDENCE:
     return 0x1c;
-  case 0x2b:
+  case CMMSG_REMOVE_OWNED:
     return 0x1c;
-  case 0x34:
+  case CMMSG_PLACE_ON_STAGE:
     return 0x1c;
-  case 0x36:
+  case CMMSG_CHR_USE_GATES:
     return 0x1c;
-  case 0x38:
+  case CMMSG_OWNERSHIP:
     return 0x1c;
-  case 0x47:
+  case CMMSG_CHANGE_PLAYER_HE:
     return 0x1c;
-  case 0x52:
+  case CMMSG_DAMAGE:
     return 0x1c;
-  case 0x54:
+  case CMMSG_TABLE_REQUEST:
     return 0x1c;
-  case 0x5b:
+  case CMMSG_HELD_ROUNDS:
     return 0x1c;
-  case 0x5d:
+  case CMMSG_ADD_SKILL:
     return 0x1c;
-  case 4:
+  case CMMSG_NETFLAGS:
     return 0x11;
-  case 8:
+  case CMMSG_LOAD_SIZE:
     return 0x14;
-  case 0x1c:
+  case CMMSG_LONG_MESSAGE:
     return 0x14;
-  case 0x28:
+  case CMMSG_ALLOC_CUTSCENE:
     return 0x14;
-  case 0x31:
+  case CMMSG_CHR_STOP:
     return 0x14;
-  case 0x3b:
+  case CMMSG_BUILDING_DESTROYED:
     return 0x14;
-  case 0x42:
+  case CMMSG_UPDATE_SMOKE:
     return 0x14;
-  case 0x43:
+  case CMMSG_SKILLS_CHANGED:
     return 0x14;
-  case 0x4a:
+  case CMMSG_FREE_OBJECT:
     return 0x14;
-  case 0x4d:
+  case CMMSG_CHAR_HALT:
     return 0x14;
-  case 0x57:
+  case CMMSG_CHR_DELETE:
     return 0x14;
-  case 0x58:
+  case CMMSG_CANCEL_PARTY:
     return 0x14;
-  case 0x69:
+  case CMMSG_CLEAR_ROUTE:
     return 0x14;
-  case 10:
+  case CMMSG_CREATE_BUILDING:
     return 0x50;
-  case 0xb:
+  case CMMSG_CREATE_CHARACTER:
     return 0x2a;
-  case 0xc:
+  case CMMSG_CREATE_NAMED_CHARACTER:
     return 0x49;
-  case 0xf:
+  case CMMSG_MOVE_GOODS:
     return 0x21;
-  case 0x2c:
+  case CMMSG_SET_PLANT:
     return 0x21;
-  case 0x11:
+  case CMMSG_SELL_OBJEKT:
     return 0x27;
-  case 0x3d:
+  case CMMSG_HIRE:
     return 0x27;
-  case 0x12:
+  case CMMSG_MAKE_GOODS:
     return 0x1e;
-  case 0x1e:
+  case CMMSG_TIME:
     return 0x1e;
-  case 0x14:
+  case CMMSG_REMOVE_GOODS:
     return 0x16;
-  case 0x15:
+  case CMMSG_CREATE_OBJECT:
     return 0x39;
-  case 0x16:
-  case 0x17:
+  case CMMSG_FIELD_DELTAS:
+  case CMMSG_FIELD_VALUES:
     /* @original 0x16 (deltas) and 0x17 (values) set up their head each on its own; the two arms compile
        alike and VC6 merged them, leaving a dead cmp dl,0x16 */
-    if (m->type == 0x16) {
+    if (m->type == CMMSG_FIELD_DELTAS) {
       n = 0x15;
       p = m->fields.buf;
     } else {
@@ -172,113 +172,113 @@ int cm_MessageSize(G17MSG *m) {
       p += k;
     }
     return n;
-  case 0x18:
+  case CMMSG_MOOD_DELTAS:
     return m->data[4] * 5 + 0x15;
-  case 0x19:
+  case CMMSG_SET_FIELD:
     return 0x24;
-  case 0x53:
+  case CMMSG_DARK_CORNER:
     return 0x24;
-  case 0x1d:
+  case CMMSG_SET_HE:
     return 0x5f;
-  case 0x20:
-    return m->data[0] != 0x0e ? 0x8d : 0x11;
-  case 0x22:
+  case CMMSG_SYS:
+    return m->data[0] != CMSYS_SYNC ? 0x8d : 0x11;
+  case CMMSG_ADD_STRAFTAT:
     return 0x3d;
-  case 0xd:
+  case CMMSG_TAKE_OVER_CHARACTER:
     return 0x18;
-  case 0x21:
+  case CMMSG_KILL_CHARACTER:
     return 0x18;
-  case 0x23:
+  case CMMSG_RETIRE_CRIME:
     return 0x18;
-  case 0x24:
+  case CMMSG_PROOF_EXECUTED:
     return 0x18;
-  case 0x26:
+  case CMMSG_CUT_INFO:
     return 0x18;
-  case 0x27:
+  case CMMSG_NEW_PARTY:
     return 0x18;
-  case 0x29:
+  case CMMSG_ADD_PARTY_MEMBER:
     return 0x18;
-  case 0x2a:
+  case CMMSG_LEAVE_PARTY:
     return 0x18;
-  case 0x33:
+  case CMMSG_CART_STATE:
     return 0x18;
-  case 0x39:
+  case CMMSG_SET_HOME:
     return 0x18;
-  case 0x3a:
+  case CMMSG_GEB_UPGRADE:
     return 0x18;
-  case 0x5a:
+  case CMMSG_MONEY_DELTA:
     return 0x18;
-  case 0x66:
+  case CMMSG_EFFECT:
     return 0x18;
-  case 0x68:
+  case CMMSG_SET_ROUTE:
     return 0x18;
-  case 0x2d:
+  case CMMSG_CREATE_SERMON:
     return 0x1f;
-  case 0x45:
+  case CMMSG_OFFICE_MESSAGE:
     return 0x1f;
-  case 0x2e:
+  case CMMSG_CHR_WALK_TO:
     return 0x20;
-  case 0x3c:
+  case CMMSG_HAND_OVER_CRIMES:
     return 0x20;
-  case 0x2f:
+  case CMMSG_CHR_WALK_TO_DUMMY:
     return 0x3c;
-  case 0x30:
+  case CMMSG_CHR_MOVE_TO_UNIVERSE:
     return 0x3c;
-  case 0x32:
+  case CMMSG_CHR_SET_POS:
     return 0x34; /* the server's message 0x32 is 4 bytes longer */
-  case 0x35:
+  case CMMSG_CHR_GOTO_BUILDING:
     return 0x5d;
-  case 0x37:
+  case CMMSG_CHR_ANIM:
     return 0x45;
-  case 0x3e:
+  case CMMSG_CHAR_MODEL:
     return 0x34;
-  case 0x4f:
+  case CMMSG_WALK_PATH:
     return 0x34;
-  case 0x5e:
+  case CMMSG_SPY_REPORT:
     return 0x34;
-  case 99:
+  case CMMSG_CREATE_ALCHEMIST:
     return 0x34;
-  case 0x40:
+  case CMMSG_GOODS_DELTA:
     return 0x2f;
-  case 0x60:
+  case CMMSG_GRAVE_ORDER:
     return 0x2f;
-  case 0x41:
+  case CMMSG_LOAD_STATISTICS:
     return 0x4a;
-  case 0x44:
+  case CMMSG_APPLICATION:
     return 0x17;
-  case 0x46:
+  case CMMSG_DECISION_VALUE:
     return 0x19;
-  case 0x48:
+  case CMMSG_SET_JOB:
     return 0x15;
-  case 0x49:
+  case CMMSG_SPAWN_CHARACTER:
     return 0x36;
-  case 0x4b:
+  case CMMSG_CHAT:
     return 0x90;
-  case 0x67:
+  case CMMSG_SHOTS:
     return 0x90;
-  case 0x4c:
+  case CMMSG_CREATE_GEB:
     return 0x35;
-  case 0x4e:
+  case CMMSG_OBJ_CELL:
     return 0x40;
-  case 0x50:
+  case CMMSG_CUT_ENTRY:
     return 0x44;
-  case 0x51:
+  case CMMSG_CUT_ENTRY_UPDATE:
     return 0x44;
-  case 0x55:
+  case CMMSG_FIGHT_COMMAND:
     return 0x61;
-  case 0x56:
+  case CMMSG_MESSAGE_RECORD:
     return 0x38;
-  case 0x5c:
+  case CMMSG_OFFICE_SWAP:
     return 0x1a;
-  case 0x61:
+  case CMMSG_GRAVE_MOVE:
     return 0x29;
-  case 0x62:
+  case CMMSG_RAISE_DEAD:
     return 0x29;
-  case 0x1b:
+  case CMMSG_RELATIONS:
     return 0x28;
-  case 100:
+  case CMMSG_ALCHEMIST_ORDER:
     return 0x28;
-  case 0x5f:
+  case CMMSG_LOBBY:
     return 0x80;
   }
   return 0x91;
@@ -297,21 +297,21 @@ int cm_CheckGroup(G17MSG *grp) {
 
   ok = 1;
   p = grp->next;
-  while (ok && p->type != 6) {
+  while (ok && p->type != CMMSG_GROUP_END) {
     if (cm_Checks[p->type](p) != 0)
       ok = 0;
     p = p->next;
   }
   if (ok) {
-    grp->type = 1;
-    for (p = grp; p->type != 6; p = p->next)
+    grp->type = CMMSG_GROUP_OK;
+    for (p = grp; p->type != CMMSG_GROUP_END; p = p->next)
       ;
-    p->type = 1;
+    p->type = CMMSG_GROUP_OK;
     return 1;
   }
-  for (p = grp; p->type != 6; p = p->next)
-    p->type = 2;
-  p->type = 2;
+  for (p = grp; p->type != CMMSG_GROUP_END; p = p->next)
+    p->type = CMMSG_REFUSED;
+  p->type = CMMSG_REFUSED;
   return 1;
 }
 /* server:0x1000bd50, resolves the ids -2 / -3 / -4 (the last character, building and object a message created) */
@@ -607,7 +607,7 @@ int cm_CheckCutsceneReady(G17MSG *m) {
    group end, 7 a part of a split message): nothing to do, s->state = 1; 1 for any other type */
 
 int cm_ExNothing(G17MSG *m, G17STAT *s) {
-  if (m->type != 0 && m->type != 5 && m->type != 6 && m->type != 7) {
+  if (m->type != CMMSG_NONE && m->type != CMMSG_GROUP_BEGIN && m->type != CMMSG_GROUP_END && m->type != CMMSG_SPLIT) {
     printf("Invalid Commandtype in Execution");
     return 1;
   }

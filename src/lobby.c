@@ -135,7 +135,7 @@ int lobby_Screen(void) {
   lobby_Player.talents[2] = 0x78;
   lobby_Player.talents[3] = 0x46;
   lobby_Player.talents[4] = 0x5a;
-  if (cm_GameNet.flags == 0x7f) {
+  if (cm_GameNet.flags == UDP_GAME_SAVED) {
     lobby_Player.job = (unsigned char)cm_JoinChar.char164;
     lobby_Player.sex = (unsigned char)cm_JoinChar.char09;
     lobby_Player.faith = (unsigned char)cm_JoinChar.char0c;
@@ -333,7 +333,7 @@ void lobby_AddButtons(void) {
   d2_SetForm(lobby_Form, 8);
   sv_ButtonRow(d2_LastWindow, 0, &lobby_LeaveButton, 1,
                txt_Ptrs[TXT_LOBBY_BUTTONS + 2]);
-  if (cm_GameNet.flags == 0x7f)
+  if (cm_GameNet.flags == UDP_GAME_SAVED)
     d2_Objs_ptr[lobby_Buttons[1]].clickDisabled = 1;
 }
 /* 0x58a9d0, adds the scroll buttons of the lobby's chat: the window of the form's part 5 scrolled by the
@@ -368,7 +368,7 @@ void lobby_ShowCity(void) {
   io_PrintText((intptr_t)"$C");
   /* @original: both arms are the same code (each with its own players read: the callee-saved pushes stay
      in the prologue) */
-  if (cm_GameNet.flags == 0x3f) {
+  if (cm_GameNet.flags == UDP_GAME_NEW) {
     strcpy(name, cm_GameNet.info.game.name);
     strcpy(city, cm_GameNet.info.game.name);
     strupr(name);

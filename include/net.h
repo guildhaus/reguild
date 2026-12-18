@@ -24,7 +24,8 @@ typedef struct NETCONN { /* 0x1460ae0 */
   int closed;           /* 0x10 */
 } NETCONN;
 
-#define NET_TYPES 0x6a
+#define NET_TYPES 0x6a  /* cm_types.h's CMMSG_COUNT */
+#define NET_HEADLEN 3   /* NETPKT.type and .len: read first, they give the rest's length */
 
 typedef struct NETSTAT { /* per packet type */
   union {

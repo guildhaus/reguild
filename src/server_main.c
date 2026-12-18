@@ -68,9 +68,9 @@ int srv_Talk(void) {
   G17MSG m;
   int i;
 
-  m.type = 0x4b;
-  m.sender = 0xff;
-  m.idx = -1;
+  m.type = CMMSG_CHAT;
+  m.sender = CM_SENDER_SERVER;
+  m.idx = CM_UNSEQUENCED;
   m.next7 = 0;
   memset(m.chat.to, 0, sizeof(m.chat.to));
   memmove(m.chat.text, srv_TalkText, sizeof(srv_TalkText));
@@ -189,18 +189,18 @@ found:
   j = 0;
   for (i = 0; i < 8; i++) {
     if (srv_Conns[i].flags != 0) {
-      m.type = 4;
-      m.sender = 0xff;
-      m.idx = -1;
+      m.type = CMMSG_NETFLAGS;
+      m.sender = CM_SENDER_SERVER;
+      m.idx = CM_UNSEQUENCED;
       m.next7 = 0;
-      m.data[0] = (srv_Conns[i].flags & SRV_LOADER) ? 9 : 2;
+      m.data[0] = (srv_Conns[i].flags & SRV_LOADER) ? CM_NET_HOST | CM_NET_MASTER : CM_NET_JOINED;
       if (srv_PushSend(&srv_Conns[i], &m) == -1)
         goto fail;
-      m.type = 0x20;
-      m.sender = 0xff;
-      m.idx = -1;
+      m.type = CMMSG_SYS;
+      m.sender = CM_SENDER_SERVER;
+      m.idx = CM_UNSEQUENCED;
       m.next7 = 0;
-      m.sys.kind = 7;
+      m.sys.kind = CMSYS_NET_PLAYER;
       m.sys.arg[0] = j++;
       if (srv_PushSend(&srv_Conns[i], &m) == -1)
         goto fail;
@@ -229,22 +229,22 @@ found:
       for (i = 0; i < 8; i++) {
         if (srv_Conns[i].flags & SRV_SENDGAME) {
           if (srv_Load.sendPos[i] == (unsigned int)-1) {
-            m.type = 8;
-            m.sender = 0xff;
-            m.idx = -1;
+            m.type = CMMSG_LOAD_SIZE;
+            m.sender = CM_SENDER_SERVER;
+            m.idx = CM_UNSEQUENCED;
             m.next7 = 0;
             m.load.size = srv_Load.size;
             if (srv_PushSend(&srv_Conns[i], &m) == -1)
               goto fail;
             srv_Load.sendPos[i] = 0;
           } else {
-            m.type = 9;
-            m.sender = 0xff;
-            m.idx = -1;
+            m.type = CMMSG_LOAD_BLOCK;
+            m.sender = CM_SENDER_SERVER;
+            m.idx = CM_UNSEQUENCED;
             m.next7 = 0;
-            memcpy(m.data, srv_Load.buf + srv_Load.sendPos[i], 0x80);
+            memcpy(m.data, srv_Load.buf + srv_Load.sendPos[i], CM_BLOCK);
             if (srv_PushSend(&srv_Conns[i], &m) != -1)
-              srv_Load.sendPos[i] += 0x80;
+              srv_Load.sendPos[i] += CM_BLOCK;
             if (srv_Load.sendPos[i] >= srv_Load.size)
               srv_Conns[i].flags &= ~SRV_SENDGAME;
           }
@@ -281,11 +281,11 @@ found:
   }
   for (i = 0; i < 8; i++)
     if (srv_Conns[i].flags & SRV_USED) {
-      m2.type = 4;
-      m2.sender = 0xff;
-      m2.idx = -1;
+      m2.type = CMMSG_NETFLAGS;
+      m2.sender = CM_SENDER_SERVER;
+      m2.idx = CM_UNSEQUENCED;
       m2.next7 = 0;
-      m2.data[0] = 4;
+      m2.data[0] = CM_NET_STARTED;
       if (srv_PushSend(&srv_Conns[i], &m2) == -1)
         goto fail;
     }
@@ -332,9 +332,9 @@ found:
       gm_AddTime(&ai_Time_rec, 0, 1, 0);
       for (i = 0; i < 8; i++)
         if (srv_Conns[i].flags != 0) {
-          m.type = 0x1e;
-          m.sender = 0xff;
-          m.idx = -1;
+          m.type = CMMSG_TIME;
+          m.sender = CM_SENDER_SERVER;
+          m.idx = CM_UNSEQUENCED;
           m.next7 = 0;
           m.time = ai_Time_rec;
           if (srv_PushSend(&srv_Conns[i], &m) == -1)
@@ -344,11 +344,11 @@ found:
         first = 1;
         for (i = 0; i < 8; i++)
           if (srv_Conns[i].flags != 0) {
-            m2.type = 0x20;
-            m2.sender = 0xff;
-            m2.idx = -1;
+            m2.type = CMMSG_SYS;
+            m2.sender = CM_SENDER_SERVER;
+            m2.idx = CM_UNSEQUENCED;
             m2.next7 = 0;
-            m2.sys.kind = 2;
+            m2.sys.kind = CMSYS_DAY_END;
             if (first) {
               m2.sys.arg[0] = 1;
               first = 0;
@@ -512,8 +512,8 @@ int srv_Accept(void) {
   c->u14e = 0x19;
   c->timeout = GetTickCount() + 300000;
   for (j = 0; j < 0x2000; j++) {
-    c->rxPool[j].type = 0;
-    c->txPool[j].type = 0;
+    c->rxPool[j].type = CMMSG_NONE;
+    c->txPool[j].type = CMMSG_NONE;
     if (j == 0) {
       c->rxPool[j].prev = 0;
       c->txPool[j].prev = 0;
@@ -655,18 +655,18 @@ int srv_Receive(void) {
         if (n == -1 || (srv_Conns[i].flags & SRV_RXDONE) == 0)
           break;
         if (srv_Conns[i].flags & SRV_HELLO) {
-          if (srv_Conns[i].rx.type == 3) {
+          if (srv_Conns[i].rx.type == CMMSG_HELLO) {
             srv_Conns[i].rx.hello.lobbyId = srv_Conns[i].id;
             if (srv_Conns[i].flags & SRV_HOST)
-              srv_Conns[i].rx.hello.value = 1;
+              srv_Conns[i].rx.hello.value = CM_HELLO_HOST;
             else
-              srv_Conns[i].rx.hello.value = 2;
+              srv_Conns[i].rx.hello.value = CM_HELLO_JOINED;
             if (srv_PushSend(&srv_Conns[i], &srv_Conns[i].rx) == -1)
               return -1;
           }
           srv_Conns[i].flags = (srv_Conns[i].flags & ~(SRV_RXDONE | SRV_HELLO)) | SRV_LOBBY;
         } else if (srv_Conns[i].flags & SRV_LOBBY) {
-          if (srv_Conns[i].rx.type == 0x5f) {
+          if (srv_Conns[i].rx.type == CMMSG_LOBBY) {
             if (lb_ExLobbyServerCommand(&srv_Conns[i], &srv_Conns[i].rx) == -1)
               return -1;
             sprintf(buf, "status after lb_ExLobbyServerCommand: %i", srv_Conns[i].flags);
@@ -674,14 +674,14 @@ int srv_Receive(void) {
           srv_Conns[i].flags &= ~SRV_RXDONE;
           sprintf(buf, "leaving lobby branch: %i", srv_Conns[i].flags);
         } else if (srv_Conns[i].flags & SRV_LOADER) {
-          if (srv_Conns[i].rx.type == 8) {
+          if (srv_Conns[i].rx.type == CMMSG_LOAD_SIZE) {
             srv_Load.size = srv_Conns[i].rx.load.size;
             srv_Load.received = 0;
             memset(srv_Load.sendPos, 0xff, sizeof(srv_Load.sendPos));
             srv_Load.buf = mem_Alloc(srv_Conns[i].rx.load.size, "srv_LoadBuf");
-          } else if (srv_Conns[i].rx.type == 9) {
-            memcpy(srv_Load.buf + srv_Load.received, srv_Conns[i].rx.data, 0x80);
-            srv_Load.received += 0x80;
+          } else if (srv_Conns[i].rx.type == CMMSG_LOAD_BLOCK) {
+            memcpy(srv_Load.buf + srv_Load.received, srv_Conns[i].rx.data, CM_BLOCK);
+            srv_Load.received += CM_BLOCK;
           }
           if (srv_Load.received >= srv_Load.size)
             srv_Conns[i].flags &= ~SRV_LOADER;
@@ -689,7 +689,7 @@ int srv_Receive(void) {
         } else if (srv_Conns[i].flags & SRV_SENDGAME) {
           sprintf(buf2, "Unexpected Request from connection nr %i", i);
           srv_Conns[i].flags &= ~SRV_RXDONE;
-          m.type = 2;
+          m.type = CMMSG_REFUSED;
           if (srv_PushSend(&srv_Conns[i], &m) == -1)
             return -1;
         } else if (srv_Conns[i].flags & SRV_LOADING) {
@@ -712,7 +712,7 @@ int srv_Receive(void) {
     if (srv_RecvPacket(&srv_Surplus) == -1)
       break;
     if (srv_Surplus.flags & SRV_RXDONE) {
-      m.type = 2;
+      m.type = CMMSG_REFUSED;
       srv_PushSend(&srv_Surplus, &m);
       srv_Close(&srv_Surplus);
       break;
@@ -824,9 +824,9 @@ int srv_Exec(void) {
       next = m->next;
       ok = 1;
       if (grp == 0) {
-        if (m->type == 5)
+        if (m->type == CMMSG_GROUP_BEGIN)
           grp = m;
-      } else if (m->type == 6) {
+      } else if (m->type == CMMSG_GROUP_END) {
         if (cm_CheckGroup(grp) == 0)
           ok = 0;
         t = grp;
@@ -845,22 +845,22 @@ int srv_Exec(void) {
         t->prev = 0;
         t->next = srv_Conns[i].rxFree;
         srv_Conns[i].rxFree = t;
-        if (t->type < 0x6a) {
+        if (t->type < CMMSG_COUNT) {
           if (cm_Handlers[t->type](t, 0) == 0) {
-            if (t->type == 0x20 && t->data[0] == 0xe) {
+            if (t->type == CMMSG_SYS && t->data[0] == CMSYS_SYNC) {
               srv_Conns[t->sender].sync = *t;
             } else {
               if (srv_Conns[t->sender].flags & SRV_USED)
                 if (srv_PushSend(&srv_Conns[t->sender], t) == -1)
                   return -1;
-              t->idx = -1;
+              t->idx = CM_UNSEQUENCED;
               for (j = 0; j < 8; j++)
                 if (j != t->sender && (srv_Conns[j].flags & SRV_USED))
                   if (srv_PushSend(&srv_Conns[j], t) == -1)
                     return -1;
             }
           } else if (srv_Conns[t->sender].flags & SRV_USED) {
-            t->type = 2;
+            t->type = CMMSG_REFUSED;
             if (srv_PushSend(&srv_Conns[t->sender], t) == -1)
               return -1;
           }

@@ -1063,7 +1063,7 @@ int main_HostNetworkGame(void) {
         i++;
       } while (c != 0);
       memcpy(&cm_GameNet.info.game, &ls_stPathSave.net, sizeof(NETHDR));
-      cm_GameNet.flags = 0x3f;
+      cm_GameNet.flags = UDP_GAME_NEW;
       d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                      (float)(sv_ViewRectBottom - sv_ViewRectTop),
                      (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_fZNear,
@@ -1103,7 +1103,7 @@ int main_JoinNetworkGame(void) {
       memcpy(&cm_GameNet.info.game, &ls_stPathSave.net, sizeof(NETHDR));
       memset(&cm_JoinChar, 0, sizeof(CMJOIN));
       cm_JoinChar.char164 = hdr.char164;
-      cm_GameNet.flags = 0x7f;
+      cm_GameNet.flags = UDP_GAME_SAVED;
       cm_JoinChar.char09 = hdr.char09;
       strcpy(cm_JoinChar.text1, hdr.charText1);
       if (hdr.version >= 0x10054) {
@@ -1230,10 +1230,10 @@ int main_SearchNetworkGame(int saved) {
         list = d2_CreateRadioGroup(0);
         for (i = 0; i < n; i++) {
           ent[i][0] = -1;
-          if ((recs[i].flags == 0x3f && saved != 0) ||
-              (recs[i].flags == 0x7f && saved == 0))
+          if ((recs[i].flags == UDP_GAME_NEW && saved != 0) ||
+              (recs[i].flags == UDP_GAME_SAVED && saved == 0))
             continue;
-          if (recs[i].flags == 0x3f) {
+          if (recs[i].flags == UDP_GAME_NEW) {
             strcpy(name, recs[i].info.game.name);
           } else {
             sprintf(path, "Gamedata\\network\\%s.SAV", recs[i].info.game.save);
@@ -1270,7 +1270,7 @@ int main_SearchNetworkGame(int saved) {
           obj = d2_WinOpenPic(8, y, h, d2_LastWindow);
           ent[i][0] = obj;
           d2_Objs_ptr[obj].interactive = 1;
-          if (recs[i].flags == 0x3f &&
+          if (recs[i].flags == UDP_GAME_NEW &&
               recs[i].info.game.joined >= recs[i].info.game.players)
             d2_SetObjEnabled(obj, 0);
           d2_Objs_ptr[obj].style = 3;
@@ -1296,7 +1296,7 @@ int main_SearchNetworkGame(int saved) {
             sv_PopRequest = 1;
             ret = 1;
             memcpy(&cm_GameNet, &recs[sel], sizeof(cm_GameNet));
-            if (saved != 0 && recs[sel].flags == 0x7f) {
+            if (saved != 0 && recs[sel].flags == UDP_GAME_SAVED) {
               strcpy(ai_CityName, recs[sel].info.game.name);
               strcpy(main_NetSaveName_str, recs[sel].info.game.save);
               strcpy(ls_stPathSave.net.save, recs[sel].info.game.save);
@@ -3574,7 +3574,7 @@ void main_EndRound(void) {
   k = 0;
   sysmsg.clock0 = clk.year;
   sysmsg.tick = timeGetTime();
-  q = cm_SendExSysMessage(0, &sysmsg);
+  q = cm_SendExSysMessage(CMSYS_WEATHER, &sysmsg);
   while (cm_GetSlotState(q) == 0)
     sv_PumpNet();
   tb_SetFunctionOff(sv_UpdateClock, 1);
@@ -3685,7 +3685,7 @@ void main_EndRound(void) {
   cm_SendMoveGoodsUnchecked(-1, ai_Chars[ai_PlayerId].netId, ai_OwnPlayer,
                             -he_SumApEventCosts(ai_PlayerId));
   ai_PostRandomMessages(3, ai_Chars[ai_PlayerId].netId);
-  cm_SendExSysMessage(1, 0);
+  cm_SendExSysMessage(CMSYS_END_ROUND, 0);
   if ((ai_GameFlags & 4) != 0)
     sv_NetworkSyncWait(0x24087);
   d2_rRectDirty.right = sv_ViewRectRight;
@@ -4713,7 +4713,7 @@ void main_BeginPlayerRound(void) {
   }
   gm_UpdatePlayers();
   ord_AppendStatisticsRound();
-  if ((cm_NetFlags & 8) == 0 && net_Conn_rec.s != -1)
+  if ((cm_NetFlags & CM_NET_MASTER) == 0 && net_Conn_rec.s != -1)
     gm_EndDayIncomes(2);
   else {
     gv_SendCrimes();
@@ -4785,13 +4785,13 @@ void main_BeginPlayerRound(void) {
       ai_GameOver = 1;
     }
     if (main_GfxOn != 0 && ai_GameOver == 0) {
-      if ((cm_NetFlags & 8) == 0 && net_Conn_rec.s != -1)
+      if ((cm_NetFlags & CM_NET_MASTER) == 0 && net_Conn_rec.s != -1)
         hst_YearlyHistory(0);
       else
         hst_YearlyHistory(1);
     }
   }
-  if ((cm_NetFlags & 8) != 0 || net_Conn_rec.s == -1)
+  if ((cm_NetFlags & CM_NET_MASTER) != 0 || net_Conn_rec.s == -1)
     main_UpdateFigures();
   snd_AmbientOn = (unsigned char)sv;
 }
@@ -5082,7 +5082,7 @@ void main_GameLoop(int ctl) {
       /* a new single player game: the clock to 6:00, the start money of the players */
       clk.time.year = 0;
       gm_SetTime(&clk.time, 6, 0, 0);
-      w = cm_SendExSysMessage(3, &clk.time);
+      w = cm_SendExSysMessage(CMSYS_CLOCK, &clk.time);
       iv = cm_GetSlotState(w);
       while (iv == 0) {
         sv_PumpNet();
@@ -5167,7 +5167,7 @@ void main_GameLoop(int ctl) {
       if ((ai_GameFlags & 0x46) == 0) {
         clk.time = ai_Time_rec;
         gm_SetTime(&clk.time, 6, 0, 0);
-        w = cm_SendExSysMessage(3, &clk.time);
+        w = cm_SendExSysMessage(CMSYS_CLOCK, &clk.time);
         iv = cm_GetSlotState(w);
         while (iv == 0) {
           sv_PumpNet();
@@ -5180,7 +5180,7 @@ void main_GameLoop(int ctl) {
         init_AfterTownLoad();
         sv_RedrawScreen();
         if ((ai_GameFlags & 4) != 0) {
-          cm_SendExSysMessage(1, 0);
+          cm_SendExSysMessage(CMSYS_END_ROUND, 0);
           if ((ai_GameFlags & 4) != 0)
             sv_NetworkSyncWait(0x67fff);
         }
@@ -5188,7 +5188,7 @@ void main_GameLoop(int ctl) {
       if ((ai_GameFlags & 2) == 0) {
         cm_BeginSendGroup();
         if ((ai_GameFlags & 8) != 0 ||
-            (net_Conn_rec.s != -1 && (cm_NetFlags & 8) != 0)) {
+            (net_Conn_rec.s != -1 && (cm_NetFlags & CM_NET_MASTER) != 0)) {
           he_PostEvent3a();
           he_PostEvent3b();
           he_PostEventA6();
@@ -5232,7 +5232,7 @@ void main_GameLoop(int ctl) {
           memset(&m.save, 0, sizeof(m.save));
           m.save.slot = 0;
           strcpy(m.save.name, "AUTOSAVE");
-          w = cm_SendExSysMessage(0xf, &m.save);
+          w = cm_SendExSysMessage(CMSYS_SAVE_REQUEST, &m.save);
           iv = cm_GetSlotState(w);
           while (iv == 0) {
             sv_PumpNet();
@@ -5278,7 +5278,7 @@ void main_GameLoop(int ctl) {
         cm_SendTime(&night);
         tb_SetFunctionOff(sv_UpdateClock, 0);
       }
-      if ((cm_NetFlags & 8) != 0 || net_Conn_rec.s == -1) {
+      if ((cm_NetFlags & CM_NET_MASTER) != 0 || net_Conn_rec.s == -1) {
         /* the office elections: a party (kind 1) of every player (the host the kind 6 one) */
         if (amt_CheckOfficeColumns() != 0) {
           memset(&party, 0, sizeof(party));

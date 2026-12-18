@@ -811,6 +811,166 @@ typedef struct
   D3VECTOR pos; /* 0x04, its new position (ch_SetPos) */
 } CMPOSMSG;
 
+/* the message types (G17MSG.type, NETPKT.type): the index of cm_Handlers / cm_Checks, named after the handlers.
+   These constants are #defines, not enums: enum constants enter VC6's symbol table and change its register choices
+   in unrelated functions (ai.c, rt.c, tutchap.c ..), which breaks the byte match */
+#define CMMSG_NONE 0x00
+#define CMMSG_GROUP_OK 0x01  /* cm_CheckGroup marks a group whose checks all passed with it (both ends) */
+#define CMMSG_REFUSED 0x02  /* a message refused: a failed group, the server's answer to a rejected message */
+#define CMMSG_HELLO 0x03  /* G17HELLOMSG, the first message to the server and its answer */
+#define CMMSG_NETFLAGS 0x04  /* the server's CM_NET_* bits for cm_NetFlags (data[0]) */
+#define CMMSG_GROUP_BEGIN 0x05  /* the messages up to CMMSG_GROUP_END run together or not at all (cm_CheckGroup) */
+#define CMMSG_GROUP_END 0x06
+#define CMMSG_SPLIT 0x07  /* a further part of a split message (cm_QueueSplit, G17MSG.next7) */
+#define CMMSG_LOAD_SIZE 0x08  /* the save game's size; CM_BLOCK-byte CMMSG_LOAD_BLOCKs follow */
+#define CMMSG_LOAD_BLOCK 0x09
+#define CMMSG_CREATE_BUILDING 0x0a
+#define CMMSG_CREATE_CHARACTER 0x0b
+#define CMMSG_CREATE_NAMED_CHARACTER 0x0c
+#define CMMSG_TAKE_OVER_CHARACTER 0x0d
+#define CMMSG_DELETE_OBJECT 0x0e
+#define CMMSG_MOVE_GOODS 0x0f
+#define CMMSG_MOVE_GOODS_UNCHECKED 0x10
+#define CMMSG_SELL_OBJEKT 0x11
+#define CMMSG_MAKE_GOODS 0x12
+#define CMMSG_MOVE_OBJECT 0x13
+#define CMMSG_REMOVE_GOODS 0x14
+#define CMMSG_CREATE_OBJECT 0x15
+#define CMMSG_FIELD_DELTAS 0x16
+#define CMMSG_FIELD_VALUES 0x17
+#define CMMSG_MOOD_DELTAS 0x18
+#define CMMSG_SET_FIELD 0x19
+#define CMMSG_FLOAT_DELTA 0x1a
+#define CMMSG_RELATIONS 0x1b
+#define CMMSG_LONG_MESSAGE 0x1c
+#define CMMSG_SET_HE 0x1d
+#define CMMSG_TIME 0x1e  /* the server's game clock, one per game minute */
+#define CMMSG_GAME_OVER 0x1f
+#define CMMSG_SYS 0x20  /* G17SYSMSG, the system message: its kind is a CMSYS_* */
+#define CMMSG_KILL_CHARACTER 0x21
+#define CMMSG_ADD_STRAFTAT 0x22
+#define CMMSG_RETIRE_CRIME 0x23
+#define CMMSG_PROOF_EXECUTED 0x24
+#define CMMSG_DROP_EVIDENCE 0x25
+#define CMMSG_CUT_INFO 0x26
+#define CMMSG_NEW_PARTY 0x27
+#define CMMSG_ALLOC_CUTSCENE 0x28
+#define CMMSG_ADD_PARTY_MEMBER 0x29
+#define CMMSG_LEAVE_PARTY 0x2a
+#define CMMSG_REMOVE_OWNED 0x2b
+#define CMMSG_SET_PLANT 0x2c
+#define CMMSG_CREATE_SERMON 0x2d
+#define CMMSG_CHR_WALK_TO 0x2e
+#define CMMSG_CHR_WALK_TO_DUMMY 0x2f
+#define CMMSG_CHR_MOVE_TO_UNIVERSE 0x30
+#define CMMSG_CHR_STOP 0x31
+#define CMMSG_CHR_SET_POS 0x32
+#define CMMSG_CART_STATE 0x33
+#define CMMSG_PLACE_ON_STAGE 0x34
+#define CMMSG_CHR_GOTO_BUILDING 0x35
+#define CMMSG_CHR_USE_GATES 0x36
+#define CMMSG_CHR_ANIM 0x37
+#define CMMSG_OWNERSHIP 0x38
+#define CMMSG_SET_HOME 0x39
+#define CMMSG_GEB_UPGRADE 0x3a
+#define CMMSG_BUILDING_DESTROYED 0x3b
+#define CMMSG_HAND_OVER_CRIMES 0x3c
+#define CMMSG_HIRE 0x3d
+#define CMMSG_CHAR_MODEL 0x3e
+#define CMMSG_GOODS_RECORD 0x3f
+#define CMMSG_GOODS_DELTA 0x40
+#define CMMSG_LOAD_STATISTICS 0x41
+#define CMMSG_UPDATE_SMOKE 0x42
+#define CMMSG_SKILLS_CHANGED 0x43
+#define CMMSG_APPLICATION 0x44
+#define CMMSG_OFFICE_MESSAGE 0x45
+#define CMMSG_DECISION_VALUE 0x46
+#define CMMSG_CHANGE_PLAYER_HE 0x47
+#define CMMSG_SET_JOB 0x48
+#define CMMSG_SPAWN_CHARACTER 0x49
+#define CMMSG_FREE_OBJECT 0x4a
+#define CMMSG_CHAT 0x4b
+#define CMMSG_CREATE_GEB 0x4c
+#define CMMSG_CHAR_HALT 0x4d
+#define CMMSG_OBJ_CELL 0x4e
+#define CMMSG_WALK_PATH 0x4f
+#define CMMSG_CUT_ENTRY 0x50
+#define CMMSG_CUT_ENTRY_UPDATE 0x51
+#define CMMSG_DAMAGE 0x52
+#define CMMSG_DARK_CORNER 0x53
+#define CMMSG_TABLE_REQUEST 0x54
+#define CMMSG_FIGHT_COMMAND 0x55
+#define CMMSG_MESSAGE_RECORD 0x56
+#define CMMSG_CHR_DELETE 0x57
+#define CMMSG_CANCEL_PARTY 0x58
+#define CMMSG_CUTSCENE_READY 0x59
+#define CMMSG_MONEY_DELTA 0x5a
+#define CMMSG_HELD_ROUNDS 0x5b
+#define CMMSG_OFFICE_SWAP 0x5c
+#define CMMSG_ADD_SKILL 0x5d
+#define CMMSG_SPY_REPORT 0x5e
+#define CMMSG_LOBBY 0x5f  /* G17LOBBYMSG, its kind is a CMLOBBY_* */
+#define CMMSG_GRAVE_ORDER 0x60
+#define CMMSG_GRAVE_MOVE 0x61
+#define CMMSG_RAISE_DEAD 0x62
+#define CMMSG_CREATE_ALCHEMIST 0x63
+#define CMMSG_ALCHEMIST_ORDER 0x64
+#define CMMSG_MASTER_CHANGE 0x65
+#define CMMSG_EFFECT 0x66
+#define CMMSG_SHOTS 0x67
+#define CMMSG_SET_ROUTE 0x68
+#define CMMSG_CLEAR_ROUTE 0x69
+#define CMMSG_COUNT 0x6a  /* net.h's NET_TYPES */
+
+/* the kinds of the system message CMMSG_SYS (G17SYSMSG.kind, data[0]; cm_SendExSysMessage, cm_ExSysMessage) */
+#define CMSYS_WEATHER 0  /* the year and a seed: sets up the weather */
+#define CMSYS_END_ROUND 1  /* sent when a round's turn is done; no kind of the handler */
+#define CMSYS_DAY_END 2  /* the server's day end: arg[0] 1 makes the receiver CM_NET_MASTER, 0 CM_NET_NOT_MASTER */
+#define CMSYS_CLOCK 3  /* sets the game clock */
+#define CMSYS_BUILDING_SCENE 4  /* shows a building's scene */
+#define CMSYS_SEED 5  /* seeds the random numbers (hst_YearlyHistory) */
+#define CMSYS_NUM_PLAYERS 6  /* ai_NumPlayers */
+#define CMSYS_NET_PLAYER 7  /* ai_NetPlayer, the player index of the receiver (the server's, by connection) */
+#define CMSYS_MISSION_PARTNER 8  /* takes ai_MissionPartner */
+#define CMSYS_MISSION_MODE 9  /* ai_MissionMode and its seed */
+#define CMSYS_MISSION_END 10  /* ends the mission with ai_MissionPartner */
+#define CMSYS_REBUILD_HMAP 12  /* rebuilds the default scene's height map */
+#define CMSYS_BANNERS 13  /* colours the banners */
+#define CMSYS_SYNC 14  /* sv_NetworkSyncWait: the server holds each until every connection sent one */
+#define CMSYS_SAVE_REQUEST 15
+#define CMSYS_SAVE_ACK 16
+#define CMSYS_PARTY_NOTICE 17  /* a scene party's notice (CMCUTTYPEMSG) */
+#define CMSYS_SPEED 18  /* the game speed 0 .. 4 */
+#define CMSYS_PLAYER_LEFT 19  /* cm_LeftPlayerId */
+#define CMSYS_ELECTION 20  /* a pending election (hmt_SetPendingElection) */
+
+/* cm_NetFlags, this client's role in the network game: the server ORs them in with CMMSG_NETFLAGS, the day end
+   (CMSYS_DAY_END) swaps CM_NET_MASTER and CM_NET_NOT_MASTER */
+#define CM_NET_HOST 0x01  /* the host: it uploads the save game / city to the server (the server's SRV_LOADER) */
+#define CM_NET_JOINED 0x02 /* another player: it receives the game */
+#define CM_NET_STARTED 0x04 /* every side has the game: it starts */
+/* CM_NET_MASTER runs the shared simulation (day end incomes, events, history, elections) for everybody; the server
+   makes the host it at the start and its first connection at every day end */
+#define CM_NET_MASTER 0x08
+#define CM_NET_NOT_MASTER 0x10 /* set together with clearing CM_NET_MASTER */
+
+#define CM_SENDER_SERVER 0xff /* G17MSG.sender of a message the server makes */
+#define CM_UNSEQUENCED (-1)   /* G17MSG.idx / NETPKT.idx of a message outside the send ring (no sequence check) */
+#define CM_BLOCK 0x80         /* the bytes of a load block / split message part (G17MSG.data) */
+
+#define CM_HELLO_MAGIC 0xa03ef57c /* G17HELLOMSG.magic */
+#define CM_HELLO_HOST 1           /* G17HELLOMSG.value in the answer: the first connection (SRV_HOST) */
+#define CM_HELLO_JOINED 2         /* the others */
+
+/* the kinds of the lobby message CMMSG_LOBBY (G17LOBBYMSG.kind; cm_ExLobby, lb_ExLobbyServerCommand) */
+#define CMLOBBY_LIST 0  /* the ids of the players in the lobby */
+#define CMLOBBY_READY 1  /* a player's ready flag */
+#define CMLOBBY_JOIN 2  /* a player joins with its record */
+#define CMLOBBY_LEAVE 3  /* a player leaves (value 1: the host, the lobby closes) */
+#define CMLOBBY_CHANGED 4  /* a player's changed record */
+#define CMLOBBY_REQUEST 5  /* asks for a player's record */
+#define CMLOBBY_CHAT 6
+
 typedef struct
     G17MSG { /* 0x99 bytes, a game message (its head is net.h's NETPKT) */
   unsigned char type;  /* 0x00 */

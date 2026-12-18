@@ -212,7 +212,7 @@ int cm_LobbyAllReady(void) {
   int cnt, i;
   CMLOBBYPLAYER *q;
 
-  if (cm_GameNet.flags == 0x3f)
+  if (cm_GameNet.flags == UDP_GAME_NEW)
     n = cm_GameNet.info.game.players;
   else
     n = cm_GameNet.info.game.players;
@@ -261,8 +261,8 @@ int cm_LobbyRequestList(void) {
   G17MSG m;
 
   memset(m.data, 0, 0x80);
-  m.lobby.kind = 0;
-  m.type = 0x5f;
+  m.lobby.kind = CMLOBBY_LIST;
+  m.type = CMMSG_LOBBY;
   return cm_QueueSend(&m);
 }
 /* 0x4cd650, kind 1: this player's ready flag v; returns the send slot */
@@ -272,10 +272,10 @@ int cm_LobbySetReady(int v) {
   struct G17LOBBYSTATE s;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
+  m.type = CMMSG_LOBBY;
   s.id = cm_LobbyPlayerId;
   s.value = v;
-  m.lobby.kind = 1;
+  m.lobby.kind = CMLOBBY_READY;
   m.lobby.state = s;
   return cm_QueueSend(&m);
 }
@@ -285,8 +285,8 @@ int cm_LobbyLeave(void) {
   G17MSG m;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
-  m.lobby.kind = 3;
+  m.type = CMMSG_LOBBY;
+  m.lobby.kind = CMLOBBY_LEAVE;
   m.lobby.state.id = cm_LobbyPlayerId;
   return cm_QueueSend(&m);
 }
@@ -298,12 +298,12 @@ int cm_LobbySendChat(int to, char *text) {
   G17LOBBYCHAT t;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
+  m.type = CMMSG_LOBBY;
   t.from = cm_LobbyPlayerId;
   t.to = to;
   strncpy(t.text, text, 0x3f);
   t.text[0x3f] = 0;
-  m.lobby.kind = 6;
+  m.lobby.kind = CMLOBBY_CHAT;
   m.lobby.chat = t;
   return cm_QueueSend(&m);
 }
@@ -313,9 +313,9 @@ int cm_LobbyJoin(CMLOBBYPLAYER *p) {
   G17MSG m;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
+  m.type = CMMSG_LOBBY;
   p->id = cm_LobbyPlayerId;
-  m.lobby.kind = 2;
+  m.lobby.kind = CMLOBBY_JOIN;
   m.lobby.player = *p;
   return cm_QueueSend(&m);
 }
@@ -325,9 +325,9 @@ int cm_LobbyUpdatePlayer(CMLOBBYPLAYER *p) {
   G17MSG m;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
+  m.type = CMMSG_LOBBY;
   p->id = cm_LobbyPlayerId;
-  m.lobby.kind = 4;
+  m.lobby.kind = CMLOBBY_CHANGED;
   m.lobby.player = *p;
   return cm_QueueSend(&m);
 }
@@ -338,8 +338,8 @@ int cm_LobbyRequestPlayer(int id) {
   G17MSG m;
 
   memset(m.data, 0, 0x80);
-  m.type = 0x5f;
-  m.lobby.kind = 5;
+  m.type = CMMSG_LOBBY;
+  m.lobby.kind = CMLOBBY_REQUEST;
   m.lobby.player.id = id;
   return cm_QueueSend(&m);
 }
@@ -353,22 +353,22 @@ int cm_ExLobby(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 2;
   switch (m->lobby.kind) {
-  case 0:
+  case CMLOBBY_LIST:
     memcpy(cm_LobbyLst, m->lobby.list, sizeof(m->lobby.list));
     break;
-  case 1:
+  case CMLOBBY_READY:
     p = cm_LobbyRecord(m->lobby.state.id);
     if (p == 0)
       return -2;
     memcpy(p, &m->lobby.state, sizeof(m->lobby.state));
     break;
-  case 2:
+  case CMLOBBY_JOIN:
     p = cm_LobbyFreeRecord();
     if (p == 0)
       return -1;
     memcpy(p, &m->lobby.player, sizeof(CMLOBBYPLAYER));
     break;
-  case 3:
+  case CMLOBBY_LEAVE:
     p = cm_LobbyRecord(m->lobby.state.id);
     if (p == 0)
       return -2;
@@ -376,19 +376,19 @@ int cm_ExLobby(G17MSG *m, G17STAT *s) {
       cm_LobbyStateFlags.closed = 1;
     memset(p, 0, sizeof(CMLOBBYPLAYER));
     break;
-  case 4:
+  case CMLOBBY_CHANGED:
     p = cm_LobbyRecord(m->lobby.player.id);
     if (p == 0)
       return -2;
     memcpy(p, &m->lobby.player, sizeof(CMLOBBYPLAYER));
     break;
-  case 5:
+  case CMLOBBY_REQUEST:
     p = cm_LobbyRecord(m->lobby.player.id);
     if (p == 0)
       return -2;
     memcpy(p, &m->lobby.player, sizeof(CMLOBBYPLAYER));
     break;
-  case 6:
+  case CMLOBBY_CHAT:
     memcpy(&t, &m->lobby.chat, sizeof(t));
     cm_LobbyAddChat(t.from, t.to, t.text);
     break;

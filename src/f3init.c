@@ -2837,14 +2837,14 @@ int init_StartNetworkGame(char *name) {
     sv_PumpMessages();
     sv_PumpNet();
   } while (cm_NetFlags == 0);
-  if ((cm_NetFlags & 1) != 0) {
+  if ((cm_NetFlags & CM_NET_HOST) != 0) {
     if (*name == 0)
       sprintf(name, "%s/AUGSBURG.NET", main_CitiesDir);
     init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SEND]);
     if (ls_SendGame(name) == 0)
       return 1;
   }
-  flags = cm_NetFlags & 1;
+  flags = cm_NetFlags & CM_NET_HOST;
   init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_RECIEVE]);
   if (ls_ReceiveGame() == 0)
     return 2;
@@ -2868,9 +2868,9 @@ int init_StartNetworkGame(char *name) {
   s = util_Random(2);
   d2_ShowPicture((s != 1 ? 3 : 0) + 0x78e);
   d2_DrawAll();
-  if ((cm_NetFlags & 1) != 0) {
+  if ((cm_NetFlags & CM_NET_HOST) != 0) {
     args[0] = ai_NumPlayers;
-    cm_SendExSysMessage(6, args);
+    cm_SendExSysMessage(CMSYS_NUM_PLAYERS, args);
   }
   h = cm_SendMessage0c(0xffff, 0xffff, init_PlayerProfileData.status,
                        init_PlayerProfileData.job, init_PlayerProfileData.coat + 0x59a,
@@ -2893,12 +2893,12 @@ int init_StartNetworkGame(char *name) {
     r = cm_GetSlotState(h);
   }
   ch = (AICHAR *)cm_GetSlotValue(h);
-  if ((cm_NetFlags & 1) != 0) {
+  if ((cm_NetFlags & CM_NET_HOST) != 0) {
     ai_MissionMode = -1;
     args[0] = 0xffffffff;
     ai_nSeedMission = timeGetTime();
     args[1] = ai_nSeedMission;
-    cm_SendExSysMessage(9, args);
+    cm_SendExSysMessage(CMSYS_MISSION_MODE, args);
   }
   while (ai_MissionMode == -2) {
     sv_PumpMessages();
@@ -2915,7 +2915,7 @@ int init_StartNetworkGame(char *name) {
   else
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                      gm_PlayerFactor(2000, ai_OwnPlayer));
-  while ((cm_NetFlags & 4) == 0) {
+  while ((cm_NetFlags & CM_NET_STARTED) == 0) {
     sv_PumpMessages();
     sv_PumpNet();
   }
@@ -2963,20 +2963,20 @@ int init_JoinNetworkGame(int saveName) {
     sv_PumpMessages();
     sv_PumpNet();
   } while (cm_NetFlags == 0);
-  if ((cm_NetFlags & 1) != 0) {
+  if ((cm_NetFlags & CM_NET_HOST) != 0) {
     sprintf(b, "gamedata/network/%s.SRV", (char *)saveName);
     init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SEND]);
     r = ls_SendGame(b);
     if (r == 0)
       return 1;
-    if ((cm_NetFlags & 1) != 0) {
+    if ((cm_NetFlags & CM_NET_HOST) != 0) {
       int args[31];
 
       args[0] = ai_NumPlayers;
-      cm_SendExSysMessage(6, args);
+      cm_SendExSysMessage(CMSYS_NUM_PLAYERS, args);
     }
   }
-  while ((cm_NetFlags & 4) == 0) {
+  while ((cm_NetFlags & CM_NET_STARTED) == 0) {
     sv_PumpMessages();
     sv_PumpNet();
   }

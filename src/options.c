@@ -1239,7 +1239,7 @@ void ai_Quicksave(void) {
     memset(&rec, 0, sizeof(rec));
     rec.slot = 1;
     strcpy(rec.name, "QUICKSAVE");
-    msg = cm_SendExSysMessage(0xf, &rec);
+    msg = cm_SendExSysMessage(CMSYS_SAVE_REQUEST, &rec);
     r = cm_GetSlotState(msg);
     if (r == 0) {
       do {
@@ -1310,7 +1310,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
   memset(rec, 0, sizeof(rec));
   rec[0] = ai_Chars[ai_PlayerId].netId;
   rec[1] = hash;
-  cm_SendExSysMessage(0x10, rec);
+  cm_SendExSysMessage(CMSYS_SAVE_ACK, rec);
   if (ai_NumPlayers > 0) {
     do {
       n = 0;

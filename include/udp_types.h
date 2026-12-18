@@ -51,4 +51,8 @@ typedef struct
 
 #pragma pack(pop)
 
+/* UDPSERVER.flags */
+#define UDP_GAME_NEW 0x3f   /* a version 1 answer: a new game */
+#define UDP_GAME_SAVED 0x7f /* a version 4 answer: a saved game (info.game holds it) */
+
 #endif

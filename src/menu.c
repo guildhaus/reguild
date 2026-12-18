@@ -862,7 +862,7 @@ int ai_SaveNameWindow(int *image) {
               memset(&rec, 0, sizeof rec);
               rec.slot = i;
               strcpy(rec.name, slots[i].req.title);
-              cm_SendExSysMessage(0xf, &rec);
+              cm_SendExSysMessage(CMSYS_SAVE_REQUEST, &rec);
             }
             sv_PopRequest = 1;
           }

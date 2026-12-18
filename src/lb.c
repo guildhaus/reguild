@@ -11,7 +11,7 @@ int lb_ExPlayerList(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   memset(list, 0, sizeof(list));
@@ -28,15 +28,15 @@ int lb_ExPlayerReady(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   if (c->id != m->lobby.state.id) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   if ((unsigned int)m->lobby.state.value > 1) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   c->player.ready = m->lobby.state.value;
@@ -61,11 +61,11 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   int n, i;
 
   if (c->flags & SRV_GAME) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   if (!(c->flags & SRV_NEW)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   n = 0;
@@ -73,7 +73,7 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && !(srv_Conns[i].flags & SRV_NEW))
       n++;
   if (n >= srv_MaxConns) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     if (srv_PushSend(c, m) == -1)
       return -1;
     srv_Close(c);
@@ -122,7 +122,7 @@ int lb_ExPlayerHasLeft(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   c->flags |= SRV_CLOSING | SRV_NEW;
@@ -144,12 +144,12 @@ int lb_ExPlayerChanged(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   p = &m->lobby.player;
   if (c->id != p->id) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   for (i = 0; i < 8; i++)
@@ -173,7 +173,7 @@ int lb_ExPlayerRequest(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   p = &m->lobby.player;
@@ -182,7 +182,7 @@ int lb_ExPlayerRequest(SRVCLIENT *c, G17MSG *m) {
       memcpy(p, &srv_Conns[i].player, sizeof(CMLOBBYPLAYER));
       return srv_PushSend(c, m) == -1 ? -1 : 0;
     }
-  m->type = 2;
+  m->type = CMMSG_REFUSED;
   return srv_PushSend(c, m) == -1 ? -1 : 0;
 }
 /* server:0x100137a0, kind 6: a chat line to the connection of the id chat.to (and back to c when that is another
@@ -191,7 +191,7 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
   int i;
 
   if (c->flags & (SRV_NEW | SRV_GAME)) {
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   if (m->lobby.chat.to != 0) {
@@ -204,7 +204,7 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
             return -1;
         return 0;
       }
-    m->type = 2;
+    m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   for (i = 0; i < 8; i++)
@@ -220,19 +220,19 @@ int lb_ExLobbyServerCommand(SRVCLIENT *c, G17MSG *m) {
 
   sprintf(buf, "lb_ExLobbyServerCommand: %i", m->data[0]);
   switch (m->lobby.kind) {
-  case 0:
+  case CMLOBBY_LIST:
     return lb_ExPlayerList(c, m);
-  case 1:
+  case CMLOBBY_READY:
     return lb_ExPlayerReady(c, m);
-  case 2:
+  case CMLOBBY_JOIN:
     return lb_ExPlayerHasJoined(c, m);
-  case 3:
+  case CMLOBBY_LEAVE:
     return lb_ExPlayerHasLeft(c, m);
-  case 4:
+  case CMLOBBY_CHANGED:
     return lb_ExPlayerChanged(c, m);
-  case 5:
+  case CMLOBBY_REQUEST:
     return lb_ExPlayerRequest(c, m);
-  case 6:
+  case CMLOBBY_CHAT:
     return lb_ExChat(c, m);
   }
   return 1;

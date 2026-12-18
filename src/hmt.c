@@ -526,7 +526,7 @@ void hmt_SendElectionMessage(int v) {
   int msg[31];
 
   msg[0] = v;
-  cm_SendExSysMessage(0x14, msg);
+  cm_SendExSysMessage(CMSYS_ELECTION, msg);
 }
 /* 0x4ad3e0, the election score of candidate c for the office of obj: relation to obj's holder (0x50c550, * 0.01,
    twice if `twice`), (age byte + 1) * 0.1 * 2, and the two titles (0x166 / 0x167) weighted against title 0x1b */

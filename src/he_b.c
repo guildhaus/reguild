@@ -1907,7 +1907,7 @@ void he_RunConstruction(AIJOB *e) {
         he_ShowConstruction(e);
       if (c->constructStage == 2 && (e->opts & 2)) {
         memset(u.msg, 0, sizeof(u.msg));
-        cm_SendExSysMessage(0xc, u.msg);
+        cm_SendExSysMessage(CMSYS_REBUILD_HMAP, u.msg);
       }
     }
     if (c->constructStage > c->constructStages) {
@@ -1997,7 +1997,7 @@ void he_RunConstruction(AIJOB *e) {
           }
         }
         memset(u.msg, 0, sizeof(u.msg));
-        cm_SendExSysMessage(0xc, u.msg);
+        cm_SendExSysMessage(CMSYS_REBUILD_HMAP, u.msg);
       }
       if (bld->type >= 4 && bld->type <= 7) {
         home = ai_Chars[bld->owner].bld2;
@@ -2026,7 +2026,7 @@ void he_RunConstruction(AIJOB *e) {
     if ((e->opts & 2) && bld != 0) {
       cm_SendBuildingDestroyed(bld->id);
       memset(u.msg, 0, sizeof(u.msg));
-      cm_SendExSysMessage(0xc, u.msg);
+      cm_SendExSysMessage(CMSYS_REBUILD_HMAP, u.msg);
     }
     d3if_SelectScene(scene, 1);
     he_FreeEvent(e);
@@ -2086,7 +2086,7 @@ void he_RunMissionCheck(AIJOB *e) {
     if (ai_Missions[i].fulfilled == 1 && ai_Time_rec.hour < 0x16 &&
         ai_MissionPartner == -1) {
       msg[0] = ai_Missions[i].owner;
-      m->missionCheckSlot = cm_SendExSysMessage(8, msg);
+      m->missionCheckSlot = cm_SendExSysMessage(CMSYS_MISSION_PARTNER, msg);
       e->stage = 2;
       return;
     }

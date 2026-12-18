@@ -276,16 +276,16 @@ int net_Recv(void) {
     goto ret1;
   if (net_Conn_rec.rx == NULL)
     return 0;
-  if (net_Conn_rec.rxlen < 3) {
+  if (net_Conn_rec.rxlen < NET_HEADLEN) {
     n = recv(net_Conn_rec.s, (char *)net_Conn_rec.rx + net_Conn_rec.rxlen,
-             3 - net_Conn_rec.rxlen, 0);
+             NET_HEADLEN - net_Conn_rec.rxlen, 0);
     if (n == 0)
       goto lost;
     if (n == SOCKET_ERROR)
       goto error;
     net_RecvBytes += n;
     net_Conn_rec.rxlen += n;
-    if (net_Conn_rec.rxlen < 3)
+    if (net_Conn_rec.rxlen < NET_HEADLEN)
       return 0;
   }
   n = recv(net_Conn_rec.s, (char *)net_Conn_rec.rx + net_Conn_rec.rxlen,
@@ -310,14 +310,14 @@ int net_Recv(void) {
   if (net_Conn_rec.rxlen != net_Conn_rec.rx->len)
     return 0;
   cmd = net_Conn_rec.rx;
-  if (net_Conn_rec.rx->idx != -1) {
+  if (net_Conn_rec.rx->idx != CM_UNSEQUENCED) {
     if (net_Conn_rec.rx->seq != net_SequenceVar + 1) {
       if (net_Conn_rec.rx->seq == cm_LastSyncCount)
         sprintf(buf,
                 "nt_Recv(): Received a Command with Count == cm_LastSyncCount, "
                 "cmd->Count is %li, LastRequCnt is %li",
                 cmd->seq, cm_LastSyncCount);
-      else if (net_Conn_rec.rx->type == ' ' && net_Conn_rec.rx->cmd == 14)
+      else if (net_Conn_rec.rx->type == CMMSG_SYS && net_Conn_rec.rx->cmd == CMSYS_SYNC)
         sprintf(
             buf,
             "nt_Recv(): Received Sync, cmd->Count is %li, LastRequCnt is %li",

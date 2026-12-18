@@ -104,85 +104,85 @@ int cm_MessageSize(G17MSG *m) {
   int i;
 
   switch (m->type) {
-  case 3:
+  case CMMSG_HELLO:
     return 0x1c;
-  case 0x13:
+  case CMMSG_MOVE_OBJECT:
     return 0x1c;
-  case 0x1a:
+  case CMMSG_FLOAT_DELTA:
     return 0x1c;
-  case 0x25:
+  case CMMSG_DROP_EVIDENCE:
     return 0x1c;
-  case 0x2b:
+  case CMMSG_REMOVE_OWNED:
     return 0x1c;
-  case 0x34:
+  case CMMSG_PLACE_ON_STAGE:
     return 0x1c;
-  case 0x36:
+  case CMMSG_CHR_USE_GATES:
     return 0x1c;
-  case 0x38:
+  case CMMSG_OWNERSHIP:
     return 0x1c;
-  case 0x47:
+  case CMMSG_CHANGE_PLAYER_HE:
     return 0x1c;
-  case 0x52:
+  case CMMSG_DAMAGE:
     return 0x1c;
-  case 0x54:
+  case CMMSG_TABLE_REQUEST:
     return 0x1c;
-  case 0x5b:
+  case CMMSG_HELD_ROUNDS:
     return 0x1c;
-  case 0x5d:
+  case CMMSG_ADD_SKILL:
     return 0x1c;
-  case 4:
+  case CMMSG_NETFLAGS:
     return 0x11;
-  case 8:
+  case CMMSG_LOAD_SIZE:
     return 0x14;
-  case 0x1c:
+  case CMMSG_LONG_MESSAGE:
     return 0x14;
-  case 0x28:
+  case CMMSG_ALLOC_CUTSCENE:
     return 0x14;
-  case 0x31:
+  case CMMSG_CHR_STOP:
     return 0x14;
-  case 0x3b:
+  case CMMSG_BUILDING_DESTROYED:
     return 0x14;
-  case 0x42:
+  case CMMSG_UPDATE_SMOKE:
     return 0x14;
-  case 0x43:
+  case CMMSG_SKILLS_CHANGED:
     return 0x14;
-  case 0x4a:
+  case CMMSG_FREE_OBJECT:
     return 0x14;
-  case 0x4d:
+  case CMMSG_CHAR_HALT:
     return 0x14;
-  case 0x57:
+  case CMMSG_CHR_DELETE:
     return 0x14;
-  case 0x58:
+  case CMMSG_CANCEL_PARTY:
     return 0x14;
-  case 0x69:
+  case CMMSG_CLEAR_ROUTE:
     return 0x14;
-  case 10:
+  case CMMSG_CREATE_BUILDING:
     return 0x50;
-  case 0xb:
+  case CMMSG_CREATE_CHARACTER:
     return 0x2a;
-  case 0xc:
+  case CMMSG_CREATE_NAMED_CHARACTER:
     return 0x49;
-  case 0xf:
+  case CMMSG_MOVE_GOODS:
     return 0x21;
-  case 0x2c:
+  case CMMSG_SET_PLANT:
     return 0x21;
-  case 0x11:
+  case CMMSG_SELL_OBJEKT:
     return 0x27;
-  case 0x3d:
+  case CMMSG_HIRE:
     return 0x27;
-  case 0x12:
+  case CMMSG_MAKE_GOODS:
     return 0x1e;
-  case 0x1e:
+  case CMMSG_TIME:
     return 0x1e;
-  case 0x14:
+  case CMMSG_REMOVE_GOODS:
     return 0x16;
-  case 0x15:
+  case CMMSG_CREATE_OBJECT:
     return 0x39;
-  case 0x16:
-  case 0x17:
+  case CMMSG_FIELD_DELTAS:
+  case CMMSG_FIELD_VALUES:
     /* @original 0x16 (deltas) and 0x17 (values) set up their head each on its own; the two arms compile
        alike and VC6 merged them, leaving a dead cmp dl,0x16 */
-    if (m->type == 0x16) {
+    if (m->type == CMMSG_FIELD_DELTAS) {
       n = 0x15;
       p = m->fields.buf;
     } else {
@@ -195,113 +195,113 @@ int cm_MessageSize(G17MSG *m) {
       p += k;
     }
     return n;
-  case 0x18:
+  case CMMSG_MOOD_DELTAS:
     return m->data[4] * 5 + 0x15;
-  case 0x19:
+  case CMMSG_SET_FIELD:
     return 0x24;
-  case 0x53:
+  case CMMSG_DARK_CORNER:
     return 0x24;
-  case 0x1d:
+  case CMMSG_SET_HE:
     return 0x5f;
-  case 0x20:
-    return m->data[0] != 0x0e ? 0x8d : 0x11;
-  case 0x22:
+  case CMMSG_SYS:
+    return m->data[0] != CMSYS_SYNC ? 0x8d : 0x11;
+  case CMMSG_ADD_STRAFTAT:
     return 0x3d;
-  case 0xd:
+  case CMMSG_TAKE_OVER_CHARACTER:
     return 0x18;
-  case 0x21:
+  case CMMSG_KILL_CHARACTER:
     return 0x18;
-  case 0x23:
+  case CMMSG_RETIRE_CRIME:
     return 0x18;
-  case 0x24:
+  case CMMSG_PROOF_EXECUTED:
     return 0x18;
-  case 0x26:
+  case CMMSG_CUT_INFO:
     return 0x18;
-  case 0x27:
+  case CMMSG_NEW_PARTY:
     return 0x18;
-  case 0x29:
+  case CMMSG_ADD_PARTY_MEMBER:
     return 0x18;
-  case 0x2a:
+  case CMMSG_LEAVE_PARTY:
     return 0x18;
-  case 0x33:
+  case CMMSG_CART_STATE:
     return 0x18;
-  case 0x39:
+  case CMMSG_SET_HOME:
     return 0x18;
-  case 0x3a:
+  case CMMSG_GEB_UPGRADE:
     return 0x18;
-  case 0x5a:
+  case CMMSG_MONEY_DELTA:
     return 0x18;
-  case 0x66:
+  case CMMSG_EFFECT:
     return 0x18;
-  case 0x68:
+  case CMMSG_SET_ROUTE:
     return 0x18;
-  case 0x2d:
+  case CMMSG_CREATE_SERMON:
     return 0x1f;
-  case 0x45:
+  case CMMSG_OFFICE_MESSAGE:
     return 0x1f;
-  case 0x2e:
+  case CMMSG_CHR_WALK_TO:
     return 0x20;
-  case 0x3c:
+  case CMMSG_HAND_OVER_CRIMES:
     return 0x20;
-  case 0x2f:
+  case CMMSG_CHR_WALK_TO_DUMMY:
     return 0x3c;
-  case 0x30:
+  case CMMSG_CHR_MOVE_TO_UNIVERSE:
     return 0x3c;
-  case 0x32:
+  case CMMSG_CHR_SET_POS:
     return 0x30;
-  case 0x35:
+  case CMMSG_CHR_GOTO_BUILDING:
     return 0x5d;
-  case 0x37:
+  case CMMSG_CHR_ANIM:
     return 0x45;
-  case 0x3e:
+  case CMMSG_CHAR_MODEL:
     return 0x34;
-  case 0x4f:
+  case CMMSG_WALK_PATH:
     return 0x34;
-  case 0x5e:
+  case CMMSG_SPY_REPORT:
     return 0x34;
-  case 99:
+  case CMMSG_CREATE_ALCHEMIST:
     return 0x34;
-  case 0x40:
+  case CMMSG_GOODS_DELTA:
     return 0x2f;
-  case 0x60:
+  case CMMSG_GRAVE_ORDER:
     return 0x2f;
-  case 0x41:
+  case CMMSG_LOAD_STATISTICS:
     return 0x4a;
-  case 0x44:
+  case CMMSG_APPLICATION:
     return 0x17;
-  case 0x46:
+  case CMMSG_DECISION_VALUE:
     return 0x19;
-  case 0x48:
+  case CMMSG_SET_JOB:
     return 0x15;
-  case 0x49:
+  case CMMSG_SPAWN_CHARACTER:
     return 0x36;
-  case 0x4b:
+  case CMMSG_CHAT:
     return 0x90;
-  case 0x67:
+  case CMMSG_SHOTS:
     return 0x90;
-  case 0x4c:
+  case CMMSG_CREATE_GEB:
     return 0x35;
-  case 0x4e:
+  case CMMSG_OBJ_CELL:
     return 0x40;
-  case 0x50:
+  case CMMSG_CUT_ENTRY:
     return 0x44;
-  case 0x51:
+  case CMMSG_CUT_ENTRY_UPDATE:
     return 0x44;
-  case 0x55:
+  case CMMSG_FIGHT_COMMAND:
     return 0x61;
-  case 0x56:
+  case CMMSG_MESSAGE_RECORD:
     return 0x38;
-  case 0x5c:
+  case CMMSG_OFFICE_SWAP:
     return 0x1a;
-  case 0x61:
+  case CMMSG_GRAVE_MOVE:
     return 0x29;
-  case 0x62:
+  case CMMSG_RAISE_DEAD:
     return 0x29;
-  case 0x1b:
+  case CMMSG_RELATIONS:
     return 0x28;
-  case 100:
+  case CMMSG_ALCHEMIST_ORDER:
     return 0x28;
-  case 0x5f:
+  case CMMSG_LOBBY:
     return 0x80;
   }
   return 0x91;
@@ -315,7 +315,7 @@ void ai_InitStates(void) {
 
   cm_LeftPlayerId = -1;
   for (i = 0; i < 0x2000; i++) {
-    cm_RxPoolArr[i].type = 0;
+    cm_RxPoolArr[i].type = CMMSG_NONE;
     if (i == 0)
       cm_RxPoolArr[i].prev = 0;
     else
@@ -327,7 +327,7 @@ void ai_InitStates(void) {
   }
   cm_FreeRecv = cm_RxPoolArr;
   cm_FifoRecv = 0;
-  cm_RecvMsg.type = 0;
+  cm_RecvMsg.type = CMMSG_NONE;
   cm_TailSeqNo = 0;
   cm_SendFifo_ptr = 0;
   for (i = 0; i < 0x8000; i++) {
@@ -347,7 +347,7 @@ void ai_ResetMessages(void) {
   int i;
 
   for (i = 0; i < 0x2000; i++) {
-    cm_RxPoolArr[i].type = 0;
+    cm_RxPoolArr[i].type = CMMSG_NONE;
     if (i == 0)
       cm_RxPoolArr[i].prev = 0;
     else
@@ -359,7 +359,7 @@ void ai_ResetMessages(void) {
   }
   cm_FreeRecv = cm_RxPoolArr;
   cm_FifoRecv = 0;
-  cm_RecvMsg.type = 0;
+  cm_RecvMsg.type = CMMSG_NONE;
   cm_TailSeqNo = 0;
   cm_SendFifo_ptr = 0;
   for (i = 0; i < 0x8000; i++) {
@@ -372,8 +372,8 @@ void ai_ResetMessages(void) {
 void cm_SendHello(void) {
   G17MSG m;
 
-  m.type = 3;
-  m.hello.magic = 0xa03ef57c;
+  m.type = CMMSG_HELLO;
+  m.hello.magic = CM_HELLO_MAGIC;
   m.hello.lobbyId = 0;
   cm_QueueSend(&m);
 }
@@ -382,10 +382,10 @@ void cm_SendHello(void) {
 int cm_WaitHello(void) {
   G17MSG *m;
 
-  m = cm_WaitMessage(3, 0x165);
+  m = cm_WaitMessage(CMMSG_HELLO, 0x165);
   if (m == 0)
     return 1;
-  if (m->hello.magic != 0xa03ef57c)
+  if (m->hello.magic != CM_HELLO_MAGIC)
     return 1;
   cm_LobbyStart(m->hello.lobbyId, m->hello.value);
   cm_FreeReceived(m);
@@ -435,13 +435,13 @@ int cm_QueueSplit(void) {
     return 0;
   last = 0;
   first = cm_TailSeqNo + 1;
-  for (off = 0; off < cm_SplitLenMsg; off += 0x80) {
+  for (off = 0; off < cm_SplitLenMsg; off += CM_BLOCK) {
     cm_TailSeqNo++;
     i = cm_TailSeqNo & 0x7fff;
     m = &cm_SendRing[i];
-    m->type = 7;
+    m->type = CMMSG_SPLIT;
     m->size = cm_MessageSize(m);
-    memcpy(m->data, (unsigned char *)&cm_SplitMsg + off, 0x80);
+    memcpy(m->data, (unsigned char *)&cm_SplitMsg + off, CM_BLOCK);
     m->sender = 0;
     m->idx = i;
     m->seq = cm_TailSeqNo;
@@ -473,11 +473,11 @@ int cm_SplitComplete(G17MSG *m) {
   G17MSG *r, *p, *q;
   int n;
 
-  if (m->type == 7 || m->next7 == 0)
+  if (m->type == CMMSG_SPLIT || m->next7 == 0)
     return 1;
   for (r = cm_FifoRecv; r != 0; r = r->next) {
     if (r->sender == m->sender && r->seq == m->next7) {
-      for (n = 0x7e, p = r; n < r->splitLen; n += 0x80) {
+      for (n = 0x7e, p = r; n < r->splitLen; n += CM_BLOCK) {
         for (q = cm_FifoRecv; q != 0; q = q->next)
           if (q->sender == p->sender && q->seq == p->next7)
             break;
@@ -508,7 +508,7 @@ unsigned int cm_JoinSplit(G17MSG *m) {
   cm_LongMsgLenVar = r->splitLen;
   memcpy(cm_LongMessage_arr, r->data + 2, 0x7e);
   r->type = 0;
-  for (n = 0x7e, p = r; n < (int)cm_LongMsgLenVar; n += 0x80) {
+  for (n = 0x7e, p = r; n < (int)cm_LongMsgLenVar; n += CM_BLOCK) {
     for (r = cm_FifoRecv; r != 0; r = r->next)
       if (r->sender == p->sender && r->seq == p->next7)
         break;
@@ -516,8 +516,8 @@ unsigned int cm_JoinSplit(G17MSG *m) {
       return 0;
     p->next7 = 0;
     p = r;
-    memcpy(cm_LongMessage_arr + n, p->data, 0x80);
-    p->type = 0;
+    memcpy(cm_LongMessage_arr + n, p->data, CM_BLOCK);
+    p->type = CMMSG_NONE;
   }
   r->next7 = 0;
   return cm_LongMsgLenVar;
@@ -545,7 +545,7 @@ int cm_QueueSend(G17MSG *src) {
   m->idx = i;
   m->seq = cm_TailSeqNo;
   m->next7 = 0;
-  if (src->type == 0x20 && src->data[0] == 0x0e)
+  if (src->type == CMMSG_SYS && src->data[0] == CMSYS_SYNC)
     cm_LastSyncCount = m->seq;
   cm_TxStates_tbl[i].state = 0;
   cm_TxStates_tbl[i].idx = i;
@@ -798,7 +798,7 @@ void cm_SetSpeedLevel(unsigned int v) {
     v = 4;
   if (v != cm_SpeedLevel) {
     buf[0] = v;
-    cm_SendExSysMessage(0x12, buf);
+    cm_SendExSysMessage(CMSYS_SPEED, buf);
   }
 }
 /* 0x4c3f20, raises cm_SpeedLevel */
@@ -808,7 +808,7 @@ void cm_RaiseSpeedLevel(void) {
 
   if (cm_SpeedLevel < 4) {
     buf[0] = cm_SpeedLevel + 1;
-    cm_SendExSysMessage(0x12, buf);
+    cm_SendExSysMessage(CMSYS_SPEED, buf);
   }
 }
 /* 0x4c3f50, lowers cm_SpeedLevel */
@@ -818,7 +818,7 @@ void cm_LowerSpeedLevel(void) {
 
   if (cm_SpeedLevel > 0) {
     buf[0] = cm_SpeedLevel - 1;
-    cm_SendExSysMessage(0x12, buf);
+    cm_SendExSysMessage(CMSYS_SPEED, buf);
   }
 }
 /* 0x4c3f80, returns the speed level cm_SpeedLevel (unsigned: he_MoveReaper converts it as one) */
@@ -830,7 +830,7 @@ int cm_SendPlayerId(void) {
   int buf[31];
 
   buf[0] = ai_Chars[ai_PlayerId].netId;
-  cm_SendExSysMessage(0x13, buf);
+  cm_SendExSysMessage(CMSYS_PLAYER_LEFT, buf);
 }
 /* 0x4c3fd0, receives the waiting messages into the receive list; 1: no free record */
 
@@ -918,7 +918,7 @@ int cm_ExecCommands(void) {
   if (net_Conn_rec.closed != 0) {
     while (cm_FifoRecv != 0) {
       m = cm_FifoRecv;
-      if (m->idx != -1) {
+      if (m->idx != CM_UNSEQUENCED) {
         s = &cm_TxStates_tbl[m->idx & 0x7fff];
         s->state = 2;
         s->kind = 0;
@@ -939,9 +939,9 @@ int cm_ExecCommands(void) {
     next = m->next;
     ok = 1;
     if (grp == 0) {
-      if (m->type == 5)
+      if (m->type == CMMSG_GROUP_BEGIN)
         grp = m;
-    } else if (m->type == 6) {
+    } else if (m->type == CMMSG_GROUP_END) {
       if (cm_CheckGroup(grp) == 0)
         ok = 0;
       t = grp;
@@ -950,7 +950,7 @@ int cm_ExecCommands(void) {
     }
     if (grp != 0)
       ok = 0;
-    if (t->type != 7 && cm_SplitComplete(t) != 0 && ok) {
+    if (t->type != CMMSG_SPLIT && cm_SplitComplete(t) != 0 && ok) {
       if (t == cm_FifoRecv) {
         cm_FifoRecv = next;
       } else {
@@ -962,8 +962,8 @@ int cm_ExecCommands(void) {
       t->next = cm_FreeRecv;
       cm_FreeRecv = t;
       cm_JoinSplit(t);
-      if (t->type < 0x6a) {
-        if (t->idx == -1) {
+      if (t->type < CMMSG_COUNT) {
+        if (t->idx == CM_UNSEQUENCED) {
           s = 0;
         } else {
           s = &cm_TxStates_tbl[t->idx & 0x7fff];
@@ -977,7 +977,7 @@ int cm_ExecCommands(void) {
                       "cm_ExecCommand(): Received a Command with Count == "
                       "cm_LastSyncCount, cmd->Count is %li, LastRequCnt is %li",
                       t->seq, cm_LastReqCount);
-            } else if (t->type == 0x20 && t->data[0] == 0x0e) {
+            } else if (t->type == CMMSG_SYS && t->data[0] == CMSYS_SYNC) {
               char buf[0x100];
               sprintf(buf,
                       "cm_ExecCommand(): Received Sync, cmd->Count is %li, "
@@ -1009,21 +1009,21 @@ int cm_CheckGroup(G17MSG *grp) {
 
   ok = 1;
   p = grp->next;
-  while (ok && p->type != 6) {
+  while (ok && p->type != CMMSG_GROUP_END) {
     if (cm_Checks[p->type](p) != 0)
       ok = 0;
     p = p->next;
   }
   if (ok) {
-    grp->type = 1;
-    for (p = grp; p->type != 6; p = p->next)
+    grp->type = CMMSG_GROUP_OK;
+    for (p = grp; p->type != CMMSG_GROUP_END; p = p->next)
       ;
-    p->type = 1;
+    p->type = CMMSG_GROUP_OK;
     return 1;
   }
-  for (p = grp; p->type != 6; p = p->next)
-    p->type = 2;
-  p->type = 2;
+  for (p = grp; p->type != CMMSG_GROUP_END; p = p->next)
+    p->type = CMMSG_REFUSED;
+  p->type = CMMSG_REFUSED;
   return 1;
 }
 /* 0x4c4450, resolves the ids -2 / -3 / -4 (the last character, building and object a message created) */
@@ -1055,7 +1055,7 @@ int cm_SetLongMsg(unsigned short len, void *p) {
 void cm_SendLoadSize(int v) {
   G17MSG m;
 
-  m.type = 8;
+  m.type = CMMSG_LOAD_SIZE;
   m.load.size = v;
   cm_QueueSend(&m);
 }
@@ -1065,8 +1065,8 @@ void cm_SendLoadSize(int v) {
 int cm_SendLoadBlock(void *p) {
   G17MSG m;
 
-  m.type = 9;
-  memcpy(m.data, p, 0x80);
+  m.type = CMMSG_LOAD_BLOCK;
+  memcpy(m.data, p, CM_BLOCK);
   return cm_QueueSend(&m);
 }
 /* 0x4c4540, message 5: starts a group */
@@ -1074,7 +1074,7 @@ int cm_SendLoadBlock(void *p) {
 void cm_BeginGroup(const char *s) {
   G17MSG m;
 
-  m.type = 5;
+  m.type = CMMSG_GROUP_BEGIN;
   strncpy((char *)m.data, s, 0x80);
   cm_QueueSend(&m);
 }
@@ -1083,7 +1083,7 @@ void cm_BeginGroup(const char *s) {
 int cm_EndGroup(const char *s) {
   G17MSG m;
 
-  m.type = 6;
+  m.type = CMMSG_GROUP_END;
   strncpy((char *)m.data, s, 0x80);
   return cm_QueueSend(&m);
 }
@@ -1092,7 +1092,7 @@ int cm_EndGroup(const char *s) {
 int cm_SendMessage10(unsigned char n, int b, void *p, short d) {
   G17MSG m;
 
-  m.type = 10;
+  m.type = CMMSG_CREATE_BUILDING;
   if (n == 0)
     return -1;
   m.build.kind = n;
@@ -1114,7 +1114,7 @@ int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
                            unsigned char h) {
   G17MSG m;
 
-  m.type = 0xb;
+  m.type = CMMSG_CREATE_CHARACTER;
   m.chr.type = a;
   m.chr.parent1 = b;
   m.chr.parent2 = c;
@@ -1132,7 +1132,7 @@ int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
                      const char *s2) {
   G17MSG m;
 
-  m.type = 0xc;
+  m.type = CMMSG_CREATE_NAMED_CHARACTER;
   m.named.parent1 = a;
   m.named.parent2 = b;
   m.named.age = c;
@@ -1149,7 +1149,7 @@ int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
 void cm_SendTakeOverCharacter(int a, int b) {
   G17MSG m;
 
-  m.type = 0xd;
+  m.type = CMMSG_TAKE_OVER_CHARACTER;
   m.takeover.taker = a;
   m.takeover.taken = b;
   cm_QueueSend(&m);
@@ -1160,7 +1160,7 @@ void cm_SendTakeOverCharacter(int a, int b) {
 void cm_SendDeleteObject(int id) {
   G17MSG m;
 
-  m.type = 0xe;
+  m.type = CMMSG_DELETE_OBJECT;
   m.del.objectId = (unsigned short)id;
   cm_QueueSend(&m);
 }
@@ -1171,7 +1171,7 @@ int cm_SendMoveGoods(int a, int b, unsigned char c, int d) {
 
   m.moveGoods.from = a;
   m.moveGoods.to = b;
-  m.type = 0xf;
+  m.type = CMMSG_MOVE_GOODS;
   m.moveGoods.player = c;
   m.moveGoods.amount = d;
   return cm_QueueSend(&m);
@@ -1183,7 +1183,7 @@ int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c, int d) {
 
   m.moveGoods.from = a;
   m.moveGoods.to = b;
-  m.type = 0x10;
+  m.type = CMMSG_MOVE_GOODS_UNCHECKED;
   m.moveGoods.player = c;
   m.moveGoods.amount = d;
   return cm_QueueSend(&m);
@@ -1193,7 +1193,7 @@ int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c, int d) {
 int cm_SendExSellObject(int a, int b, int c, int d, unsigned char e, int f) {
   G17MSG m;
 
-  m.type = 0x11;
+  m.type = CMMSG_SELL_OBJEKT;
   m.sell.buyer = a;
   m.sell.seller = b;
   m.sell.item = c;
@@ -1208,7 +1208,7 @@ int cm_SendMakeGoods(int a, int b, int c) {
   G17MSG m;
 
   m.make.objId = a;
-  m.type = 0x12;
+  m.type = CMMSG_MAKE_GOODS;
   m.make.item = b;
   m.make.runs = c;
   return cm_QueueSend(&m);
@@ -1219,7 +1219,7 @@ int cm_SendCartRoute(int a, int b, int c) {
   G17MSG m;
 
   m.move.to = a;
-  m.type = 0x13;
+  m.type = CMMSG_MOVE_OBJECT;
   m.move.from = b;
   m.move.objId = c;
   return cm_QueueSend(&m);
@@ -1229,7 +1229,7 @@ int cm_SendCartRoute(int a, int b, int c) {
 void cm_SendRemoveGoods(int a, int b) {
   G17MSG m;
 
-  m.type = 0x14;
+  m.type = CMMSG_REMOVE_GOODS;
   m.removeGoods.objId = a;
   m.removeGoods.item = b;
   cm_QueueSend(&m);
@@ -1239,7 +1239,7 @@ void cm_SendRemoveGoods(int a, int b) {
 int cm_SendFieldDeltas(void) {
   G17MSG m;
 
-  m.type = 0x16;
+  m.type = CMMSG_FIELD_DELTAS;
   memcpy(m.data, &cm_stFieldBlock, sizeof(G17FIELDS));
   return cm_QueueSend(&m);
 }
@@ -1248,7 +1248,7 @@ int cm_SendFieldDeltas(void) {
 int cm_SendFieldValues(void) {
   G17MSG m;
 
-  m.type = 0x17;
+  m.type = CMMSG_FIELD_VALUES;
   memcpy(m.data, &cm_stFieldBlock, sizeof(G17FIELDS));
   return cm_QueueSend(&m);
 }
@@ -1257,7 +1257,7 @@ int cm_SendFieldValues(void) {
 void ai_SendNeedBlock(void) {
   G17MSG m;
 
-  m.type = 0x18;
+  m.type = CMMSG_MOOD_DELTAS;
   memcpy(m.data, &ai_NeedBlock, sizeof(G17FIELDS));
   cm_QueueSend(&m);
 }
@@ -1269,7 +1269,7 @@ int cm_SendSetField(int a, int b, int c, int d, int e) {
   m.setField.objId = a;
   m.setField.offset = b;
   m.setField.size = c;
-  m.type = 0x19;
+  m.type = CMMSG_SET_FIELD;
   m.setField.set = d;
   m.setField.clear = e;
   return cm_QueueSend(&m);
@@ -1280,7 +1280,7 @@ int cm_SendFloatDelta(int id, int field, float delta) {
   G17MSG m;
 
   m.floatDelta.id = id;
-  m.type = 0x1a;
+  m.type = CMMSG_FLOAT_DELTA;
   m.floatDelta.field = field;
   m.floatDelta.delta = delta;
   return cm_QueueSend(&m);
@@ -1292,7 +1292,7 @@ int cm_SendRelations(int a, int b, int c, int d) {
 
   m.rel.from = a;
   m.rel.to = b;
-  m.type = 0x1b;
+  m.type = CMMSG_RELATIONS;
   m.rel.delta = c;
   m.rel.kind = d;
   m.rel.scale = ai_DifficultyScale;
@@ -1305,7 +1305,7 @@ int cm_SendLongMessage(AIMSG *msg) {
   G17MSG m;
   int i;
 
-  m.type = 0x1c;
+  m.type = CMMSG_LONG_MESSAGE;
   for (i = 0; i < 8; i++)
     if (msg->ids[i] == 0)
       msg->ids[i] = -1;
@@ -1318,7 +1318,7 @@ int cm_SendLongMessageText(AIMSG *msg, unsigned int len, void *extra) {
   G17MSG m;
   char *buf;
 
-  m.type = 0x1c;
+  m.type = CMMSG_LONG_MESSAGE;
   if (gm_FindChar(msg->to) == 0)
     return -1;
   buf = mem_Alloc(len + 0xf8, "tmp");
@@ -1336,7 +1336,7 @@ int cm_SendExSetHE(int k, AIJOB *p) {
   AIJOB *ev;
 
   ev = p;
-  m.type = 0x1d;
+  m.type = CMMSG_SET_HE;
   m.setHE.id = ev->id;
   m.setHE.start = ev->start;
   m.setHE.end = ev->end;
@@ -1353,7 +1353,7 @@ int cm_SendTime(AITIME *t) {
 
   if (gm_CompareTime(t, &ai_Time_rec) == 0)
     return -1;
-  m.type = 0x1e;
+  m.type = CMMSG_TIME;
   m.time = *t;
   return cm_QueueSend(&m);
 }
@@ -1362,7 +1362,7 @@ int cm_SendTime(AITIME *t) {
 int cm_SendExSysMessage(unsigned char id, void *msg) {
   G17MSG m;
 
-  m.type = 0x20;
+  m.type = CMMSG_SYS;
   m.data[0] = id;
   if (msg != 0)
     memcpy(&m.data[1], msg, 0x7c);
@@ -1373,7 +1373,7 @@ int cm_SendExSysMessage(unsigned char id, void *msg) {
 void cm_SendKillCharacter(int netId, int mode) {
   G17MSG m;
 
-  m.type = 0x21;
+  m.type = CMMSG_KILL_CHARACTER;
   m.kill.netId = netId;
   m.kill.mode = mode;
   cm_QueueSend(&m);
@@ -1383,7 +1383,7 @@ void cm_SendKillCharacter(int netId, int mode) {
 int cm_SendCrime(void *p) {
   G17MSG m;
 
-  m.type = 0x22;
+  m.type = CMMSG_ADD_STRAFTAT;
   memcpy(&m.crime, p, sizeof(CRIME));
   m.crime.id = ai_NextCrimeId;
   m.crime.state = 1;
@@ -1395,7 +1395,7 @@ int cm_SendCrime(void *p) {
 int cm_SendRetireCrime(int id, int force) {
   G17MSG m;
 
-  m.type = 0x23;
+  m.type = CMMSG_RETIRE_CRIME;
   m.retireCrime.id = id;
   m.retireCrime.force = force;
   return cm_QueueSend(&m);
@@ -1405,7 +1405,7 @@ int cm_SendRetireCrime(int id, int force) {
 void cm_SendProofExecuted(int id, int netId) {
   G17MSG m;
 
-  m.type = 0x24;
+  m.type = CMMSG_PROOF_EXECUTED;
   m.proof.netId = netId;
   m.proof.id = id;
   cm_QueueSend(&m);
@@ -1416,7 +1416,7 @@ void cm_SendDropEvidence(int id, int netId, int value) {
   G17MSG m;
 
   m.dropEvidence.netId = netId;
-  m.type = 0x25;
+  m.type = CMMSG_DROP_EVIDENCE;
   m.dropEvidence.id = id;
   m.dropEvidence.value = value;
   cm_QueueSend(&m);
@@ -1428,7 +1428,7 @@ int cm_RequestSendCutInfo(int playerId, int fightId) {
   G17MSG m;
   char buf[0x100];
 
-  m.type = 0x26;
+  m.type = CMMSG_CUT_INFO;
   m.cut.playerId = playerId;
   m.cut.fightId = fightId;
   sprintf(buf, "cm_RequestSendCutInfo(): PlayerId:%i Time:%i", playerId,
@@ -1440,7 +1440,7 @@ int cm_RequestSendCutInfo(int playerId, int fightId) {
 int cm_SendNewParty(void *p) {
   G17MSG m;
 
-  m.type = 0x27;
+  m.type = CMMSG_NEW_PARTY;
   cm_SetLongMsg(0x114, p);
   return cm_QueueSend(&m);
 }
@@ -1449,7 +1449,7 @@ int cm_SendNewParty(void *p) {
 int cm_SendLeaveParty(int partyId, int member) {
   G17MSG m;
 
-  m.type = 0x2a;
+  m.type = CMMSG_LEAVE_PARTY;
   m.leaveParty.partyId = partyId;
   m.leaveParty.member = member;
   return cm_QueueSend(&m);
@@ -1460,7 +1460,7 @@ int cm_SendLeaveParty(int partyId, int member) {
 int cm_SendMoveObject(int holder, int objId, int entry) {
   G17MSG m;
 
-  m.type = 0x2b;
+  m.type = CMMSG_REMOVE_OWNED;
   m.remove.holder = holder;
   m.remove.objId = objId;
   m.remove.entry = entry;
@@ -1473,7 +1473,7 @@ int cm_SetPlant(int bldId, unsigned char x, unsigned char z, int type,
                 unsigned char fall, int fallId) {
   G17MSG m;
 
-  m.type = 0x2c;
+  m.type = CMMSG_SET_PLANT;
   m.plant.bldId = bldId;
   m.plant.x = x;
   m.plant.z = z;
@@ -1488,7 +1488,7 @@ int cm_SetPlant(int bldId, unsigned char x, unsigned char z, int type,
 int cm_SendObject1b5(int owner, G17B7 value) {
   G17MSG m;
 
-  m.type = 0x2d;
+  m.type = CMMSG_CREATE_SERMON;
   m.obj.value = value;
   m.obj.owner = owner;
   return cm_QueueSend(&m);
@@ -1499,7 +1499,7 @@ int cm_SendObject1b5(int owner, G17B7 value) {
 void cm_SendChrWalkTo(int netId, int x, int z, int scene) {
   G17MSG m;
 
-  m.type = 0x2e;
+  m.type = CMMSG_CHR_WALK_TO;
   m.walk.netId = netId;
   m.walk.x = x;
   m.walk.z = z;
@@ -1512,7 +1512,7 @@ void cm_SendChrWalkTo(int netId, int x, int z, int scene) {
 void cm_RequestChrMove(int netId, int bldId, int objId, const char *name) {
   G17MSG m;
 
-  m.type = 0x2f;
+  m.type = CMMSG_CHR_WALK_TO_DUMMY;
   m.place.netId = netId;
   m.place.bldId = bldId;
   m.place.objId = objId;
@@ -1526,7 +1526,7 @@ void cm_RequestChrMoveToUniverse(int netId, int bldId, int objId,
                                  const char *name) {
   G17MSG m;
 
-  m.type = 0x30;
+  m.type = CMMSG_CHR_MOVE_TO_UNIVERSE;
   m.place.netId = netId;
   m.place.bldId = bldId;
   m.place.objId = objId;
@@ -1541,7 +1541,7 @@ void cm_RequestChrMoveToUniverse(int netId, int bldId, int objId,
 void cm_SendChrStop(int charId) {
   G17MSG m;
 
-  m.type = 0x31;
+  m.type = CMMSG_CHR_STOP;
   m.stop.charId = charId;
   cm_QueueSend(&m);
 }
@@ -1550,7 +1550,7 @@ void cm_SendChrStop(int charId) {
 void cm_SendCartState(int cartId, int state) {
   G17MSG m;
 
-  m.type = 0x33;
+  m.type = CMMSG_CART_STATE;
   m.cart.cartId = cartId;
   m.cart.state = state;
   cm_QueueSend(&m);
@@ -1561,7 +1561,7 @@ void cm_SendCartState(int cartId, int state) {
 int cm_SendPlaceOnStage(int charId, int bldId, int objId) {
   G17MSG m;
 
-  m.type = 0x34;
+  m.type = CMMSG_PLACE_ON_STAGE;
   m.stage.charId = charId;
   m.stage.bldId = bldId;
   m.stage.objId = objId;
@@ -1576,7 +1576,7 @@ int cm_SendChrGotoBuilding(int id, int bld, int c, const char *s, int f,
   AIBLD *b;
   AIOBJ *o;
 
-  m.type = 0x35;
+  m.type = CMMSG_CHR_GOTO_BUILDING;
   m.go.charId = id;
   m.go.bldId = bld;
   m.go.objId = c;
@@ -1618,7 +1618,7 @@ int cm_SendChrGotoBuilding(int id, int bld, int c, const char *s, int f,
 void cm_SendChrAnim(int charId, const char *name, int count) {
   G17MSG m;
 
-  m.type = 0x37;
+  m.type = CMMSG_CHR_ANIM;
   m.anim.charId = charId;
   m.anim.count = count;
   strncpy(m.anim.name, name, 0x2f);
@@ -1630,7 +1630,7 @@ void cm_SendChrAnim(int charId, const char *name, int count) {
 void cm_SendChrUseGates(int charId, int bldId, int objId) {
   G17MSG m;
 
-  m.type = 0x36;
+  m.type = CMMSG_CHR_USE_GATES;
   m.gate.charId = charId;
   m.gate.bldId = bldId;
   m.gate.objId = objId;
@@ -1641,7 +1641,7 @@ void cm_SendChrUseGates(int charId, int bldId, int objId) {
 int cm_SendOwnership(int bldId, int masterId, int ownerId) {
   G17MSG m;
 
-  m.type = 0x38;
+  m.type = CMMSG_OWNERSHIP;
   m.owner.bldId = bldId;
   m.owner.masterId = masterId;
   m.owner.ownerId = ownerId;
@@ -1653,7 +1653,7 @@ int cm_SendOwnership(int bldId, int masterId, int ownerId) {
 void cm_SendUpgradeDone(int bldId) {
   G17MSG m;
 
-  m.type = 0x3a;
+  m.type = CMMSG_GEB_UPGRADE;
   m.upgrade.bldId = bldId;
   cm_QueueSend(&m);
 }
@@ -1662,7 +1662,7 @@ void cm_SendUpgradeDone(int bldId) {
 void cm_SendBuildingDestroyed(int bldId) {
   G17MSG m;
 
-  m.type = 0x3b;
+  m.type = CMMSG_BUILDING_DESTROYED;
   m.destroy.bldId = bldId;
   cm_QueueSend(&m);
 }
@@ -1671,7 +1671,7 @@ void cm_SendBuildingDestroyed(int bldId) {
 void cm_SendBoss(int a, int b) {
   G17MSG m;
 
-  m.type = 0x39;
+  m.type = CMMSG_SET_HOME;
   m.home.charId = a;
   m.home.bldId = b;
   cm_QueueSend(&m);
@@ -1681,7 +1681,7 @@ void cm_SendBoss(int a, int b) {
 int cm_SendHandOverCrimes(int a, int b, int c, int d) {
   G17MSG m;
 
-  m.type = 0x3c;
+  m.type = CMMSG_HAND_OVER_CRIMES;
   m.handOver.owner = a;
   m.handOver.culprit = b;
   m.handOver.state = c;
@@ -1696,7 +1696,7 @@ int cm_SendMessage3d(AIBLD *p, unsigned char b, int c, int d) {
   AICHAR *q;
   AIBLD *r;
 
-  m.type = 0x3d;
+  m.type = CMMSG_HIRE;
   if (p == 0)
     return -1;
   q = gm_FindApplicant(p, c, d);
@@ -1724,7 +1724,7 @@ void cm_SendCharModel(int a, const char *s) {
   G17MSG m;
 
   m.model.charId = a;
-  m.type = 0x3e;
+  m.type = CMMSG_CHAR_MODEL;
   strcpy(m.model.name, s);
   cm_QueueSend(&m);
 }
@@ -1733,7 +1733,7 @@ void cm_SendCharModel(int a, const char *s) {
 void cm_SendGoodsRecord(void *p, unsigned char k) {
   G17MSG m;
 
-  m.type = 0x3f;
+  m.type = CMMSG_GOODS_RECORD;
   m.data[0] = k;
   memcpy(&m.data[1], p, 0x80);
   cm_QueueSend(&m);
@@ -1747,7 +1747,7 @@ void cm_SendGoodsDelta(GMSTOCK *p, unsigned char k) {
   GMSTOCK *o;
 
   o = gm_FindGoods(k, p->item);
-  m.type = 0x40;
+  m.type = CMMSG_GOODS_DELTA;
   t = *p;
   t.demand -= o->demand;
   t.mean -= o->mean;
@@ -1772,7 +1772,7 @@ void cm_SendGoodsDelta(GMSTOCK *p, unsigned char k) {
 void cm_SendMessage41(void *p) {
   G17MSG m;
 
-  m.type = 0x41;
+  m.type = CMMSG_LOAD_STATISTICS;
   memcpy(m.data, p, 0x3a);
   cm_QueueSend(&m);
 }
@@ -1781,7 +1781,7 @@ void cm_SendMessage41(void *p) {
 void cm_SendUpdateSmoke(int a) {
   G17MSG m;
 
-  m.type = 0x42;
+  m.type = CMMSG_UPDATE_SMOKE;
   m.smoke.bldId = a;
   cm_QueueSend(&m);
 }
@@ -1859,7 +1859,7 @@ void icf_cm_1(int *p, int a) {
 void cm_SendSkillsChanged(int a) {
   G17MSG m;
 
-  m.type = 0x43;
+  m.type = CMMSG_SKILLS_CHANGED;
   m.skills.charId = a;
   cm_QueueSend(&m);
 }
@@ -1869,7 +1869,7 @@ void cm_SendSkillsChanged(int a) {
 int cm_SendApplication(AMTAPP *p) {
   G17MSG m;
 
-  m.type = 0x44;
+  m.type = CMMSG_APPLICATION;
   m.app = *p;
   return cm_QueueSend(&m);
 }
@@ -1879,7 +1879,7 @@ int cm_SendApplication(AMTAPP *p) {
 int cm_SendOfficeRecord(AMTMSG *p) {
   G17MSG m;
 
-  m.type = 0x45;
+  m.type = CMMSG_OFFICE_MESSAGE;
   m.office = *p;
   return cm_QueueSend(&m);
 }
@@ -1888,7 +1888,7 @@ int cm_SendOfficeRecord(AMTMSG *p) {
 int cm_SendDecisionValue(GVDECMSG *p) {
   G17MSG m;
 
-  m.type = 0x46;
+  m.type = CMMSG_DECISION_VALUE;
   m.decision = *p;
   return cm_QueueSend(&m);
 }
@@ -1898,7 +1898,7 @@ void cm_SendCharClear(int a, struct AIOBJ *room, int c) {
   G17MSG m;
 
   m.clear.charId = a;
-  m.type = 0x47;
+  m.type = CMMSG_CHANGE_PLAYER_HE;
   m.clear.room = room;
   m.clear.spare = c;
   cm_QueueSend(&m);
@@ -1908,7 +1908,7 @@ void cm_SendCharClear(int a, struct AIOBJ *room, int c) {
 void cm_SendSetJob(int id, int job) {
   G17MSG m;
 
-  m.type = 0x48;
+  m.type = CMMSG_SET_JOB;
   m.setJob.charId = id;
   m.setJob.job = (unsigned char)job;
   cm_QueueSend(&m);
@@ -1923,7 +1923,7 @@ int cm_SendSpawnCharacter(unsigned char a, int b, int c, unsigned char d,
   m.spawn.bldId = b;
   m.spawn.objId = c;
   m.spawn.job = d;
-  m.type = 0x49;
+  m.type = CMMSG_SPAWN_CHARACTER;
   m.spawn.title = e;
   m.spawn.item = f;
   strcpy(m.spawn.text, s);
@@ -1934,7 +1934,7 @@ int cm_SendSpawnCharacter(unsigned char a, int b, int c, unsigned char d,
 void cm_SendFreeObject(int a) {
   G17MSG m;
 
-  m.type = 0x4a;
+  m.type = CMMSG_FREE_OBJECT;
   m.freeObject.objId = a;
   cm_QueueSend(&m);
 }
@@ -1943,7 +1943,7 @@ void cm_SendFreeObject(int a) {
 void cm_SendChat(void *p) {
   G17MSG m;
 
-  m.type = 0x4b;
+  m.type = CMMSG_CHAT;
   memcpy(m.data, p, 0x80);
   cm_QueueSend(&m);
 }
@@ -1955,7 +1955,7 @@ int cm_RequestCreateGeb(int owner, int kind, D3VECTOR4 *pos, int *rot) {
   char buf[0x100];
   int i;
 
-  m.type = 0x4c;
+  m.type = CMMSG_CREATE_GEB;
   if (kind == 0)
     return -1;
   m.geb.owner = owner;
@@ -1972,7 +1972,7 @@ int cm_RequestCreateGeb(int owner, int kind, D3VECTOR4 *pos, int *rot) {
 void cm_SendCharHalt(int a) {
   G17MSG m;
 
-  m.type = 0x4d;
+  m.type = CMMSG_CHAR_HALT;
   m.halt.charId = a;
   cm_QueueSend(&m);
 }
@@ -1981,7 +1981,7 @@ void cm_SendCharHalt(int a) {
 int cm_SendObjCell(const char *s, int a, int b, const char *s2) {
   G17MSG m;
 
-  m.type = 0x4e;
+  m.type = CMMSG_OBJ_CELL;
   strcpy(m.objCell.name, s);
   m.objCell.x = a;
   m.objCell.z = b;
@@ -1999,7 +1999,7 @@ int cm_SendObjCell(const char *s, int a, int b, const char *s2) {
 int cm_SendCutEntry(int a, CMCUTENTRY *p) {
   G17MSG m;
 
-  m.type = 0x50;
+  m.type = CMMSG_CUT_ENTRY;
   m.cutEntry.playerId = a;
   if (cm_CurrentFight != 0)
     m.cutEntry.fightId = cm_CurrentFight->id;
@@ -2013,7 +2013,7 @@ int cm_SendCutEntry(int a, CMCUTENTRY *p) {
 int cm_SendCutEntryUpdate(int a, CMCUTENTRY *p) {
   G17MSG m;
 
-  m.type = 0x51;
+  m.type = CMMSG_CUT_ENTRY_UPDATE;
   m.cutEntry.playerId = a;
   if (cm_CurrentFight != 0)
     m.cutEntry.fightId = cm_CurrentFight->id;
@@ -2028,7 +2028,7 @@ void cm_SendDamage(int a, int b, int c) {
   G17MSG m;
 
   m.damage.netId = a;
-  m.type = 0x52;
+  m.type = CMMSG_DAMAGE;
   m.damage.damage = b;
   m.damage.health = c;
   cm_QueueSend(&m);
@@ -2038,7 +2038,7 @@ void cm_SendDamage(int a, int b, int c) {
 void cm_SendScriptMessage(void *p) {
   G17MSG m;
 
-  m.type = 0x53;
+  m.type = CMMSG_DARK_CORNER;
   memcpy(m.data, p, 0x14);
   cm_QueueSend(&m);
 }
@@ -2048,7 +2048,7 @@ void cm_SendScriptMessage(void *p) {
 int cm_SendTableRequest(G17TABLEMSG *p) {
   G17MSG m;
 
-  m.type = 0x54;
+  m.type = CMMSG_TABLE_REQUEST;
   m.table = *p;
   return cm_QueueSend(&m);
 }
@@ -2061,7 +2061,7 @@ int cm_SendFightCommand(AICHAR *c, int cmd, CMCUTENTRY *f) {
   AICHAR *t;
 
   m.fight.fight = cm_CurrentFight->id;
-  m.type = 0x55;
+  m.type = CMMSG_FIGHT_COMMAND;
   m.fight.cmd = (unsigned char)cmd;
   m.fight.slot = *f;
   if (c != 0 && c->scene != 0) {
@@ -2086,7 +2086,7 @@ int cm_SendFightCommand(AICHAR *c, int cmd, CMCUTENTRY *f) {
 void cm_SendMessage56(ORDINITMSG *p) {
   G17MSG m;
 
-  m.type = 0x56;
+  m.type = CMMSG_MESSAGE_RECORD;
   memcpy(m.data, p, 0x28);
   cm_QueueSend(&m);
 }
@@ -2095,7 +2095,7 @@ void cm_SendMessage56(ORDINITMSG *p) {
 void cm_SendChrDelete(int a) {
   G17MSG m;
 
-  m.type = 0x57;
+  m.type = CMMSG_CHR_DELETE;
   m.chrDelete.charId = a;
   cm_QueueSend(&m);
 }
@@ -2104,7 +2104,7 @@ void cm_SendChrDelete(int a) {
 void cm_SendCancelParty(int a) {
   G17MSG m;
 
-  m.type = 0x58;
+  m.type = CMMSG_CANCEL_PARTY;
   m.cancelParty.partyId = a;
   cm_QueueSend(&m);
 }
@@ -2113,7 +2113,7 @@ void cm_SendCancelParty(int a) {
 int cm_SendCutsceneReady(void *p) {
   G17MSG m;
 
-  m.type = 0x59;
+  m.type = CMMSG_CUTSCENE_READY;
   memcpy(m.data, p, 0x48);
   return cm_QueueSend(&m);
 }
@@ -2123,7 +2123,7 @@ int cm_SendCutsceneReady(void *p) {
 void cm_SendMoneyDelta(int a, int b) {
   G17MSG m;
 
-  m.type = 0x5a;
+  m.type = CMMSG_MONEY_DELTA;
   m.money.charId = a;
   m.money.delta = b;
   cm_QueueSend(&m);
@@ -2135,7 +2135,7 @@ void cm_SendMessage5b(int a, int b, int c) {
   G17MSG m;
 
   m.heldRounds.charId = a;
-  m.type = 0x5b;
+  m.type = CMMSG_HELD_ROUNDS;
   m.heldRounds.delta = b;
   m.heldRounds.all = c;
   cm_QueueSend(&m);
@@ -2146,7 +2146,7 @@ void cm_SendMessage5b(int a, int b, int c) {
 int cm_SendTradeMessage(AMTTRADE *p) {
   G17MSG m;
 
-  m.type = 0x5c;
+  m.type = CMMSG_OFFICE_SWAP;
   m.trade = *p;
   return cm_QueueSend(&m);
 }
@@ -2156,7 +2156,7 @@ void cm_SendAddSkill(int a, int b, int c) {
   G17MSG m;
 
   m.skill.charId = a;
-  m.type = 0x5d;
+  m.type = CMMSG_ADD_SKILL;
   m.skill.skill = b;
   m.skill.delta = c;
   cm_QueueSend(&m);
@@ -2168,7 +2168,7 @@ void cm_SendSpyReport(AIBLD *o, HESPYREPORT *p) {
   G17MSG m;
 
   m.spy.bldId = o->id;
-  m.type = 0x5e;
+  m.type = CMMSG_SPY_REPORT;
   m.spy.rep = *p;
   cm_QueueSend(&m);
 }
@@ -2177,7 +2177,7 @@ void cm_SendSpyReport(AIBLD *o, HESPYREPORT *p) {
 int cm_SendGraveOrder(void *p) {
   G17MSG m;
 
-  m.type = 0x60;
+  m.type = CMMSG_GRAVE_ORDER;
   memcpy(m.data, p, 0x1f);
   return cm_QueueSend(&m);
 }
@@ -2186,7 +2186,7 @@ int cm_SendGraveOrder(void *p) {
 int cm_SendGraveMove(void *p) {
   G17MSG m;
 
-  m.type = 0x61;
+  m.type = CMMSG_GRAVE_MOVE;
   memcpy(m.data, p, 0x19);
   return cm_QueueSend(&m);
 }
@@ -2195,7 +2195,7 @@ int cm_SendGraveMove(void *p) {
 int cm_SendRaiseDead(void *p) {
   G17MSG m;
 
-  m.type = 0x62;
+  m.type = CMMSG_RAISE_DEAD;
   memcpy(m.data, p, 0x19);
   return cm_QueueSend(&m);
 }
@@ -2204,7 +2204,7 @@ int cm_SendRaiseDead(void *p) {
 int cm_SendCreateAlchemist(void *p) {
   G17MSG m;
 
-  m.type = 99;
+  m.type = CMMSG_CREATE_ALCHEMIST;
   memcpy(m.data, p, 0x24);
   return cm_QueueSend(&m);
 }
@@ -2213,7 +2213,7 @@ int cm_SendCreateAlchemist(void *p) {
 int cm_SendCommand(void *p) {
   G17MSG m;
 
-  m.type = 100;
+  m.type = CMMSG_ALCHEMIST_ORDER;
   memcpy(m.data, p, 0x18);
   return cm_QueueSend(&m);
 }
@@ -2223,7 +2223,7 @@ int cm_SendCommand(void *p) {
 int cm_SendMasterChange(G28REC *p, AICHAR *q) {
   G17MSG m;
 
-  m.type = 0x65;
+  m.type = CMMSG_MASTER_CHANGE;
   m.master.partyId = p->id;
   m.master.masterId = q->netId;
   return cm_QueueSend(&m);
@@ -2233,7 +2233,7 @@ int cm_SendMasterChange(G28REC *p, AICHAR *q) {
 int cm_SendEffectLoad(int *p) {
   G17MSG m;
 
-  m.type = 0x66;
+  m.type = CMMSG_EFFECT;
   m.effect.tag = p[0];
   m.effect.effectId = p[1];
   return cm_QueueSend(&m);
@@ -2244,7 +2244,7 @@ int cm_SendEffectLoad(int *p) {
 int cm_SendShots(void *p) {
   G17MSG m;
 
-  m.type = 0x67;
+  m.type = CMMSG_SHOTS;
   memcpy(m.data, p, 0x80);
   return cm_QueueSend(&m);
 }
@@ -2257,7 +2257,7 @@ void cm_SendSetRoute(AIOBJ *o, RTPOINT *pts) {
   int i, n;
 
   n = rt_PointCount(pts);
-  m.type = 0x68;
+  m.type = CMMSG_SET_ROUTE;
   m.route.objId = o->objId;
   m.route.count = n;
   for (i = 0; i < n; i++) {
@@ -2273,7 +2273,7 @@ void cm_SendSetRoute(AIOBJ *o, RTPOINT *pts) {
 void cm_SendClearRoute(AIOBJ *o) {
   G17MSG m;
 
-  m.type = 0x69;
+  m.type = CMMSG_CLEAR_ROUTE;
   m.route.objId = o->objId;
   cm_QueueSend(&m);
 }
@@ -2556,7 +2556,7 @@ int cm_CheckCutsceneReady(G17MSG *m) {
    group end, 7 a part of a split message): nothing to do, s->state = 1; 1 for any other type */
 
 int cm_ExNothing(G17MSG *m, G17STAT *s) {
-  if (m->type != 0 && m->type != 5 && m->type != 6 && m->type != 7) {
+  if (m->type != CMMSG_NONE && m->type != CMMSG_GROUP_BEGIN && m->type != CMMSG_GROUP_END && m->type != CMMSG_SPLIT) {
     return 1;
   }
   if (s != 0)
@@ -2592,8 +2592,8 @@ int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
 /* 0x4c6ad0, handler of type 9: appends 0x80 bytes to the load buffer */
 
 int cm_ExLoadBlock(G17MSG *m, G17STAT *s) {
-  memcpy(cm_LoadBuf + cm_LoadReceived, m->data, 0x80);
-  cm_LoadReceived += 0x80;
+  memcpy(cm_LoadBuf + cm_LoadReceived, m->data, CM_BLOCK);
+  cm_LoadReceived += CM_BLOCK;
   if (s != 0)
     s->state = 1;
   return 0;
@@ -3668,7 +3668,7 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
 
     kind = msg.sys.kind;
     switch (kind) {
-    case 0: {
+    case CMSYS_WEATHER: {
       AITIME t;
 
       memset(&t, 0, sizeof(t));
@@ -3677,14 +3677,14 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       sv_SetupWeather(&t, 1);
       break;
     }
-    case 2:
+    case CMSYS_DAY_END:
       cm_DayEndRequest = 1;
       if (msg.sys.arg[0] != 0)
-        cm_NetFlags = (cm_NetFlags & ~0x10) | 8;
+        cm_NetFlags = (cm_NetFlags & ~CM_NET_NOT_MASTER) | CM_NET_MASTER;
       else
-        cm_NetFlags = (cm_NetFlags & ~8) | 0x10;
+        cm_NetFlags = (cm_NetFlags & ~CM_NET_MASTER) | CM_NET_NOT_MASTER;
       break;
-    case 3:
+    case CMSYS_CLOCK:
       k = tb_IsFunctionOff(sv_UpdateClock);
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 1);
@@ -3696,7 +3696,7 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 0);
       break;
-    case 4:
+    case CMSYS_BUILDING_SCENE:
       b = gm_BuildQuery(1, 1, msg.sys.arg[0]);
       if (b != 0) {
         o = gm_Query(b->objList, 1, 1, msg.sys.arg[1]);
@@ -3706,17 +3706,17 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
           init_ShowBuildingScene(b, ob_AUSSEN_RAUM);
       }
       break;
-    case 5:
+    case CMSYS_SEED:
       util_Seed(msg.sys.arg[0]);
       hst_SeedPending = 0;
       break;
-    case 7:
+    case CMSYS_NET_PLAYER:
       ai_NetPlayer = msg.sys.arg[0];
       break;
-    case 6:
+    case CMSYS_NUM_PLAYERS:
       ai_NumPlayers = msg.sys.b;
       break;
-    case 8:
+    case CMSYS_MISSION_PARTNER:
       if (ai_MissionPartner == -1) {
         k = msg.sys.arg[0];
         if (gm_FindChar(k) != 0) {
@@ -3726,11 +3726,11 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       }
       ret = 2;
       break;
-    case 9:
+    case CMSYS_MISSION_MODE:
       ai_MissionMode = msg.sys.b;
       ai_nSeedMission = msg.sys.arg[1];
       break;
-    case 10:
+    case CMSYS_MISSION_END:
       if (ai_MissionPartner == msg.sys.arg[0]) {
         ai_MissionPartner = -1;
         if (msg.sys.arg[4] == 1)
@@ -3740,24 +3740,24 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       } else
         ret = 2;
       break;
-    case 12:
+    case CMSYS_REBUILD_HMAP:
       save = d3_CurrentScene;
       d3if_SelectScene(0, 1);
       d3sm_Build(d3_DefaultScene->hmap, d3_Terrain);
       d3if_SelectScene(save, 1);
       ch_Saved0 = 0;
       break;
-    case 13:
+    case CMSYS_BANNERS:
       sv_ColourBanners(msg.sys.arg[0]);
       break;
-    case 15:
+    case CMSYS_SAVE_REQUEST:
       cm_RequestedSaveSlot = msg.sys.save.slot;
       i = 0;
       do
         cm_RequestedSaveName[i] = msg.sys.save.name[i];
       while (msg.sys.save.name[i++] != 0);
       break;
-    case 16:
+    case CMSYS_SAVE_ACK:
       for (i = 0; i < 8; i++) {
         if (cm_SaveAcks[i][0] == -1) {
           cm_SaveAcks[i][0] = msg.sys.arg[0];
@@ -3766,14 +3766,14 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
         }
       }
       break;
-    case 17:
+    case CMSYS_PARTY_NOTICE:
       if (ai_PlayerId != 0xffff) {
         if (ai_Chars[ai_PlayerId].partyId != msg.sys.arg[0] ||
             msg.sys.arg[0] == -1)
           cm_NoticeCount++;
       }
       break;
-    case 18:
+    case CMSYS_SPEED:
       k = m->sys.arg[0];
       if (k >= 4)
         k = 4;
@@ -3782,10 +3782,10 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_STUFEN_SPEED_IN_GAME + k]);
       ai_ApplyOptions();
       break;
-    case 19:
+    case CMSYS_PLAYER_LEFT:
       cm_LeftPlayerId = msg.sys.arg[0];
       break;
-    case 20:
+    case CMSYS_ELECTION:
       hmt_SetPendingElection(msg.sys.arg[0]);
       break;
     }

@@ -4376,7 +4376,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
       memset(&msg, 0, sizeof(msg));
       msg.party = party->id;
       sprintf(msg.text, "cut_type:%i", party->kind);
-      cm_SendExSysMessage(0x11, &msg);
+      cm_SendExSysMessage(CMSYS_PARTY_NOTICE, &msg);
     }
     if (cm_SkipEvents == 0)
       sv_SyncText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SYNC]);
@@ -4933,7 +4933,7 @@ int cm_CutsceneReady(G28REC *party) {
   return cm_GetSlotState(h) != 2;
 }
 /* 0x4e4cc0, the per-frame update of the 96 scene parties cm_Parties_arr (used, not flags 1 / 4): a party without an owner
-   gets the player's character in the local run (or cm_NetFlags & 8); within the hour before its time the owner asks
+   gets the player's character in the local run (or cm_NetFlags & CM_NET_MASTER); within the hour before its time the owner asks
    cm_CutsceneReady (-1: again in 5 minutes, 0: in 30, from 22 o'clock on 9 hours later) and the kind's check
    (cm_KindsArr[].check; 0 cancels the party, message 0x58). Once its time has come the party is done when it has no check, when
    the player's character is a member of it running in its own party (flags 0x80) or owns it with flags 2; else it is
@@ -4950,7 +4950,7 @@ int cm_UpdateParties(void) {
       continue;
     soon = p->time;
     gm_AddTime(&soon, 0, -60, 0);
-    if (p->host == -1 && ((cm_NetFlags & 8) || (ai_GameFlags & 8)))
+    if (p->host == -1 && ((cm_NetFlags & CM_NET_MASTER) || (ai_GameFlags & 8)))
       p->host = ai_Chars[ai_PlayerId].netId;
     if (ai_Chars[ai_PlayerId].netId == p->host && p->state == 0 &&
         gm_CompareTime(&ai_Time_rec, &soon) > 0) {

@@ -101,10 +101,10 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
         strcpy(list[n].ip, inet_ntoa(from.sin_addr));
         if (pkt.version == 1) {
           list[n].info.v1 = pkt.v1;
-          list[n].flags = 0x3f;
+          list[n].flags = UDP_GAME_NEW;
         } else {
           list[n].info.v4 = pkt.v4;
-          list[n].flags = 0x7f;
+          list[n].flags = UDP_GAME_SAVED;
         }
         n++;
       }
