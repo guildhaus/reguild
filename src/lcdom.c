@@ -4526,7 +4526,7 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
     price /= 2;
   for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_PRUEGEL); ev != 0;
        ev = he_NextEvent()) {
-    if (ev->id3 == ch->netId) {
+    if (ev->brawlVictim == ch->netId) {
       txt_Format(text, TXT_MN_VERPRUEGELN_FEEDBACK + 1, ch->id);
       sv_MessageBox((intptr_t)text, 4);
       return 0;

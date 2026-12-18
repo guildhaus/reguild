@@ -1185,18 +1185,12 @@ typedef struct
                                 (AIMSG.roomUpgrade.good; lc.c ai_RoomUpgradeWindow) */
             int salePrice; /* 0xb0, of a building sale event 0x1b the asking price (ai_BuyBuildingWindow
                               shows it, the buyer's money must cover it) */
-            int graveSize; /* 0xb0, of the graveyard order events 0x92 / 0x93 (the master exam at
-                              a graveyard): the size of the grave the order names, an index into
-                              ai_GraveNames (he.c 0x5729c0 passes it as the order's size) */
             int partner2; /* 0xb0, of a pair event the second partner's netId */
             int orderObj; /* 0xb0, of an order (event kind 2): the AIOBJ.objId of the workshop it is for */
             int id2; /* 0xb0, a second id: a building (kind 100) or a character (kind 0x89) as
                         sv_SpeakPicked looks them up */
             int dropSlot; /* 0xb0, of a promotion event 0x32 the cm slot handle gm_DropRank leaves, -1: none
                              (its alloc handler 0x55dd70 sets -1) */
-            int slotOrder1c; /* 0xb0, of a kind 0x12 slot order event (the type 0x12 message
-                                ai_BuySlots posts): the number of first-kind slots it adds, added
-                                to AIOBJ.level.lvl1c and checked against AIBTYPE.min0 */
             int capacityOrder; /* 0xb0, of a kind 0x13 store capacity order (the type 0x13 message
                                   ai_StorageWindow posts): the capacity levels it adds to AIOBJ.count */
             int thief; /* 0xb0, of the thief event 0x16 the netId of the thief (AIMSG.arg[1];
@@ -1209,9 +1203,6 @@ typedef struct
             struct {
               union {
                 int unkb4; /* 0xb4 */
-                int slotOrder1d; /* 0xb4, of a kind 0x12 slot order event: the number of
-                                    second-kind slots it adds, added to AIOBJ.level.lvl1d and checked
-                                    against AIBTYPE.min1 (ai_BuySlots) */
               };
               int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
                             plant it works (veg_FindPlantId, ai_SendJobOrders), else a counter / an
@@ -1229,10 +1220,6 @@ typedef struct
               int amount[3];         /* 0xdc */
             };
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
-            unsigned char
-                graveEntry; /* 0xb4, of the graveyard order events 0x92 / 0x93 (the master exam at a
-                               graveyard): the grave entry the order names (gv_OrderSetGraveHolder's
-                               entry, a byte) */
           };
           int worde8; /* 0xe8, a job-kind specific word */
         };
@@ -1664,8 +1651,10 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     { /* of the slot order event 18 (he_AllocSlotOrderStore / he_RunSlotOrder; AIJOB's
          slotOrder1c / slotOrder1d) */
       int slotOrderObj; /* 0xac, the objId of the workshop object (gm_FindById) */
-      char slotOrderPadb0[4]; /* 0xb0: AIJOB.slotOrder1c */
-      char slotOrderPadb4[4]; /* 0xb4: AIJOB.slotOrder1d */
+      int slotOrder1c; /* 0xb0, the number of first-kind slots it adds (the type 0x12 message ai_BuySlots
+                          posts), added to AIOBJ.level.lvl1c and checked against AIBTYPE.min0 */
+      int slotOrder1d; /* 0xb4, the number of second-kind slots it adds, added to AIOBJ.level.lvl1d and
+                          checked against AIBTYPE.min1 (ai_BuySlots) */
     };
     struct { /* of the store extension event 19 (he_AllocSlotOrderStore /
                 he_RunStoreExtension) */
@@ -2231,8 +2220,10 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
                             0x92 lease gv_GraveyardTurn posts; its run handler 0x572a50 and the answer
                             0x5728d0) */
       int graveLeaseBld; /* 0xac, the graveyard building's id */
-      char graveLeasePadb0[4]; /* 0xb0: AIJOB.graveSize */
-      char graveLeasePadb4[1]; /* 0xb4: AIJOB.graveEntry */
+      int graveSize; /* 0xb0, the size of the grave the order names, an index into ai_GraveNames (of the
+                        master exam's order 0x93 too: he_ExamCancelled passes it as the order's size) */
+      unsigned char
+          graveEntry; /* 0xb4, the grave entry the order names (gv_OrderSetGraveHolder's entry, a byte) */
       char graveLeasePadb5[3];
       int graveLeasePrice; /* 0xb8, the lease price (gv_LeasePrice) */
       unsigned short
@@ -2462,6 +2453,11 @@ extern int declpad_aijob_24;
 extern int declpad_aijob_25;
 extern int declpad_aijob_26;
 extern int declpad_aijob_27;
+extern int declpad_aijob_28;
+extern int declpad_aijob_29;
+extern int declpad_aijob_30;
+extern int declpad_aijob_31;
+
 
 
 

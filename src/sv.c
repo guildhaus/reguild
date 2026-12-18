@@ -5473,7 +5473,7 @@ void sv_SpeakPicked(void) {
                          TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UMLANDSPATROUILLE);
           break;
         case HE_PRUEGEL:
-          if ((c = gm_FindChar(job->id3)) != 0)
+          if ((c = gm_FindChar(job->brawlVictim)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_VERPRUEGELN,
