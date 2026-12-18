@@ -833,7 +833,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
     if (book->page == 0) {
       if (wageSlider != -1 &&
           (v = d2_GetObjValue(wageSlider)) != bld->wageRate &&
-          (slot == -1 || cm_GetSlotState(slot) != 0)) {
+          (slot == -1 || cm_GetSlotState(slot) != CM_SLOT_PENDING)) {
         cm_BeginFieldBlock(bld, bld->id);
         cm_AddFieldDelta(4, 1, 0x3d, &v);
         slot = cm_SendFieldDeltas();
@@ -3968,9 +3968,9 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                                  ai_OwnPlayer) != 0) {
             slot = cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId,
                                     ai_OwnPlayer, 0x1f40);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_PumpNet();
-            if (cm_GetSlotState(slot) == 1) {
+            if (cm_GetSlotState(slot) == CM_SLOT_DONE) {
               prec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
               if (prec != 0)
                 prec->cartSpent += 0x1f40;
@@ -3995,9 +3995,9 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                                  ai_OwnPlayer) != 0) {
             slot = cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId,
                                     ai_OwnPlayer, 0x1f40);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_PumpNet();
-            if (cm_GetSlotState(slot) == 1) {
+            if (cm_GetSlotState(slot) == CM_SLOT_DONE) {
               prec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
               if (prec != 0)
                 prec->cartSpent += 0x1f40;
@@ -4030,9 +4030,9 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
           if (sv_MessageBox((intptr_t)text, 0x101) != 0) {
             slot = cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId,
                                     ai_OwnPlayer, 0x3200);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_PumpNet();
-            if (cm_GetSlotState(slot) == 1) {
+            if (cm_GetSlotState(slot) == CM_SLOT_DONE) {
               prec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
               if (prec != 0)
                 prec->cartSpent += 0x3200;
@@ -4805,7 +4805,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b) {
                 500.0f / (gm_GetWorth(ai_PlayerId) + gm_GetWorth(ch->id)));
       slot =
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, ch->netId, relation, 1);
-      while (cm_GetSlotState(slot) == 0)
+      while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
       if (ch->kind == 6 || ch->kind == 7) {
         txt_Format(news, TXT_MN_BESTECHEN_MB_OPFER, ai_PlayerId, amount);
@@ -5207,9 +5207,9 @@ void ai_NoticeBoardWindow(void) {
         if (ev != 0 && sv_CheckMoney(&ai_Chars[ai_PlayerId], 2) != 0) {
           ev->end = ai_Time_rec;
           slot = cm_SendExSetHE(-1, ev);
-          while (slot != -1 && cm_GetSlotState(slot) == 0)
+          while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x677c7);
-          if (cm_GetSlotState(slot) == 1)
+          if (cm_GetSlotState(slot) == CM_SLOT_DONE)
             gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -2);
           refresh = d3_Time;
         }
@@ -7097,7 +7097,7 @@ void ob_HandleBepflanzung(AIBLD *bld) {
       d3t_SetTreeColor(model, 0xc0, 0x40, 0x40);
     if (dm_L.lup != 0 && hit != -1 && ok) {
       slot = cm_SetPlant(bld->id, x, z, type->id, 0, -1);
-      while (cm_GetSlotState(slot) == 0)
+      while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_RunFrame(0, 0x677c7);
       plant = (G15PLANT *)cm_GetSlotValue(slot);
       if (plant != 0) {
@@ -8348,7 +8348,7 @@ void ai_ChooseCoatOfArms(void) {
       cm_AddFieldValue(
           4, 1, (unsigned short)((char *)&ch->ref54 - cm_FieldObject), &value);
       slot = cm_SendFieldValues();
-      while (cm_GetSlotState(slot) == 0)
+      while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
       for (k = 0; k < 8; k++) {
         for (c = 0; c < 0x300; c++) {

@@ -501,7 +501,7 @@ void he_RunProduktion(AIJOB *ev) {
       return;
     }
     if (p->productionSlot != -1) {
-      if (cm_GetSlotState(p->productionSlot) == 0)
+      if (cm_GetSlotState(p->productionSlot) == CM_SLOT_PENDING)
         return;
       gm_FindById(&bld, 0, 0, p->productionBld);
       if (bld == 0) {
@@ -509,7 +509,7 @@ void he_RunProduktion(AIJOB *ev) {
         return;
       }
       bt = &ai_BTypesPtr[bld->type];
-      if (cm_GetSlotState(p->productionSlot) == 2) {
+      if (cm_GetSlotState(p->productionSlot) == CM_SLOT_REFUSED) {
         worker = 0;
         name[0] = 0;
         master = gm_FindCharacterByMaster(bld);
@@ -1059,14 +1059,14 @@ void he_RunTrade(AIJOB *ev) {
     he_SetEventChar(ev, ai_PlayerChar->id);
   }
   if (t->tradeMoveSlot != -1) {
-    if (cm_GetSlotState(t->tradeMoveSlot) == 0) {
+    if (cm_GetSlotState(t->tradeMoveSlot) == CM_SLOT_PENDING) {
       gm_AddTime(&ev->end, 0, 1, 0);
       return;
     }
     t->tradeMoveSlot = -1;
   }
   if (t->tradeMsgSlot != -1) {
-    if (cm_GetSlotState(t->tradeMsgSlot) == 0) {
+    if (cm_GetSlotState(t->tradeMsgSlot) == CM_SLOT_PENDING) {
       gm_AddTime(&ev->end, 0, 1, 0);
       return;
     }
@@ -1285,9 +1285,9 @@ void he_RunBuildObject(AIJOB *e) {
     e->stage++;
     return;
   case 1:
-    if (cm_GetSlotState(r->researchSlot) == 0)
+    if (cm_GetSlotState(r->researchSlot) == CM_SLOT_PENDING)
       return;
-    if (cm_GetSlotState(r->researchSlot) == 2)
+    if (cm_GetSlotState(r->researchSlot) == CM_SLOT_REFUSED)
       goto done;
     o = (AIOBJ *)cm_GetSlotValue(r->researchSlot);
     r->researchObjId = o->objId;
@@ -1663,7 +1663,7 @@ void he_RunConstruction(AIJOB *e) {
 
   scene = d3_CurrentScene;
   bld = 0;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -1692,9 +1692,9 @@ void he_RunConstruction(AIJOB *e) {
     e->exSlot = -1;
     if (e->opts & 4)
       break;
-    if (cm_GetSlotState(c->constructSlot) == 0)
+    if (cm_GetSlotState(c->constructSlot) == CM_SLOT_PENDING)
       break;
-    if (cm_GetSlotState(c->constructSlot) == 2) {
+    if (cm_GetSlotState(c->constructSlot) == CM_SLOT_REFUSED) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
@@ -1711,9 +1711,9 @@ void he_RunConstruction(AIJOB *e) {
     e->exSlot = -1;
     if (e->opts & 4)
       break;
-    if (cm_GetSlotState(c->constructSlot) == 0)
+    if (cm_GetSlotState(c->constructSlot) == CM_SLOT_PENDING)
       break;
-    if (cm_GetSlotState(c->constructSlot) == 2) {
+    if (cm_GetSlotState(c->constructSlot) == CM_SLOT_REFUSED) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }

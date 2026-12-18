@@ -16,7 +16,7 @@ int lb_ExPlayerList(SRVCLIENT *c, G17MSG *m) {
   }
   memset(list, 0, sizeof(list));
   list[0] = 0;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       list[1 + list[0]++] = srv_Conns[i].id;
   memcpy(m->lobby.list, list, sizeof(list));
@@ -44,7 +44,7 @@ int lb_ExPlayerReady(SRVCLIENT *c, G17MSG *m) {
     c->flags |= SRV_JOINED;
   else
     c->flags &= ~SRV_JOINED;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
@@ -69,7 +69,7 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   n = 0;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && !(srv_Conns[i].flags & SRV_NEW))
       n++;
   if (n >= srv_MaxConns) {
@@ -81,7 +81,7 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   }
   p = &m->lobby.player;
   p->ready = 0;
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
         srv_Conns[i].player.coat == p->coat) {
       used[0] = 0;
@@ -92,11 +92,11 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
       used[5] = 0;
       used[6] = 0;
       used[7] = 0;
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
             srv_Conns[i].player.coat >= 0 && srv_Conns[i].player.coat < 8)
           used[i] = 1;
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if (used[i] == 0) {
           p->coat = i;
           break;
@@ -109,7 +109,7 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   sprintf(buf, "lb_ExPlayerHasJoined: after <<memcpy>>: %i", c->flags);
   c->flags &= ~SRV_NEW;
   sprintf(buf, "lb_ExPlayerHasJoined: before <<srv_PutConnSCommand>>: %i", c->flags);
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
@@ -131,7 +131,7 @@ int lb_ExPlayerHasLeft(SRVCLIENT *c, G17MSG *m) {
     m->lobby.state.value = 1;
   else
     m->lobby.state.value = 0;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
@@ -152,7 +152,7 @@ int lb_ExPlayerChanged(SRVCLIENT *c, G17MSG *m) {
     m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
         srv_Conns[i].player.coat == p->coat) {
       p->coat = c->player.coat;
@@ -160,7 +160,7 @@ int lb_ExPlayerChanged(SRVCLIENT *c, G17MSG *m) {
     }
   p->ready = c->player.ready;
   memcpy(&c->player, p, sizeof(CMLOBBYPLAYER));
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
@@ -177,7 +177,7 @@ int lb_ExPlayerRequest(SRVCLIENT *c, G17MSG *m) {
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   p = &m->lobby.player;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].id == p->id) {
       memcpy(p, &srv_Conns[i].player, sizeof(CMLOBBYPLAYER));
       return srv_PushSend(c, m) == -1 ? -1 : 0;
@@ -195,7 +195,7 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   if (m->lobby.chat.to != 0) {
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].id == m->lobby.chat.to) {
         if (srv_PushSend(&srv_Conns[i], m) == -1)
           return -1;
@@ -207,7 +207,7 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
     m->type = CMMSG_REFUSED;
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
       if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;

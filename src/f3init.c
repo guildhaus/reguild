@@ -1116,7 +1116,7 @@ int init_CreateStartCharacters(int unused) {
     cm_SendFieldDeltas();
     gm_AgeCharacter(ch, age);
     j = amt_SendOfficeOwner((unsigned char)ids[k], ch, 0xff);
-    while (j != -1 && cm_GetSlotState(j) == 0)
+    while (j != -1 && cm_GetSlotState(j) == CM_SLOT_PENDING)
       sv_PumpNet();
     c = ch->officeKind;
     if (c == 0x18 || c == 0x1a || c == 0x1b) {
@@ -1126,7 +1126,7 @@ int init_CreateStartCharacters(int unused) {
     } else {
       j = -1;
     }
-    while (j != -1 && cm_GetSlotState(j) == 0)
+    while (j != -1 && cm_GetSlotState(j) == CM_SLOT_PENDING)
       sv_PumpNet();
     c = ch->officeKind;
     if (c == 0x1b) {
@@ -1168,7 +1168,7 @@ int init_CreateStartCharacters(int unused) {
             gm_TitleGroup(util_Random(2) != 0 ? u->jobId : v->jobId), 1);
         lvl = 2;
         j = cm_SendCreateCharacter(8, u->netId, v->netId, n, -1, w, 0, 2);
-        while (j != -1 && cm_GetSlotState(j) == 0)
+        while (j != -1 && cm_GetSlotState(j) == CM_SLOT_PENDING)
           sv_PumpNet();
         ch = (AICHAR *)cm_GetSlotValue(j);
         cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
@@ -1179,7 +1179,7 @@ int init_CreateStartCharacters(int unused) {
       }
       cm_SendRelations(u->netId, v->netId, util_Random(0x20) + 0x60, 0);
       j = cm_SendRelations(v->netId, u->netId, util_Random(0x20) + 0x60, 0);
-      while (j != -1 && cm_GetSlotState(j) == 0)
+      while (j != -1 && cm_GetSlotState(j) == CM_SLOT_PENDING)
         sv_PumpNet();
     }
   } while (u != 0 && v != 0);
@@ -1191,7 +1191,7 @@ int init_CreateStartCharacters(int unused) {
     h = cm_SendCreateCharacter(
         3, -1, -1, util_Random(4) + 0xf, -1,
         gm_TitleNumber(util_Random(0xc) + 1, util_Random(2) + 1), 0, 0);
-    while (h != -1 && cm_GetSlotState(h) == 0)
+    while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
     ch = (AICHAR *)cm_GetSlotValue(h);
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
@@ -1203,7 +1203,7 @@ int init_CreateStartCharacters(int unused) {
     h = cm_SendCreateCharacter(
         3, -1, -1, util_Random(4) + 0xe, -1,
         gm_TitleNumber(util_Random(0xc) + 1, util_Random(2) + 1), 0, 1);
-    while (h != -1 && cm_GetSlotState(h) == 0)
+    while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
     ch = (AICHAR *)cm_GetSlotValue(h);
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
@@ -2266,7 +2266,7 @@ void init_OpenTown(void) {
         for (j = 0; j < 6; j++) {
           if (cl->jobs[j] != 0 && cl->jobs[j] == c->jobId) {
             h = cm_SendOwnership(b->id, c->netId, c->netId);
-            while (cm_GetSlotState(h) == 0)
+            while (cm_GetSlotState(h) == CM_SLOT_PENDING)
               sv_PumpNet();
             init_OpenBuilding(b);
             ok = 1;
@@ -2293,7 +2293,7 @@ void init_OpenTown(void) {
         d3_PointToWorld(list200[m], &list200[m]->pos, &vecA.v);
         ai_ObjectAngle(vecB, list200[m]);
         h = cm_RequestCreateGeb(c->netId, proto, &vecA, vecB);
-        while (h != -1 && cm_GetSlotState(h) == 0)
+        while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
           sv_PumpNet();
         geb = cm_GetSlotValue(h);
         if (geb != 0)
@@ -2332,7 +2332,7 @@ void init_OpenTown(void) {
       break;
     cm_SendBoss(c->netId, r->id);
     h = cm_SendOwnership(r->id, c->netId, c->netId);
-    while (cm_GetSlotState(h) == 0)
+    while (cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
   }
   main_SetLoadProgress(0, 0x5a);
@@ -2360,7 +2360,7 @@ void init_OpenTown(void) {
   b = gm_BuildQuery(2, 4, 0xffff, 5, gt_RAEUBERLAGER);
   if (b != 0) {
     h = cm_SendMessage3d(b, 2, ai_BTypesPtr[b->type].title2, 0x2d);
-    while (cm_GetSlotState(h) == 0)
+    while (cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
     hc = cm_GetSlotValue(h);
     cm_SendOwnership(b->id, hc->netId, hc->netId);
@@ -2387,7 +2387,7 @@ void init_OpenTown(void) {
             }
           }
           h = cm_SendMessage3d(b, 2, ai_BTypesPtr[b->type].title2, w);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           hc = cm_GetSlotValue(h);
           cm_SendOwnership(b->id, hc->netId, hc->netId);
@@ -2438,7 +2438,7 @@ void init_OpenTown(void) {
         break;
       cm_SendBoss(c->netId, r->id);
       h = cm_SendOwnership(r->id, c->netId, c->netId);
-      while (cm_GetSlotState(h) == 0)
+      while (cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
     }
     for (; i < nch; i++) {
@@ -2579,7 +2579,7 @@ void init_OpenTown(void) {
           h = cm_SendRelations(ai_Chars[j].netId, c->netId,
                                util_Random(0x40) - 0x20, 0);
           m += 2;
-          while (h != -1 && m % 10 == 0 && cm_GetSlotState(h) == 0)
+          while (h != -1 && m % 10 == 0 && cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       }
@@ -3005,7 +3005,7 @@ int init_SetupNewGame(int n) {
   AIBLD *b;
   int *pi;
 
-  if (net_Conn_rec.s == -1) {
+  if (NET_OFFLINE()) {
     t = timeGetTime();
     srand(t);
   }

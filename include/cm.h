@@ -73,7 +73,7 @@ typedef struct
   unsigned char data[0x3fe]; /* 0x02 */
 } CMSPLITBUF;
 
-extern G17MSG cm_RxPoolArr[0x2000]; /* 0x9367e0, the free receive records */
+extern G17MSG cm_RxPoolArr[CM_RX_RECORDS]; /* 0x9367e0, the free receive records */
 extern int cm_nStepNextNet;         /* 0xa687e4, d3_Time of the start */
 extern CMSPLITBUF
     cm_SplitMsg; /* 0xa68800, a long message to split (cm_SplitLenMsg bytes) */
@@ -89,8 +89,8 @@ extern char *
 extern int cm_SplitLenMsg;              /* 0xa68d30, length of cm_SplitMsg */
 extern struct AICHAR *ai_CharacterNeedBlock; /* 0xa68d34 */
 extern unsigned char cm_LongMessage_arr[];      /* 0xa68d40, a joined long message */
-extern G17MSG cm_SendRing[0x8000];      /* 0xa69140, the send ring */
-extern G17STAT cm_TxStates_tbl[0x8000];   /* 0xf31160 */
+extern G17MSG cm_SendRing[CM_SEND_SLOTS];      /* 0xa69140, the send ring */
+extern G17STAT cm_TxStates_tbl[CM_SEND_SLOTS];   /* 0xf31160 */
 extern G17MSG *cm_SendFifo_ptr;            /* 0xf81160, the messages to send */
 extern unsigned int cm_LongMsgLenVar;      /* 0xf81164, length of cm_LongMessage_arr */
 extern int cm_TailSeqNo;                  /* 0xf81168, the last sequence number */

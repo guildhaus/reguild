@@ -287,7 +287,7 @@ void ai_CannonScene(AIBLD *rec) {
   run = gv_FindEffect(rec->id);
   if (!run) {
     m = gv_RequestEffectLoad(rec);
-    while (m != -1 && cm_GetSlotState(m) == 0)
+    while (m != -1 && cm_GetSlotState(m) == CM_SLOT_PENDING)
       sv_RunFrame(0, 0x20007);
     run = gv_FindEffect(rec->id);
     if (!run)
@@ -1212,7 +1212,7 @@ void ai_CannonExplosion(CANNONSCENE *sc, AIBLD *rec) {
     n = 3;
   } else
     return;
-  while (h != -1 && cm_GetSlotState(h) == 0)
+  while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
     sv_RunFrame(0, 0x20007);
   if (n == 0)
     return;

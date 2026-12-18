@@ -932,7 +932,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
                               0xff);
         gm_SendMoneyDelta(me->netId, -8);
         slot = cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
-        while (slot != -1 && cm_GetSlotState(slot) == 0)
+        while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = 0x91;
@@ -1030,7 +1030,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 4) != 0) {
         slot = ai_SendInterrogationRefusal(me, ch, 1);
-        while (slot != -1 && cm_GetSlotState(slot) == 0)
+        while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = 0x91;
@@ -1097,7 +1097,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 4) != 0) {
         slot = ai_SendInterrogationRefusal(me, ch, 2);
-        while (slot != -1 && cm_GetSlotState(slot) == 0)
+        while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = 0x91;

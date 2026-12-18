@@ -3202,7 +3202,7 @@ void main_CloseLoadingScreen(void) {
   unsigned mask;
 
   mask = 0x24087;
-  if (net_Conn_rec.s == -1)
+  if (NET_OFFLINE())
     mask = 0x24086;
   tb_CloseFunction(main_Nothing);
   fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x1e, 1);
@@ -3422,8 +3422,8 @@ void main_RundenBeginn(void) {
   for (i = 0; i < 768; i++) {
     ch = &ai_Chars[i];
     if (ch->id != 0xffff && ch->kind >= 1 && ch->kind <= 8 &&
-        (net_Conn_rec.s == -1 ||
-         (ai_CanAct(ch) != 0 && (net_Conn_rec.s == -1 || ch->kind != 7)))) {
+        (NET_OFFLINE() ||
+         (ai_CanAct(ch) != 0 && (NET_OFFLINE() || ch->kind != 7)))) {
       if (ch->kind == 6 || ch->kind == 5) {
         rec = gm_PlayerRecord(ch);
         k = 0;
@@ -3575,7 +3575,7 @@ void main_EndRound(void) {
   sysmsg.clock0 = clk.year;
   sysmsg.tick = timeGetTime();
   q = cm_SendExSysMessage(CMSYS_WEATHER, &sysmsg);
-  while (cm_GetSlotState(q) == 0)
+  while (cm_GetSlotState(q) == CM_SLOT_PENDING)
     sv_PumpNet();
   tb_SetFunctionOff(sv_UpdateClock, 1);
   if ((ai_GameFlags & 0x80) == 0) {
@@ -4713,7 +4713,7 @@ void main_BeginPlayerRound(void) {
   }
   gm_UpdatePlayers();
   ord_AppendStatisticsRound();
-  if ((cm_NetFlags & CM_NET_MASTER) == 0 && net_Conn_rec.s != -1)
+  if ((cm_NetFlags & CM_NET_MASTER) == 0 && NET_ONLINE())
     gm_EndDayIncomes(2);
   else {
     gv_SendCrimes();
@@ -4785,13 +4785,13 @@ void main_BeginPlayerRound(void) {
       ai_GameOver = 1;
     }
     if (main_GfxOn != 0 && ai_GameOver == 0) {
-      if ((cm_NetFlags & CM_NET_MASTER) == 0 && net_Conn_rec.s != -1)
+      if ((cm_NetFlags & CM_NET_MASTER) == 0 && NET_ONLINE())
         hst_YearlyHistory(0);
       else
         hst_YearlyHistory(1);
     }
   }
-  if ((cm_NetFlags & CM_NET_MASTER) != 0 || net_Conn_rec.s == -1)
+  if ((cm_NetFlags & CM_NET_MASTER) != 0 || NET_OFFLINE())
     main_UpdateFigures();
   snd_AmbientOn = (unsigned char)sv;
 }
@@ -5036,7 +5036,7 @@ void main_GameLoop(int ctl) {
       main_SetLoadProgress(0, 100);
       if (init_BonusStart != 0)
         init_GiveFirstPlayerBuildings();
-    } else if (net_Conn_rec.s != -1) {
+    } else if (NET_ONLINE()) {
       if ((ai_GameFlags & 0x40) != 0) {
         init_JoinNetworkGame((int)ls_stPathSave.net.save);
         ai_Difficulty = 2;
@@ -5053,7 +5053,7 @@ void main_GameLoop(int ctl) {
     }
   } else if ((ai_GameFlags & 0x40) != 0) {
     ai_Difficulty = 2;
-    if (net_Conn_rec.s != -1)
+    if (NET_ONLINE())
       init_JoinNetworkGame((int)main_NetSaveName_str);
     else {
       sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER + 1],
@@ -5188,7 +5188,7 @@ void main_GameLoop(int ctl) {
       if ((ai_GameFlags & 2) == 0) {
         cm_BeginSendGroup();
         if ((ai_GameFlags & 8) != 0 ||
-            (net_Conn_rec.s != -1 && (cm_NetFlags & CM_NET_MASTER) != 0)) {
+            (NET_ONLINE() && (cm_NetFlags & CM_NET_MASTER) != 0)) {
           he_PostEvent3a();
           he_PostEvent3b();
           he_PostEventA6();
@@ -5252,7 +5252,7 @@ void main_GameLoop(int ctl) {
           while (ck.hour < 0x17) {
             gm_AddTime(&ck, 0, 0x1e, 0);
             w = cm_SendTime(&ck);
-            while (cm_GetSlotState(w) == 0)
+            while (cm_GetSlotState(w) == CM_SLOT_PENDING)
               sv_PumpNet();
           }
         }
@@ -5263,14 +5263,14 @@ void main_GameLoop(int ctl) {
       ai_CurrentPlayer++;
     }
     if (ai_GameOver == 0) {
-      if (net_Conn_rec.s == -1) {
+      if (NET_OFFLINE()) {
         /* alone: the night to 23:00, then the next day 6:00 */
         tb_SetFunctionOff(sv_UpdateClock, 1);
         night = ai_Time_rec;
         while (night.hour < 0x17) {
           gm_AddTime(&night, 0, 0x1e, 0);
           w = cm_SendTime(&night);
-          while (cm_GetSlotState(w) == 0)
+          while (cm_GetSlotState(w) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
         gm_AddTime(&night, 0x18, 0, 0);
@@ -5278,7 +5278,7 @@ void main_GameLoop(int ctl) {
         cm_SendTime(&night);
         tb_SetFunctionOff(sv_UpdateClock, 0);
       }
-      if ((cm_NetFlags & CM_NET_MASTER) != 0 || net_Conn_rec.s == -1) {
+      if ((cm_NetFlags & CM_NET_MASTER) != 0 || NET_OFFLINE()) {
         /* the office elections: a party (kind 1) of every player (the host the kind 6 one) */
         if (amt_CheckOfficeColumns() != 0) {
           memset(&party, 0, sizeof(party));

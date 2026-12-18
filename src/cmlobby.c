@@ -351,7 +351,7 @@ int cm_ExLobby(G17MSG *m, G17STAT *s) {
   G17LOBBYCHAT t;
 
   if (s != 0)
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
   switch (m->lobby.kind) {
   case CMLOBBY_LIST:
     memcpy(cm_LobbyLst, m->lobby.list, sizeof(m->lobby.list));
@@ -396,7 +396,7 @@ int cm_ExLobby(G17MSG *m, G17STAT *s) {
     return 1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   cm_LobbyStateFlags.changed = 1;
   return 0;
 }

@@ -705,7 +705,7 @@ void hmt_FillCouncils(void) {
                                  gm_SexForJob(id));
       while (h != -1 && !cm_GetSlotState(h))
         sv_PumpNet();
-      if (cm_GetSlotState(h) != 1)
+      if (cm_GetSlotState(h) != CM_SLOT_DONE)
         return;
       rank = 7;
       money = (int)(gv_RankWorth[7] * ((util_RandomF() + 1.0f) * 0.5f));

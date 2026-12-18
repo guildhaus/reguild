@@ -314,13 +314,13 @@ void ai_InitStates(void) {
   int i;
 
   cm_LeftPlayerId = -1;
-  for (i = 0; i < 0x2000; i++) {
+  for (i = 0; i < CM_RX_RECORDS; i++) {
     cm_RxPoolArr[i].type = CMMSG_NONE;
     if (i == 0)
       cm_RxPoolArr[i].prev = 0;
     else
       cm_RxPoolArr[i].prev = &cm_RxPoolArr[i - 1];
-    if (i < 0x1fff)
+    if (i < CM_RX_RECORDS - 1)
       cm_RxPoolArr[i].next = &cm_RxPoolArr[i + 1];
     else
       cm_RxPoolArr[i].next = 0;
@@ -330,9 +330,9 @@ void ai_InitStates(void) {
   cm_RecvMsg.type = CMMSG_NONE;
   cm_TailSeqNo = 0;
   cm_SendFifo_ptr = 0;
-  for (i = 0; i < 0x8000; i++) {
+  for (i = 0; i < CM_SEND_SLOTS; i++) {
     cm_TxStates_tbl[i].idx = -1;
-    cm_TxStates_tbl[i].state = 1;
+    cm_TxStates_tbl[i].state = CM_SLOT_DONE;
   }
   net_Conn_rec.rx = (NETPKT *)&cm_RecvMsg;
   cm_SendHello();
@@ -346,13 +346,13 @@ void ai_InitStates(void) {
 void ai_ResetMessages(void) {
   int i;
 
-  for (i = 0; i < 0x2000; i++) {
+  for (i = 0; i < CM_RX_RECORDS; i++) {
     cm_RxPoolArr[i].type = CMMSG_NONE;
     if (i == 0)
       cm_RxPoolArr[i].prev = 0;
     else
       cm_RxPoolArr[i].prev = &cm_RxPoolArr[i - 1];
-    if (i < 0x1fff)
+    if (i < CM_RX_RECORDS - 1)
       cm_RxPoolArr[i].next = &cm_RxPoolArr[i + 1];
     else
       cm_RxPoolArr[i].next = 0;
@@ -362,9 +362,9 @@ void ai_ResetMessages(void) {
   cm_RecvMsg.type = CMMSG_NONE;
   cm_TailSeqNo = 0;
   cm_SendFifo_ptr = 0;
-  for (i = 0; i < 0x8000; i++) {
+  for (i = 0; i < CM_SEND_SLOTS; i++) {
     cm_TxStates_tbl[i].idx = -1;
-    cm_TxStates_tbl[i].state = 1;
+    cm_TxStates_tbl[i].state = CM_SLOT_DONE;
   }
 }
 /* 0x4c3600, sends message 3 (0xa03ef57c, 0) */
@@ -437,7 +437,7 @@ int cm_QueueSplit(void) {
   first = cm_TailSeqNo + 1;
   for (off = 0; off < cm_SplitLenMsg; off += CM_BLOCK) {
     cm_TailSeqNo++;
-    i = cm_TailSeqNo & 0x7fff;
+    i = cm_TailSeqNo & (CM_SEND_SLOTS - 1);
     m = &cm_SendRing[i];
     m->type = CMMSG_SPLIT;
     m->size = cm_MessageSize(m);
@@ -449,7 +449,7 @@ int cm_QueueSplit(void) {
     if (last != 0)
       last->next7 = m->seq;
     last = m;
-    cm_TxStates_tbl[i].state = 0;
+    cm_TxStates_tbl[i].state = CM_SLOT_PENDING;
     cm_TxStates_tbl[i].idx = i;
     if (cm_SendFifo_ptr != 0) {
       for (p = cm_SendFifo_ptr; p->next != 0; p = p->next)
@@ -531,7 +531,7 @@ int cm_QueueSend(G17MSG *src) {
   if (net_Conn_rec.closed != 0)
     return -1;
   i = cm_TailSeqNo + 1;
-  m = &cm_SendRing[i & 0x7fff];
+  m = &cm_SendRing[i & (CM_SEND_SLOTS - 1)];
   i &= 0x7fff;
   if (net_Conn_rec.s != INVALID_SOCKET && (G17MSG *)net_Conn_rec.tx == m)
     return -1;
@@ -547,7 +547,7 @@ int cm_QueueSend(G17MSG *src) {
   m->next7 = 0;
   if (src->type == CMMSG_SYS && src->data[0] == CMSYS_SYNC)
     cm_LastSyncCount = m->seq;
-  cm_TxStates_tbl[i].state = 0;
+  cm_TxStates_tbl[i].state = CM_SLOT_PENDING;
   cm_TxStates_tbl[i].idx = i;
   p = cm_SendFifo_ptr;
   if (p != 0) {
@@ -567,14 +567,14 @@ int cm_QueueSend(G17MSG *src) {
 /* 0x4c3ae0, the state of slot h, -1: no slot */
 
 int cm_GetSlotState(int h) {
-  if (h >= 0 && h < 0x8000)
+  if (h >= 0 && h < CM_SEND_SLOTS)
     return cm_TxStates_tbl[h].state;
   return -1;
 }
 /* 0x4c3b10, the value of slot h */
 
 void *cm_GetSlotValue(int h) {
-  if (h >= 0 && h < 0x8000)
+  if (h >= 0 && h < CM_SEND_SLOTS)
     return cm_TxStates_tbl[h].ref;
   return 0;
 }
@@ -593,11 +593,11 @@ int cm_SendGroupState(void) {
   ret = 1;
   if (cm_FirstSeqGroup != cm_GroupEndSeqNo) {
     for (s = cm_FirstSeqGroup; s < cm_GroupEndSeqNo; s++) {
-      if (cm_TxStates_tbl[s & 0x7fff].state == 0) {
+      if (cm_TxStates_tbl[s & (CM_SEND_SLOTS - 1)].state == CM_SLOT_PENDING) {
         ret = 0;
         break;
       }
-      if (cm_TxStates_tbl[s & 0x7fff].state == 2)
+      if (cm_TxStates_tbl[s & (CM_SEND_SLOTS - 1)].state == CM_SLOT_REFUSED)
         ret = -1;
     }
   }
@@ -919,15 +919,15 @@ int cm_ExecCommands(void) {
     while (cm_FifoRecv != 0) {
       m = cm_FifoRecv;
       if (m->idx != CM_UNSEQUENCED) {
-        s = &cm_TxStates_tbl[m->idx & 0x7fff];
-        s->state = 2;
+        s = &cm_TxStates_tbl[m->idx & (CM_SEND_SLOTS - 1)];
+        s->state = CM_SLOT_REFUSED;
         s->kind = 0;
         s->ref = 0;
       }
       cm_FreeReceived(m);
     }
-    for (i = 0; i < 0x8000; i++)
-      cm_TxStates_tbl[i].state = 2;
+    for (i = 0; i < CM_SEND_SLOTS; i++)
+      cm_TxStates_tbl[i].state = CM_SLOT_REFUSED;
     if (ai_GameOver == 0) {
       ai_GameOver = 1;
       sv_PopTo(main_GameLoop);
@@ -966,8 +966,8 @@ int cm_ExecCommands(void) {
         if (t->idx == CM_UNSEQUENCED) {
           s = 0;
         } else {
-          s = &cm_TxStates_tbl[t->idx & 0x7fff];
-          s->state = 2;
+          s = &cm_TxStates_tbl[t->idx & (CM_SEND_SLOTS - 1)];
+          s->state = CM_SLOT_REFUSED;
           s->kind = 0;
           s->ref = 0;
           if (t->seq != cm_LastReqCount + 1) {
@@ -2553,14 +2553,14 @@ int cm_CheckCutsceneReady(G17MSG *m) {
   return 0;
 }
 /* 0x4c6a20, the handler of the message types that carry no command (0 the empty slot, 3 hello, 5 group begin, 6
-   group end, 7 a part of a split message): nothing to do, s->state = 1; 1 for any other type */
+   group end, 7 a part of a split message): nothing to do, s->state = CM_SLOT_DONE; 1 for any other type */
 
 int cm_ExNothing(G17MSG *m, G17STAT *s) {
   if (m->type != CMMSG_NONE && m->type != CMMSG_GROUP_BEGIN && m->type != CMMSG_GROUP_END && m->type != CMMSG_SPLIT) {
     return 1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6a50, the handler of message type 1 (the mark cm_CheckGroup puts on a group whose checks all passed):
@@ -2568,7 +2568,7 @@ int cm_ExNothing(G17MSG *m, G17STAT *s) {
 
 int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6a60, the handler of message type 4: ORs its first byte into cm_NetFlags (the flags of the session) */
@@ -2576,7 +2576,7 @@ int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
 int cm_ExNetFlags(G17MSG *m, G17STAT *s) {
   cm_NetFlags |= m->data[0];
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6a90, handler of type 8: allocates the load buffer */
@@ -2586,7 +2586,7 @@ int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
   cm_LoadBuf = mem_Alloc(cm_dwLoadSize, "cm_LoadBuf");
   cm_LoadReceived = 0;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6ad0, handler of type 9: appends 0x80 bytes to the load buffer */
@@ -2595,7 +2595,7 @@ int cm_ExLoadBlock(G17MSG *m, G17STAT *s) {
   memcpy(cm_LoadBuf + cm_LoadReceived, m->data, CM_BLOCK);
   cm_LoadReceived += CM_BLOCK;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6b20, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
@@ -2627,7 +2627,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, sizeof(b->kindData));
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 2;
     s->ref = b;
   }
@@ -2659,7 +2659,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
     return 1;
   cm_LastCharId = ai_Chars[k].netId;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[k];
   }
@@ -2705,7 +2705,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   ai_Chars[k].ref54 = m->named.ref54;
   ai_Chars[k].faith = m->named.b00c;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = c;
   }
@@ -2720,7 +2720,7 @@ int cm_ExTakeOverCharacter(G17MSG *m, G17STAT *s) {
 
   k = gm_TakeOverCharacter(m->takeover.taker, m->takeover.taken);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     if (k >= 0) {
       AIBLD *y;
       GVENTRY *x;
@@ -2758,7 +2758,7 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
     gm_KillSpieler(c->id, 1);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c6f60, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
@@ -2782,7 +2782,7 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
       return 1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c7010, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
@@ -2804,7 +2804,7 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
                  m->moveGoods.amount);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c70b0, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
@@ -3022,7 +3022,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     if (m->sell.buyer != -1) {
       s->kind = 3;
       s->ref = o2;
@@ -3124,7 +3124,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   if (f != 0)
     f->madeValue += v;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     if (m->make.objId != -1) {
       s->kind = 3;
       s->ref = o;
@@ -3180,7 +3180,7 @@ int cm_ExMoveObject(G17MSG *m, G17STAT *s) {
   y->next = *to;
   *to = y;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c7d80, handler of type 0x14: removes the message's item from the workshop object's list when the list
@@ -3202,7 +3202,7 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
     return 1;
   gm_RemoveObject(&y->list, m->removeGoods.item);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c7e20, handler of type 0x15: creates an object of the message's item in the holder and copies its 0x1f-byte
@@ -3220,7 +3220,7 @@ int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   cm_LastObjectId = o->objId;
   memcpy(&o->lvl1c, m->createObj.block, 0x1f);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c7e90, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
@@ -3278,7 +3278,7 @@ int cm_ExFieldDeltas(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c7f70, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
@@ -3334,7 +3334,7 @@ int cm_ExFieldValues(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c8050, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
@@ -3358,7 +3358,7 @@ int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
     chr->mood[k][2] = min(max(0.0, chr->mood[k][2]), 1000.0);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c8110, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
@@ -3400,7 +3400,7 @@ int cm_ExSetField(G17MSG *m, G17STAT *s) {
     break;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c81d0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
@@ -3427,7 +3427,7 @@ int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
   a.c += m->floatDelta.field;
   *a.f += m->floatDelta.delta;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c8240, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
@@ -3526,7 +3526,7 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c85c0, handler of type 0x1c: creates the job / message box of the long message (AIMSG, 0xf8 bytes copied
@@ -3571,7 +3571,7 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 4;
     s->ref = ev;
   }
@@ -3585,7 +3585,7 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
   AIJOB *ev;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 4;
     s->ref = 0;
   }
@@ -3601,7 +3601,7 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
   ev->stage = (signed char)m->setHE.kind;
   memcpy(ev->tail, cm_LongMessage_arr, sizeof(ev->tail));
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 4;
     s->ref = ev;
   }
@@ -3637,7 +3637,7 @@ int cm_ExTime(G17MSG *m, G17STAT *s) {
     sv_MarkMasterCarts();
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c8990, handler of type 0x1f: the game is over, back to the main loop (reasoned: the server's end-of-game
@@ -3646,7 +3646,7 @@ int cm_ExTime(G17MSG *m, G17STAT *s) {
 int cm_ExGameOver(G17MSG *m, G17STAT *s) {
   sv_PopTo(main_GameLoop);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c89b0, handler of type 0x20, the system message, on a copy of it by its kind: 0 seeds the random numbers and
@@ -3810,7 +3810,7 @@ int cm_ExKillCharacter(G17MSG *m, G17STAT *s) {
   AICHAR *c;
 
   if (s != 0)
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
   c = gm_FindChar(m->kill.netId);
   if (c != 0) {
     ok = 1;
@@ -3820,7 +3820,7 @@ int cm_ExKillCharacter(G17MSG *m, G17STAT *s) {
     gm_KillSpieler(c->id, m->kill.mode);
   }
   if (s != 0 && ok)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c8e70, handler of type 0x22, "cm_ExAddStraftat": stores the crime m->crime in a free slot of ai_Crimes under a
@@ -3889,7 +3889,7 @@ int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
       }
     }
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       s->kind = 6;
       s->ref = rec;
     }
@@ -3910,7 +3910,7 @@ int cm_ExRetireCrime(G17MSG *m, G17STAT *s) {
     return 3;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c90d0, message 0x24: stores the proof pair (the crime id, the character's netId) in ai_Evidence */
@@ -3924,7 +3924,7 @@ int cm_ExProofExecuted(G17MSG *m, G17STAT *s) {
     ai_Evidence[i][1] = m->proof.id;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c9110, message 0x25: drops the proof pair (the crime id, the character's netId) from ai_Evidence */
@@ -3938,7 +3938,7 @@ int cm_ExDropEvidence(G17MSG *m, G17STAT *s) {
       ai_Evidence[i][0] = -1;
       ai_Evidence[i][1] = -1;
       if (s != 0)
-        s->state = 1;
+        s->state = CM_SLOT_DONE;
       return 0;
     }
   }
@@ -3973,7 +3973,7 @@ int cm_ExSendCutInfo(G17MSG *m, G17STAT *s) {
     return 1;
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = &cm_CutInfos[i];
   }
@@ -3990,7 +3990,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
 
   memcpy(buf, cm_LongMessage_arr, sizeof(buf));
   d = &m->newParty;
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextPartyId = d->partyId;
   o = cm_AllocParty(buf);
   if (o != 0) {
@@ -4001,7 +4001,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
   if (o != 0) {
     o->seed = d->seed;
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       s->kind = 9;
       s->ref = o;
     }
@@ -4028,7 +4028,7 @@ int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
   if (ai_GameFlags & 4)
     o->flags |= 0x80;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 9;
     s->ref = o;
   }
@@ -4045,7 +4045,7 @@ int cm_ExAddPartyMember(G17MSG *m, G17STAT *s) {
   if (cm_AddPartyMember(d->partyId, d->member) == 0)
     return 1;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c9400, message 0x2a: removes the member netId (data[4]) from the scene party data[0] */
@@ -4056,7 +4056,7 @@ int cm_ExLeaveParty(G17MSG *m, G17STAT *s) {
   if (cm_RemovePartyMember(m->leaveParty.partyId, m->leaveParty.member) == 0)
     return 1;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c9450, handler of type 0x2b: removes from the holder data[0] (gm_FindById: a building, a character or an
@@ -4071,7 +4071,7 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0)
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
   gm_FindById(&bld, &obj, &chr, m->remove.holder);
   if (bld != 0) {
     if (m->remove.objId == -1)
@@ -4096,7 +4096,7 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
   } else
     return -1;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4c9520, handler of type 0x2c: sets the plant m->plant at its cell of the building's vegetation map (in the
@@ -4140,7 +4140,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
       }
       if (s != 0) {
         s->ref = o;
-        s->state = 1;
+        s->state = CM_SLOT_DONE;
         s->kind = 5;
       }
       return 0;
@@ -4173,7 +4173,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
   int k;
 
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->obj.objectId;
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
@@ -4185,7 +4185,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   o->sermon = m->obj.value.sermon;
   o->sermon.enabled = 0;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 3;
     s->ref = o;
   }
@@ -4203,7 +4203,7 @@ int cm_ExChrWalkTo(G17MSG *m, G17STAT *s) {
   if (p != 0) {
     ch_AddAction(p, 0x2d, m->walk.x, m->walk.z, m->walk.scene);
     if (s != 0) {
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
       s->kind = 0;
       s->ref = 0;
     }
@@ -4257,7 +4257,7 @@ int cm_ExChrWalkToDummy(G17MSG *m, G17STAT *s) {
     ch_AddAction(p, 0x39, i);
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4331,7 +4331,7 @@ int cm_ExChrMoveToUniverse(G17MSG *m, G17STAT *s) {
     ch_AddAction(p, 0x38, 1);
   }
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4349,7 +4349,7 @@ int cm_ExChrStop(G17MSG *m, G17STAT *s) {
     return 2;
   ch_StopActions(p);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4369,7 +4369,7 @@ int cm_ExChrSetPos(G17MSG *m, G17STAT *s) {
     return 1;
   ch_SetPos(p, &d->pos, 1);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4387,7 +4387,7 @@ int cm_ExCartState(G17MSG *m, G17STAT *s) {
     return 1;
   ch_AddAction(p, 0x38, m->cart.state);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4403,7 +4403,7 @@ int cm_ExPlaceOnStage(G17MSG *m, G17STAT *s) {
   if (o == 0)
     return 1;
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 7;
     s->ref = o;
   }
@@ -4670,7 +4670,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
     err_Message(buf);
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 7;
     s->ref = p;
   }
@@ -4712,7 +4712,7 @@ int cm_ExChrUseGates(G17MSG *m, G17STAT *s) {
   if (k >= 0)
     ch_UseGate(p, gate, gate2, k, b->id, q->objId);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4731,7 +4731,7 @@ int cm_ExChrAnim(G17MSG *m, G17STAT *s) {
     return 2;
   ch_QueueAnim(p, m->anim.name, m->anim.count);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4755,7 +4755,7 @@ int cm_ExOwnership(G17MSG *m, G17STAT *s) {
     return 2;
   gm_AssignBuilding(b, c2->id, c1->id);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4788,7 +4788,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   }
   c->bld2 = b;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4812,7 +4812,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   EVTSCRIPT *sc;
   int i, save, season, size;
 
-  if (net_Conn_rec.s != (unsigned int)-1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->upgrade.nextObjId;
   b = gm_BuildQuery(1, 1, m->upgrade.bldId);
   if (b == 0)
@@ -4915,7 +4915,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   }
   gm_RefreshGoodsLists(ai_OwnPlayer);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4960,7 +4960,7 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
   d3if_SelectScene(save, 1);
   gm_FreeBuilding(b);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -4994,7 +4994,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   AIWEAPON *w;
   unsigned char title;
 
-  if (net_Conn_rec.s != (unsigned int)-1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->hire.objectId;
   else
     m->hire.seed = rand();
@@ -5014,7 +5014,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
                           home);
   if (c == 0) {
     if (s != 0) {
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
       s->kind = 1;
       s->ref = 0;
     }
@@ -5063,7 +5063,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   if (m->hire.job != 0)
     c->budget = b->budget;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = c;
   }
@@ -5125,7 +5125,7 @@ int cm_ExCharModel(G17MSG *m, G17STAT *s) {
       strcpy(c->scene->body, "");
     d3if_SelectScene(save, 1);
     if (s != 0) {
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
       s->kind = 1;
       s->ref = c;
     }
@@ -5145,7 +5145,7 @@ int cm_ExGoodsRecord(G17MSG *m, G17STAT *s) {
     return 1;
   memcpy(r, &m->data[1], sizeof(GMSTOCK));
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5168,7 +5168,7 @@ int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
   g->f2c += m->goods.f2c;
   g->price += m->goods.price;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5179,7 +5179,7 @@ int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
 int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
   ord_LoadStatistics(&m->data[0]);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5195,7 +5195,7 @@ int cm_ExUpdateSmoke(G17MSG *m, G17STAT *s) {
   if (b != 0 && b->object != 0 && gm_IsHomeType(b) == 0)
     sv_UpdateChimneySmoke(b);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5211,7 +5211,7 @@ int cm_ExSkillsChanged(G17MSG *m, G17STAT *s) {
   if (c != 0 && c->bld2 != 0)
     gm_ShowBuildingObjects(c->bld2);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5271,7 +5271,7 @@ int cm_ExChangePlayerHe(G17MSG *m, G17STAT *s) {
   if (c->id != 0xffff)
     sv_MoveToGroup(c->bld, m->clear.room, c->id, 0);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5289,7 +5289,7 @@ int cm_ExSetJob(G17MSG *m, G17STAT *s) {
   gm_SetJob(c->id, m->setJob.job);
   gm_ChooseHeadIcon(c);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5303,12 +5303,12 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   AIOBJ *t;
   int id, k;
 
-  if (net_Conn_rec.s != (unsigned int)-1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->spawn.objectId;
   else
     m->spawn.seed = timeGetTime();
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 1;
     s->ref = 0;
   }
@@ -5338,7 +5338,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   }
   cm_LastCharId = ai_Chars[id].netId;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
@@ -5355,7 +5355,7 @@ int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
     return 1;
   gm_FreeObject(t);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5390,7 +5390,7 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
     strcat(cm_ChatLogList, m->chat.text);
     sv_ChatTime = d3_Time;
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       s->kind = 0;
       s->ref = 0;
     }
@@ -5420,7 +5420,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
   c = gm_FindChar(m->geb.owner);
   if (c == 0)
     return 1;
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->geb.objectId;
   b = gm_CreateBuilding(m->geb.kind, c->id);
   if (b == 0)
@@ -5483,7 +5483,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 2;
     s->ref = b;
   }
@@ -5503,7 +5503,7 @@ int cm_ExCharHalt(G17MSG *m, G17STAT *s) {
   if (g != 0 && g->scriptId != -1)
     evt_Stop(evt_FindById(g->scriptId));
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5531,7 +5531,7 @@ int cm_ExObjCell(G17MSG *m, G17STAT *s) {
       strcpy(r->u.walk.tname, m->objCell.name2);
       r->u.walk.flags |= CH_WALK_TARGET;
     }
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
     return 0;
@@ -5564,7 +5564,7 @@ int cm_ExWalkPath(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5599,7 +5599,7 @@ int cm_ExCutEntry(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -5627,7 +5627,7 @@ int cm_ExCutEntryUpdate(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -5646,7 +5646,7 @@ int cm_ExDamage(G17MSG *m, G17STAT *s) {
     r->health = m->damage.health;
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -5664,7 +5664,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
   int i, k;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5704,7 +5704,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
       ai_ShowPurchaseNews(c, &ai_Chars[ai_PlayerId], b, m->script.price);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cc510, handler of message 0x54 (cm_SendTableRequest): the seats of the table (object kind 0x12d) in the
@@ -5720,7 +5720,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
   int i, j;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5742,7 +5742,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (j >= 4)
       return 1;
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
     q->seats[j] = m->table.charId;
@@ -5762,7 +5762,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (j >= 4)
       return 1;
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
     q->seats[j] = -1;
@@ -5782,7 +5782,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (q == 0)
       return 1;
     if (s != 0) {
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
     for (j = 0; j < 4; j++) {
@@ -5851,7 +5851,7 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
     break;
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -5862,14 +5862,14 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
 
 int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
   if (ord_HandleMessageRecord(&m->record) == 0)
     return 1;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cc920, handler of message 0x57 (cm_SendChrDelete): deletes the scene character of the character
@@ -5880,7 +5880,7 @@ int cm_ExChrDelete(G17MSG *m, G17STAT *s) {
   AICHAR *c;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5889,7 +5889,7 @@ int cm_ExChrDelete(G17MSG *m, G17STAT *s) {
     ch_Delete(c->scene);
     c->scene = 0;
     if (s != 0)
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
     return 0;
   }
   return 1;
@@ -5915,7 +5915,7 @@ int cm_ExCancelParty(G17MSG *m, G17STAT *s) {
   }
   cm_ClearParty(m->cancelParty.partyId);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5931,11 +5931,11 @@ int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
 
   if (cm_CheckCutsceneReady(m) != 0) {
     if (s != 0)
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
     return 1;
   }
   if (s != 0)
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
   q = cm_PartyById(m->ready.partyId);
   if (q != 0)
     q->state = 1;
@@ -5945,7 +5945,7 @@ int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
       c->partyId = m->ready.partyId;
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5960,7 +5960,7 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
 
   c = gm_FindChar(m->money.charId);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5972,7 +5972,7 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
     v = 0x32;
   c->money = v;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4ccb10, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
@@ -5985,7 +5985,7 @@ int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
 
   c = gm_FindChar(m->heldRounds.charId);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -5999,7 +5999,7 @@ int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
     sv_PopTo(ai_GameFrame);
   amt_ClearOfficesIfAll(c, m->heldRounds.all);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4ccbd0, handler of message 0x5c, the office-swap request m->trade (an AMTTRADE, sent by amt_SendOfficeSwap): sets
@@ -6010,13 +6010,13 @@ int cm_ExOfficeSwap(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
   r = amt_ExecuteSwapMessage(&m->trade);
   if (s != 0 && r != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   if (r != 0)
     return 0;
   return 1;
@@ -6030,7 +6030,7 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   float f;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6046,7 +6046,7 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   f = (f < 252.0f ? f : 252.0f) > 0.0f ? (f < 252.0f ? f : 252.0f) : 0.0f;
   c->skills[m->skill.skill] = (unsigned char)f;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 
@@ -6061,10 +6061,10 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   AIOBJ *r;
   int v;
 
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->spy.objId;
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6097,7 +6097,7 @@ found:
     v = r->report.know;
   r->report.know = v;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cce00, the handler table's entry for message 0x5f, the network lobby: the body is cm_ExLobby (0x4cd870), which
@@ -6114,11 +6114,11 @@ int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->graveOrder.objId;
   else
     m->graveOrder.seed = rand();
@@ -6148,7 +6148,7 @@ int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
     return -1;
   }
   if (s != 0 && r == 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return r;
 }
 /* 0x4cced0, handler of message 0x61, the grave move m->data (a GVMOVE): moves the dead of one grave size to another
@@ -6158,13 +6158,13 @@ int cm_ExGraveMove(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
   r = gv_MoveGrave(&m->graveMove);
   if (s != 0 && r == 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return r;
 }
 /* 0x4ccf10, handler of message 0x62, the raising of a dead person m->data (a GVRAISE): in a net game its objId is the
@@ -6176,11 +6176,11 @@ int cm_ExRaiseDead(G17MSG *m, G17STAT *s) {
   int id;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->raiseDead.objId;
   else
     m->raiseDead.seed = rand();
@@ -6189,7 +6189,7 @@ int cm_ExRaiseDead(G17MSG *m, G17STAT *s) {
   if (id == 0xffff)
     return -1;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
@@ -6204,11 +6204,11 @@ int cm_ExCreateAlchemist(G17MSG *m, G17STAT *s) {
   int id;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn_rec.s != -1)
+  if (NET_ONLINE())
     ai_NextObjectId = m->ahmCreate.charId;
   else
     m->ahmCreate.seed = rand();
@@ -6217,7 +6217,7 @@ int cm_ExCreateAlchemist(G17MSG *m, G17STAT *s) {
   if (id == 0xffff)
     return -1;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
@@ -6235,7 +6235,7 @@ int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6271,7 +6271,7 @@ int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
     return -3;
   }
   if (s != 0 && r != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cd130, handler of message 0x65, the master change m->master (a G17MASTERMSG): the party m->master.partyId gets
@@ -6281,7 +6281,7 @@ int cm_ExMasterChange(G17MSG *m, G17STAT *s) {
   G28REC *q;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6290,7 +6290,7 @@ int cm_ExMasterChange(G17MSG *m, G17STAT *s) {
     return 1;
   q->host = m->master.masterId;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cd180, handler of message 0x66: 'nCTa' reserves the effect m->effect.effectId, 'nCTd' stops it;
@@ -6300,7 +6300,7 @@ int cm_ExEffect(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6311,7 +6311,7 @@ int cm_ExEffect(G17MSG *m, G17STAT *s) {
   else
     return -1;
   if (s != 0 && r != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   if (r != 0)
     return 0;
   return -1;
@@ -6323,13 +6323,13 @@ int cm_ExShots(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
   r = gv_StartShot(&m->shots, s);
   if (s != 0 && r != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   if (r != 0)
     return 0;
   return -1;
@@ -6344,7 +6344,7 @@ int cm_ExSetRoute(G17MSG *m, G17STAT *s) {
   int n, i;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6366,7 +6366,7 @@ int cm_ExSetRoute(G17MSG *m, G17STAT *s) {
   pts[i - 1].next = 0;
   cart->route = rt_CopyPoints(pts);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* 0x4cd2f0, handler of message 0x69 (cm_SendClearRoute): frees the route of the cart m->route.objId (its
@@ -6376,7 +6376,7 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
   AIOBJ *q;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -6388,7 +6388,7 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
     q->route = 0;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 
@@ -6564,7 +6564,7 @@ int (*cm_Checks[0x6a])(G17MSG *m) = {
     cm_CheckNothing};      /* 0x60bf40, the check of each type (groups 5..6) */
 int cm_RecvCount = 0;      /* 0x6f0cd0, received messages */
 int cm_NoticeCount = 0;    /* 0x6f0cd4 */
-G17MSG cm_RxPoolArr[0x2000]; /* 0x9367e0, the free receive records */
+G17MSG cm_RxPoolArr[CM_RX_RECORDS]; /* 0x9367e0, the free receive records */
 int cm_LastSyncCount;       /* 0xa687e0, "cm_LastSyncCount" (net.h) */
 int cm_nStepNextNet;         /* 0xa687e4, d3_Time of the start */
 CMSPLITBUF
@@ -6583,10 +6583,10 @@ int cm_SplitLenMsg; /* 0xa68d30, length of cm_SplitMsg */
 struct AICHAR *
     ai_CharacterNeedBlock; /* 0xa68d34, the character ai_BeginNeedBlock builds the block for */
 unsigned char cm_LongMessage_arr[1024]; /* 0xa68d40, a joined long message */
-G17MSG cm_SendRing[0x8000];     /* 0xa69140, the send ring */
+G17MSG cm_SendRing[CM_SEND_SLOTS];     /* 0xa69140, the send ring */
 char *cm_LoadBuf;               /* 0xf31140, the load buffer ("cm_LoadBuf") */
 int cm_DayEndRequest;           /* 0xf31144 */
-G17STAT cm_TxStates_tbl[0x8000];  /* 0xf31160 */
+G17STAT cm_TxStates_tbl[CM_SEND_SLOTS];  /* 0xf31160 */
 G17MSG *cm_SendFifo_ptr;           /* 0xf81160, the messages to send */
 unsigned int cm_LongMsgLenVar;     /* 0xf81164, length of cm_LongMessage_arr */
 G17MSG cm_RecvMsg;              /* 0xf81180, the message being received */

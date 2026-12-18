@@ -371,7 +371,7 @@ void he_RunStammtisch(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   gm_FindById(&bld, 0, 0, m->innInnId);
@@ -482,7 +482,7 @@ void he_RunChurchService(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   gm_FindById(&bld, 0, 0, e->from);
@@ -632,7 +632,7 @@ void he_RunTrial(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -762,7 +762,7 @@ void he_RunThreat(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   a = gm_FindChar(e->partner1);
@@ -1244,7 +1244,7 @@ void he_RunPamphlet(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  if ((e->opts & 4) || (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0))
+  if ((e->opts & 4) || (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING))
     return;
   e->exSlot = -1;
   if (coll == 0) {
@@ -1389,7 +1389,7 @@ void he_RunCourtship(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+    if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
       return;
     e->exSlot = -1;
     switch (e->stage) {
@@ -1930,7 +1930,7 @@ void he_RunRaid(AIJOB *e) {
     leaving = 1;
     e->stage = 1;
   }
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -2098,7 +2098,7 @@ void he_RunRaid(AIJOB *e) {
     e->stage = 1;
     return;
   case 4:
-    if (cm_GetSlotState(e->raidSlot) == 0)
+    if (cm_GetSlotState(e->raidSlot) == CM_SLOT_PENDING)
       return;
     e->raidParty = ((G28REC *)cm_GetSlotValue(e->raidSlot))
                        ->id; /* the slot's value: the party record made */
@@ -2512,7 +2512,7 @@ void he_AllocInsult(AIJOB *e) {
 void he_RunInsult(AIJOB *e) {
   AICHAR *a, *b;
 
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -2612,7 +2612,7 @@ void he_RunGeselle(AIJOB *e) {
   gm_FindById(0, 0, &chr, e->geselleChrId);
   if (e->stage == -2 || bld == 0)
     he_FreeEvent(e);
-  if (e->stage == 0 && cm_GetSlotState(e->geselleSlot) != 0) {
+  if (e->stage == 0 && cm_GetSlotState(e->geselleSlot) != CM_SLOT_PENDING) {
     c = (AICHAR *)cm_GetSlotValue(e->geselleSlot);
     if (c != 0) {
       title = (c->sex ? 0x230 : 0x20d) + (unsigned char)c->title;
@@ -2669,7 +2669,7 @@ int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, int lo, float h
 void he_RunIntimidate(AIJOB *e) {
   int st;
 
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   st = e->stage;
   e->exSlot = -1;
@@ -3328,7 +3328,7 @@ void he_RunApprenticeship(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -3412,7 +3412,7 @@ void he_RunUniversity(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -3664,7 +3664,7 @@ void he_RunPlague(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   if (e->stage == 5)
     he_BeginPlague(e);
@@ -3672,7 +3672,7 @@ void he_RunPlague(AIJOB *e) {
   case 0:
     carrier = p->plagueCarriers;
     for (i = 4; i != 0; i--) {
-      if (cm_GetSlotState(*carrier) == 1 &&
+      if (cm_GetSlotState(*carrier) == CM_SLOT_DONE &&
           (r = cm_GetSlotValue(*carrier)) != 0)
         *carrier = r->netId;
       else
@@ -4084,7 +4084,7 @@ void he_RunProtectionAsk(AIJOB *e) {
     if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
     now = ai_Time_rec;
-    if (net_Conn_rec.s == -1) {
+    if (NET_OFFLINE()) {
       now.hour = 6;
       now.min = 0;
     }
@@ -4156,7 +4156,7 @@ void he_RunProtection(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   if (c == 0 || b == 0 || b->owner == 0xffff) {
@@ -4525,7 +4525,7 @@ void he_RunCountryPatrol(AIJOB *e) {
     return;
   case 3:
     gm_AddTime(&e->end, 0, 1, 0);
-    if (cm_GetSlotState(g->gatheringPartySlot) == 0) {
+    if (cm_GetSlotState(g->gatheringPartySlot) == CM_SLOT_PENDING) {
       e->exSlot = cm_SendExSetHE(3, e);
       return;
     }
@@ -5216,7 +5216,7 @@ void he_RunBard(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -5387,13 +5387,13 @@ void he_RunPopulation(AIJOB *e) {
     e->exSlot = cm_SendExSetHE(2, e);
     break;
   case 3:
-    if (cm_GetSlotState(p->populationSlot) == 0) {
+    if (cm_GetSlotState(p->populationSlot) == CM_SLOT_PENDING) {
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 0, 1);
       e->exSlot = cm_SendExSetHE(3, e);
       break;
     }
-    if (cm_GetSlotState(p->populationSlot) == 2) {
+    if (cm_GetSlotState(p->populationSlot) == CM_SLOT_REFUSED) {
       gm_AddTime(&e->end, 1, 0, 0);
       p->populationSlot = -1;
       e->exSlot = cm_SendExSetHE(6, e);
@@ -5822,11 +5822,11 @@ void he_RunDarkCorner(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   switch (e->stage) {
   case 0:
-    if (cm_GetSlotState(d->darkCornerCarrier) == 1) {
+    if (cm_GetSlotState(d->darkCornerCarrier) == CM_SLOT_DONE) {
       d->darkCornerCarrier =
           ((AICHAR *)cm_GetSlotValue(d->darkCornerCarrier))->netId;
       gm_AddTime(&e->end, 0, 1, 0);
@@ -7008,7 +7008,7 @@ void he_RunWalk(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 5, 0);
@@ -7408,7 +7408,7 @@ void he_RunApplicants(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {

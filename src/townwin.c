@@ -612,9 +612,9 @@ int ai_OfficeApplicantsWindow(AICHAR *me, unsigned int office) {
     } else if (d2_ClickId != -1) {
       if (d2_PointerObj == apply) {
         slot = amt_ApplyForOffice(me, office);
-        while (slot != -1 && cm_GetSlotState(slot) == 0)
+        while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
-        if (cm_GetSlotState(slot) == 1)
+        if (cm_GetSlotState(slot) == CM_SLOT_DONE)
           ok = 1;
         ai_CampaignStep(0x2f, 0, 0, office);
       } else if (d2_PointerObj == column) {
@@ -1448,7 +1448,7 @@ void ai_IndulgenceWindow(AIBLD *bld, AIOBJ *room) {
       } else {
         slot = cm_SendMoveGoods(-1, me->netId, ai_OwnPlayer, price);
       }
-      while (slot != -1 && cm_GetSlotState(slot) == 0)
+      while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
       txt_Format(buf, TXT_MN_ABLASSKAUF_TOP5, me->donated,
                  gm_DonationRank(ai_PlayerId, 0));
@@ -1825,7 +1825,7 @@ void ai_SermonWindow(AIBLD *bld) {
     msg.fromId = bld->id;
     msg.service.mode = 0;
     slot = cm_SendLongMessage(&msg);
-    while (slot != -1 && cm_GetSlotState(slot) == 0)
+    while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
       sv_RunFrame(0, 0x677c7);
     ev = (AIJOB *)cm_GetSlotValue(slot);
   }
@@ -1937,7 +1937,7 @@ void ai_SermonWindow(AIBLD *bld) {
           slot = cm_SendFieldDeltas();
           changed = 1;
           state = 1;
-          while (slot != -1 && cm_GetSlotState(slot) == 0)
+          while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x677c7);
         }
       } else if (d2_PointerObj == pickBtn) {
@@ -1963,7 +1963,7 @@ void ai_SermonWindow(AIBLD *bld) {
           slot = cm_SendFieldDeltas();
           state = 2;
           changed = 1;
-          while (slot != -1 && cm_GetSlotState(slot) == 0)
+          while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x677c7);
         }
       } else if (d2_PointerObj == clearBtn) {
@@ -1985,7 +1985,7 @@ void ai_SermonWindow(AIBLD *bld) {
         slot = cm_SendFieldDeltas();
         changed = 1;
         state = 1;
-        while (slot != -1 && cm_GetSlotState(slot) == 0)
+        while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_RunFrame(0, 0x677c7);
       } else if (d2_PointerObj == cancelBtn) {
         sv_PopRequest = 1;

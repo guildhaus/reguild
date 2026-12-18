@@ -1453,7 +1453,7 @@ void amt_ElectOffices(int unused, int n, AMTREC *recs) {
         }
       }
       r = amt_SendOfficeMessage(p->idx, 0, 0, 3, 0xff);
-      while (r != -1 && cm_GetSlotState(r) == 0)
+      while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
         sv_PumpNet();
     } else {
       for (j = 0; j < n; j++) {
@@ -1468,7 +1468,7 @@ void amt_ElectOffices(int unused, int n, AMTREC *recs) {
         }
       }
       r = amt_SendOfficeMessage(p->idx, o, 0, 1, 0xff);
-      while (r != -1 && cm_GetSlotState(r) == 0)
+      while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
         sv_PumpNet();
     }
   }
@@ -1509,7 +1509,7 @@ void amt_ElectOffices(int unused, int n, AMTREC *recs) {
       continue;
     if (k == 1) {
       r = amt_SendOfficeMessage(recs[i].idx, cand[0], 0, 1, 0xff);
-      while (r != -1 && cm_GetSlotState(r) == 0)
+      while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
         sv_PumpNet();
       continue;
     }
@@ -1547,7 +1547,7 @@ void amt_ElectOffices(int unused, int n, AMTREC *recs) {
     }
     if (!tie) {
       r = amt_SendOfficeMessage(recs[i].idx, cand[bi], 0, 1, 0xff);
-      while (r != -1 && cm_GetSlotState(r) == 0)
+      while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
         sv_PumpNet();
       continue;
     }
@@ -1562,7 +1562,7 @@ void amt_ElectOffices(int unused, int n, AMTREC *recs) {
       m = (m + 1) % k;
     } while (left != 0);
     r = amt_SendOfficeMessage(recs[i].idx, cand[bi], 0, 1, 0xff);
-    while (r != -1 && cm_GetSlotState(r) == 0)
+    while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
       sv_PumpNet();
   }
 }
@@ -1602,11 +1602,11 @@ int amt_CheckOfficeColumns(void) {
           fl[i] |= 1;
         else if (a != 0 && a->health != 0) {
           r = amt_SendOfficeMessage((char)list[j].idx, 0, 0, 4, 0xff);
-          while (r != -1 && cm_GetSlotState(r) == 0)
+          while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
             sv_PumpNet();
         } else {
           r = amt_SendOfficeMessage((char)list[j].idx, b, 0, 1, 0xff);
-          while (r != -1 && cm_GetSlotState(r) == 0)
+          while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       } else if (list[j].state == 3 && list[j].cnt > 0) {
@@ -1800,7 +1800,7 @@ void amt_UpdateOffices(void) {
       }
     } else if (amt_Table_tbl[i].state != 1)
       r = amt_SendOfficeMessage((char)amt_Table_tbl[i].idx, c, 0, 1, 0xff);
-    while (r != -1 && cm_GetSlotState(r) == 0)
+    while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
       sv_PumpNet();
   }
   for (c = ai_Chars;
@@ -2313,7 +2313,7 @@ void amt_CheckOffices(void) {
         continue;
       amt_SendOfficeLost(c, p->kind);
       r = amt_SendOfficeMessage((char)p->idx, 0, 0, 4, 0xff);
-      while (r != -1 && cm_GetSlotState(r) == 0)
+      while (r != -1 && cm_GetSlotState(r) == CM_SLOT_PENDING)
         sv_PumpNet();
     }
   }

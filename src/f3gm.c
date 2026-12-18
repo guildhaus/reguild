@@ -2449,9 +2449,9 @@ void gm_PartnerStep(AICHAR *c) {
       mate = c;
     }
     h = cm_SendCreateCharacter(8, o->netId, c->netId, 0, t, 0, 0, arg);
-    while (cm_GetSlotState(h) == 0)
+    while (cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
-    if (cm_GetSlotState(h) == 2)
+    if (cm_GetSlotState(h) == CM_SLOT_REFUSED)
       return;
     child = (AICHAR *)(cm_GetSlotValue(h));
     if (mate != 0) {
@@ -2612,9 +2612,9 @@ void gm_PopulationStep(void) {
   if (kids < 6 && util_Random(4) == 0) {
     h = cm_SendCreateCharacter(0x10, -1, -1, util_Random(4) + 0x10, -1, 0, 0,
                                0);
-    while (h != -1 && cm_GetSlotState(h) == 0)
+    while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
-    if (cm_GetSlotState(h) == 1) {
+    if (cm_GetSlotState(h) == CM_SLOT_DONE) {
       settled++;
       nc = (AICHAR *)(cm_GetSlotValue(h));
       cm_SendMoveGoodsUnchecked(nc->netId, -1, ai_OwnPlayer,
@@ -2629,9 +2629,9 @@ void gm_PopulationStep(void) {
       h = cm_SendCreateCharacter(
           3, -1, -1, 0x14, -1,
           gm_TitleNumber(util_Random(0xc) + 1, util_Random(2) + 1), 0, 2);
-      while (h != -1 && cm_GetSlotState(h) == 0)
+      while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
-      if (cm_GetSlotState(h) == 1) {
+      if (cm_GetSlotState(h) == CM_SLOT_DONE) {
         int office = util_Random(0xc) + 10;
         nc = (AICHAR *)(cm_GetSlotValue(h));
         cm_SendMoveGoodsUnchecked(nc->netId, -1, ai_OwnPlayer,

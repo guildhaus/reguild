@@ -509,7 +509,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
     e->stage = e->stage + 1;
     return;
   case 2:
-    if (cm_GetSlotState(s->saleSlot) == 0)
+    if (cm_GetSlotState(s->saleSlot) == CM_SLOT_PENDING)
       return;
     p = (AIOBJ *)cm_GetSlotValue(s->saleSlot);
     b = gm_BuildQuery(1, 1, e->from);
@@ -650,7 +650,7 @@ void he_RunHireWorker(AIJOB *e) {
     e->stage = e->stage + 1;
     return;
   case 2:
-    if (c->customersSlot == -1 || cm_GetSlotState(c->customersSlot) == 0)
+    if (c->customersSlot == -1 || cm_GetSlotState(c->customersSlot) == CM_SLOT_PENDING)
       return;
     p = (AICHAR *)cm_GetSlotValue(c->customersSlot);
     if (p == 0) {
@@ -783,7 +783,7 @@ void he_RunHireMaster(AIJOB *e) {
     e->stage = e->stage + 1;
     return;
   case 2:
-    if (cm_GetSlotState(h->hireSlot) == 0)
+    if (cm_GetSlotState(h->hireSlot) == CM_SLOT_PENDING)
       return;
     p = (AICHAR *)cm_GetSlotValue(h->hireSlot);
     if (p == 0) {
@@ -1480,7 +1480,7 @@ void he_RunTransport(AIJOB *e) {
   char text[0x400];
 
   if ((e->opts & 2) != 0 && e->exSlot != -1) {
-    if (cm_GetSlotState(e->exSlot) == 0)
+    if (cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
       return;
     e->exSlot = -1;
   }
@@ -1510,9 +1510,9 @@ void he_RunTransport(AIJOB *e) {
       return;
     if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
-    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == 0)
+    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == CM_SLOT_PENDING)
       return;
-    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == 2) {
+    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == CM_SLOT_REFUSED) {
       e->exSlot = cm_SendExSetHE(-1, e);
       break;
     }
@@ -1569,7 +1569,7 @@ void he_RunTransport(AIJOB *e) {
   case 2:
     if (!e->opts & 2) /* the original's test: `!` before `&`, never true */
       return;
-    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == 0)
+    if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == CM_SLOT_PENDING)
       return;
     t->transportRoute = -1;
     gm_BuildQuery(1, 1, t->transportGoal);
@@ -2598,13 +2598,13 @@ void he_RunSabotage(AIJOB *e) {
   AICHAR *c;
   char text[0x400];
 
-  if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == 0)
+  if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == CM_SLOT_PENDING)
     return;
   switch (e->stage) {
   case 0: {
     AIFIN *fin;
 
-    if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == 0)
+    if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == CM_SLOT_PENDING)
       return;
     c = (AICHAR *)cm_GetSlotValue(x->sabotageSlot);
     if (c != 0) {
@@ -2678,7 +2678,7 @@ void he_RunSabotage(AIJOB *e) {
     AIJOB *w;
     CRIME *cr;
 
-    if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == 0)
+    if (x->sabotageSlot != -1 && cm_GetSlotState(x->sabotageSlot) == CM_SLOT_PENDING)
       return;
     b = gm_BuildQuery(1, 1, x->sabotageTarget);
     w = he_FindEvent(1, 1, x->sabotageWatch);
@@ -3011,11 +3011,11 @@ void he_RunSpying(AIJOB *e) {
   }
   if ((e->opts & 4) != 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   switch (e->stage) {
   case 0:
-    if (s->spyingSpy != -1 && cm_GetSlotState(s->spyingSpy) == 0)
+    if (s->spyingSpy != -1 && cm_GetSlotState(s->spyingSpy) == CM_SLOT_PENDING)
       return;
     c = (AICHAR *)cm_GetSlotValue(s->spyingSpy);
     if (c != 0) {
@@ -3194,7 +3194,7 @@ void he_RunBrawl(AIJOB *e) {
   case 0: {
     AIFIN *fin;
 
-    if (br->brawlSlot != -1 && cm_GetSlotState(br->brawlSlot) == 0)
+    if (br->brawlSlot != -1 && cm_GetSlotState(br->brawlSlot) == CM_SLOT_PENDING)
       return;
     c = (AICHAR *)cm_GetSlotValue(br->brawlSlot);
     if (c != 0) {
@@ -3264,7 +3264,7 @@ void he_RunBrawl(AIJOB *e) {
     AIJOB *w;
     CRIME *cr;
 
-    if (br->brawlSlot != -1 && cm_GetSlotState(br->brawlSlot) == 0)
+    if (br->brawlSlot != -1 && cm_GetSlotState(br->brawlSlot) == CM_SLOT_PENDING)
       return;
     b = gm_BuildQuery(1, 1, br->brawlPlace);
     w = he_FindEvent(1, 1, br->brawlWatch);
@@ -3453,7 +3453,7 @@ void he_RunTheft(AIJOB *e) {
   AIMSG msg;
 
   if ((e->opts & 2) != 0 && e->exSlot != -1) {
-    if (cm_GetSlotState(e->exSlot) == 0)
+    if (cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
       return;
     e->exSlot = -1;
   }
@@ -4034,7 +4034,7 @@ void he_RunKredit(AIJOB *e) {
   char text2
       [0x800]; /* reasoned: the original's frame 0xc8c holds 0x400 more than the three buffers use */
 
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
@@ -4499,7 +4499,7 @@ void he_RunHarvest(AIJOB *e) {
     AIMSG m;
 
   case 0:
-    if (cm_GetSlotState(e->harvestSlot) == 0)
+    if (cm_GetSlotState(e->harvestSlot) == CM_SLOT_PENDING)
       return;
     if (d3_CurrentScene == init_BuildingSceneUniverse(b)) {
       struct VFSDIR *dir;
@@ -4682,7 +4682,7 @@ void he_RunPromotion(AIJOB *e) {
   D3VECTOR4 pos;
   D3VECTOR4 rot;
 
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   c = gm_FindChar(e->ownerCh);
   if (c == 0) {
@@ -4701,7 +4701,7 @@ void he_RunPromotion(AIJOB *e) {
   case 1:
     if ((e->opts & 4) != 0)
       return;
-    if (e->dropSlot != -1 && cm_GetSlotState(e->dropSlot) == 0)
+    if (e->dropSlot != -1 && cm_GetSlotState(e->dropSlot) == CM_SLOT_PENDING)
       return;
     e->dropSlot = -1;
     e->exSlot = cm_SendExSetHE(2, e);
@@ -6246,7 +6246,7 @@ void he_RunBurglary(AIJOB *ev) {
     gm_AddTime(&ev->end, 0, 0xf, 0);
     return;
   case 3:
-    if (x->burglarySlot != -1 && cm_GetSlotState(x->burglarySlot) == 0)
+    if (x->burglarySlot != -1 && cm_GetSlotState(x->burglarySlot) == CM_SLOT_PENDING)
       return;
     b = gm_BuildQuery(1, 1, x->targetBld);
     w = he_FindEvent(1, 1, x->burglaryWatch);
@@ -6685,7 +6685,7 @@ void he_RunAmbush(AIJOB *ev) {
   int *p;
   int k, n, all, nearby, rich, scene, owner, chance, value, level;
 
-  if (ev->exSlot != -1 && cm_GetSlotState(ev->exSlot) == 0)
+  if (ev->exSlot != -1 && cm_GetSlotState(ev->exSlot) == CM_SLOT_PENDING)
     return;
   ev->exSlot = -1;
   switch (ev->stage) {
@@ -6838,7 +6838,7 @@ void he_RunAmbush(AIJOB *ev) {
     ev->exSlot = cm_SendExSetHE(-1, ev);
     return;
   case 2:
-    if (cm_GetSlotState(x->ambushPartySlot) == 0)
+    if (cm_GetSlotState(x->ambushPartySlot) == CM_SLOT_PENDING)
       return;
     p = (int *)cm_GetSlotValue(x->ambushPartySlot);
     if (p == 0) {
@@ -7030,7 +7030,7 @@ void he_RunAttack(AIJOB *ev) {
     ev->stage = 5;
     return;
   case 3:
-    if (cm_GetSlotState(ev->raidSlot) == 0)
+    if (cm_GetSlotState(ev->raidSlot) == CM_SLOT_PENDING)
       return;
     ev->raidParty = ((G28REC *)cm_GetSlotValue(ev->raidSlot))->id;
     ev->end = ai_Time_rec;
@@ -7270,7 +7270,7 @@ void he_RunBurn(AIJOB *ev) {
   double r;
 
   if ((ev->opts & 2) != 0 && ev->exSlot != -1) {
-    if (cm_GetSlotState(ev->exSlot) == 0)
+    if (cm_GetSlotState(ev->exSlot) == CM_SLOT_PENDING)
       return;
     ev->exSlot = -1;
   }
@@ -7655,7 +7655,7 @@ void he_RunInitBusiness(AIJOB *ev) {
   if (st >= 0) {
     if (st != 0)
       return;
-    if (cm_GetSlotState(w->newWorkerSlot) == 0)
+    if (cm_GetSlotState(w->newWorkerSlot) == CM_SLOT_PENDING)
       return;
     r = (AICHAR *)cm_GetSlotValue(w->newWorkerSlot);
     o = gm_FindBuildingById(w->newWorkerBld);
@@ -8161,7 +8161,7 @@ void he_RunRobbery(AIJOB *ev) {
     gm_AddTime(&ev->end, 0, 0xf, 0);
     return;
   case 3:
-    if (x->robberySlot != -1 && cm_GetSlotState(x->robberySlot) == 0)
+    if (x->robberySlot != -1 && cm_GetSlotState(x->robberySlot) == CM_SLOT_PENDING)
       return;
     b = gm_BuildQuery(1, 1, x->robberyTarget);
     w = he_FindEvent(1, 1, x->robberyWatch);
@@ -8725,7 +8725,7 @@ void he_RunPatrolEvent(AIJOB *e) {
 
   if (ai_GameState == 0)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   st = e->stage;
   e->exSlot = -1;

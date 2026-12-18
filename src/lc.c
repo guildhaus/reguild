@@ -392,7 +392,7 @@ int ai_ProductionWindow(AIBLD *bld) {
           msg.arg[4] = bld->id;
           msg.arg[5] = store->objId;
           slot = cm_SendLongMessage(&msg);
-          while (slot != -1 && cm_GetSlotState(slot) == 0)
+          while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           job = (AIJOB *)cm_GetSlotValue(slot);
           ai_CampaignStep(0x20, 0, 0, 0);
@@ -2932,7 +2932,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               slot = cm_SendLongMessage(&msg);
               cm_EndGroup("upgrade");
             }
-            while (slot != -1 && cm_GetSlotState(slot) == 0)
+            while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_RunFrame(0, 0x657c7);
           } else if (rec != 0 &&
                      (!rec->id == 0xfd || ai_FallbackBuilding != 0)) {
@@ -3127,7 +3127,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             msg.arg[1] = room->objId;
             msg.arg[2] = res->objId;
             slot = cm_SendLongMessage(&msg);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_RunFrame(0, 0x20007);
             job = (AIJOB *)cm_GetSlotValue(slot);
           }
@@ -3150,7 +3150,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             msg.arg[1] = bld->id;
             msg.arg[2] = res->objId;
             slot = cm_SendLongMessage(&msg);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_RunFrame(0, 0x20007);
             job = (AIJOB *)cm_GetSlotValue(slot);
           }
@@ -3328,7 +3328,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
           msg.arg[5] = store->objId;
           msg.arg[4] = res->objId;
           slot = cm_SendLongMessage(&msg);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           job = (AIJOB *)cm_GetSlotValue(slot);
         }
@@ -3498,7 +3498,7 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
               msg.arg[4] = bld->id;
               msg.arg[5] = store->objId;
               slot = cm_SendLongMessage(&msg);
-              while (cm_GetSlotState(slot) == 0)
+              while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
                 sv_RunFrame(0, 0x20007);
               job = (AIJOB *)cm_GetSlotValue(slot);
             }
@@ -4764,7 +4764,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
           snd_PlayFavourComment();
           sv_ClearSelection();
           slot = cm_SendLongMessage(&msg);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           cm_GetSlotValue(slot);
         } else
@@ -4896,7 +4896,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
           snd_PlayFavourComment();
           sv_ClearSelection();
           slot = cm_SendLongMessage(&msg);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           cm_GetSlotValue(slot);
         } else
@@ -5335,7 +5335,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
             slot = cm_SendExSetHE(1, ev);
             if (slot != -1)
               do {
-                if (cm_GetSlotState(slot) != 0)
+                if (cm_GetSlotState(slot) != CM_SLOT_PENDING)
                   break;
                 sv_RunFrame(0, 0x20007);
               } while (1);
@@ -7430,7 +7430,7 @@ void ai_NewCreditWindow(AIBLD *bank) {
           cm_SendMoveGoodsUnchecked(ai_Chars[ai_PlayerId].netId, bank->id,
                                     ai_OwnPlayer, rows[i].offer.amount);
           handle = cm_SendLongMessage(&msg);
-          while (cm_GetSlotState(handle) == 0)
+          while (cm_GetSlotState(handle) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x677c7);
           d2_EnableViewObjects(win, 0);
           sv_MessageBox(
@@ -8351,7 +8351,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
             cm_SendExSellObject(bank->id, -1, sold, paid + fee, ai_OwnPlayer,
                                 0);
             slot = cm_EndGroup("kredit");
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_RunFrame(0, 0x677c7);
             ai_FillExchangeRows(ai_Chars[ai_PlayerId].inventory, ownRows, win,
                                 4, 1);
@@ -8407,7 +8407,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
             cm_SendExSellObject(-1, bank->id, bought, amount, ai_OwnPlayer, 0);
             cm_SendExSellObject(bank->id, -1, sold, paid, ai_OwnPlayer, 0);
             slot = cm_EndGroup("kredit");
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_RunFrame(0, 0x677c7);
             ai_FillExchangeRows(ai_Chars[ai_PlayerId].inventory, ownRows, win,
                                 4, 1);

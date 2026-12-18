@@ -156,7 +156,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
     }
     switch (p->state) {
     case 5:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       m.charId = c->netId;
@@ -165,7 +165,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 1:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       if (p->b0c == 0) {
@@ -186,7 +186,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 2:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       x = cm_FindFighter(p->stateArg);
@@ -286,7 +286,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
               }
             }
             e = cm_CutEntrySlot(other, x);
-            if (e->orderSlot == -1 || cm_GetSlotState(e->orderSlot) != 0) {
+            if (e->orderSlot == -1 || cm_GetSlotState(e->orderSlot) != CM_SLOT_PENDING) {
               st = e->state;
               e->orderSlot = -1;
               if (st == 0) {
@@ -359,7 +359,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       }
       break;
     case 3:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       if (p->b0c == 0 && !d3_VecEqual(&q.v, &c->scene->obj->pos, 50.0f) &&
@@ -378,7 +378,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 6:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       if (d3_FindObject(0, 0x40, 0, p->dummy) == 0) {
@@ -436,7 +436,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       }
       break;
     case 4:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       o = d3_FindObject(0, 0x40, 0, p->dummy);
@@ -482,7 +482,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 7:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       if (p->b0c == 0) {
@@ -503,7 +503,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 8:
-      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
+      if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == CM_SLOT_PENDING)
         break;
       p->orderSlot = -1;
       if (p->b0c != 0)

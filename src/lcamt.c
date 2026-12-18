@@ -4767,7 +4767,7 @@ int ai_CourtshipConfirm(AICHAR *ch) {
         msg.fromId = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = ai_Chars[ai_PlayerId].netId;
         slot = cm_SendLongMessage(&msg);
-        while (cm_GetSlotState(slot) == 0)
+        while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         v = 1;
         sv_PopRequest = 1;
@@ -5694,7 +5694,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
           no = -1;
           ret = 0x81;
           slot = cm_SendSetField(ch->netId, 0x1c8, 4, 0x40, 0);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 1;
@@ -5745,7 +5745,7 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
     cm_SendFieldDeltas();
     slot = cm_SendMoveGoods(spouse->netId, ch->netId, ai_OwnPlayer,
                             (int)(worth * 0.08));
-    while (cm_GetSlotState(slot) == 0)
+    while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
       sv_PumpNet();
     return 0x11;
   }
@@ -5771,17 +5771,17 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
           cm_BeginFieldBlock(ch, ch->netId);
           cm_AddFieldValue(4, 1, 0x5c, &none);
           slot = cm_SendFieldValues();
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_BeginFieldBlock(spouse, spouse->netId);
           cm_AddFieldValue(4, 1, 0x5c, &none);
           cm_AddFieldValue(2, 1, 0x50, &none);
           slot = cm_SendFieldValues();
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           slot =
               cm_SendMoveGoods(spouse->netId, ch->netId, ai_OwnPlayer, price);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           io_PrintText((intptr_t)"$C");
           io_PrintText(TXT_PA_SCHEIDUNG_JA);
@@ -5849,7 +5849,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
           msg.arg[0] = me->netId;
           msg.arg[1] = victim->netId;
           h = cm_SendLongMessage(&msg);
-          while (h != -1 && cm_GetSlotState(h) == 0)
+          while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           job = (AIJOB *)cm_GetSlotValue(h);
           while ((me->flags1c8 & 0x100) == 0 && job->stage != -1)
@@ -6056,7 +6056,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
           msg.letter.text2 = text2;
           msg.letter.victim = ch->netId;
           h = cm_SendLongMessage(&msg);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -2);
           txt_Format(text, TXT_PA_BELEIDIGUNG_JA, text1, ch->id, text2);
@@ -6341,7 +6341,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
             ret = 0x80;
             h = gv_SetTableRecord(me, rec.id, v - from);
             if (h != -1) {
-              while (cm_GetSlotState(h) == 0)
+              while (cm_GetSlotState(h) == CM_SLOT_PENDING)
                 sv_PumpNet();
               cm_SendMoneyDelta(me->netId, -2);
               cm_SendSetField(owner->netId, 0x1c8, 4, flag, 0);
@@ -6437,16 +6437,16 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
       flagSlot = cm_SendSetField(owner->netId, 0x1c8, 4, 0x200000, 0);
       cm_SendRelations(me->netId, ch->netId, -20, 1);
       slot = cm_EndGroup("absetzen");
-      while (cm_GetSlotState(slot) == 0)
+      while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
-      if (cm_GetSlotState(slot) == 2) {
+      if (cm_GetSlotState(slot) == CM_SLOT_REFUSED) {
       refused:
         txt_Format(text, TXT_PA_ABSETZUNG_BEANTRAGEN_FEEDBACK_GEHT_NICHT,
                    ch->id);
         sv_MessageBox((intptr_t)text, 0);
         return 0x20;
       }
-      while (cm_GetSlotState(flagSlot) == 0)
+      while (cm_GetSlotState(flagSlot) == CM_SLOT_PENDING)
         sv_PumpNet();
       txt_Format(text, TXT_PA_ABSETZUNG_BEANTRAGEN_FEEDBACK_JA, ch->id, ch->id);
       sv_MessageBox((intptr_t)text, 0);
@@ -6503,7 +6503,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
             cm_SendMoveGoodsUnchecked(me->netId, -1, 0, sum);
             cm_SendMoneyDelta(me->netId, -4);
             h = cm_SendSetField(owner->netId, 0x1c8, 4, LC_POWER_EMBEZZLED, 0);
-            while (cm_GetSlotState(h) == 0)
+            while (cm_GetSlotState(h) == CM_SLOT_PENDING)
               sv_PumpNet();
             txt_Format(text, TXT_PA_UNIQUE_UNTERSCHLAGUNG_FEEDBACK, sum);
             sv_MessageBox((intptr_t)text, 0);
@@ -6723,9 +6723,9 @@ int ai_SwapSeats(AICHAR *requester, AICHAR *b, AICHAR *c) {
   h = amt_SendOfficeSwap(requester, b, c);
   if (h != -1) {
     if (requester->kind == 6) {
-      while (cm_GetSlotState(h) == 0)
+      while (cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
-      return cm_GetSlotState(h) != 2;
+      return cm_GetSlotState(h) != CM_SLOT_REFUSED;
     }
     return 1;
   }
@@ -7024,7 +7024,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
           cm_SendMoneyDelta(me->netId, -2);
           cm_SendMoneyDelta(target->netId, -3);
           h = cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_JA, target->id,
                      target->id, 3, target->id, 3);
@@ -7151,7 +7151,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
         if (sv_CheckMoney(me, 5) != 0) {
           cm_SendMoneyDelta(me->netId, -5);
           h = cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_JA);
           sv_MessageBox((intptr_t)news, 0);

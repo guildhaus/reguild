@@ -74,7 +74,7 @@ int srv_Talk(void) {
   m.next7 = 0;
   memset(m.chat.to, 0, sizeof(m.chat.to));
   memmove(m.chat.text, srv_TalkText, sizeof(srv_TalkText));
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     if (srv_Conns[i].flags != 0) {
       m.chat.to[0] = srv_Conns[i].id;
       if (srv_PushSend(&srv_Conns[i], &m) == -1)
@@ -148,13 +148,13 @@ void srv_Main(void *arg) {
     if (srv_Quit != 0)
       break;
     count = 0;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags != 0)
         count++;
     srv_Accept();
     if (count == (unsigned int)srv_MaxConns) {
       done = 1;
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if (srv_Conns[i].flags != 0 && (srv_Conns[i].flags & SRV_JOINED) == 0) {
           done = 0;
           break;
@@ -167,7 +167,7 @@ void srv_Main(void *arg) {
     }
     if (srv_Receive() == -1 || srv_Send() == -1)
       goto fail;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags & SRV_CLOSING) {
         if (srv_Conns[i].flags & SRV_HOST)
           goto fail;
@@ -175,10 +175,10 @@ void srv_Main(void *arg) {
       }
     Sleep(15);
   } while (!done);
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].flags & SRV_USED)
       srv_Conns[i].flags = (srv_Conns[i].flags & ~SRV_LOBBY) | SRV_GAME | SRV_SENDGAME;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].flags & SRV_HOST) {
       srv_Conns[i].flags |= SRV_LOADER;
       goto found;
@@ -187,7 +187,7 @@ void srv_Main(void *arg) {
 found:
   Sleep(2000);
   j = 0;
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     if (srv_Conns[i].flags != 0) {
       m.type = CMMSG_NETFLAGS;
       m.sender = CM_SENDER_SERVER;
@@ -210,7 +210,7 @@ found:
     if (srv_Quit != 0)
       break;
     done = 1;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags & SRV_LOADER) {
         done = 0;
         break;
@@ -226,7 +226,7 @@ found:
     done = 0;
     while (!done) {
       done = 1;
-      for (i = 0; i < 8; i++) {
+      for (i = 0; i < SRV_CONNS; i++) {
         if (srv_Conns[i].flags & SRV_SENDGAME) {
           if (srv_Load.sendPos[i] == (unsigned int)-1) {
             m.type = CMMSG_LOAD_SIZE;
@@ -257,7 +257,7 @@ found:
         Sleep(15);
     }
   } else {
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags & SRV_SENDGAME)
         srv_Conns[i].flags &= ~SRV_SENDGAME;
   }
@@ -265,7 +265,7 @@ found:
   srv_Load.buf = 0;
   srv_Load.size = 0;
   if ((ls_LoadedHeader.flags & 4) == 0) {
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags & SRV_USED)
         srv_Conns[i].flags |= SRV_LOADING;
     do {
@@ -279,7 +279,7 @@ found:
         Sleep(15);
     } while (!done);
   }
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].flags & SRV_USED) {
       m2.type = CMMSG_NETFLAGS;
       m2.sender = CM_SENDER_SERVER;
@@ -293,21 +293,21 @@ found:
     Sleep(15);
     now = GetTickCount();
     wait = 0;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < SRV_CONNS; i++)
       if (srv_Conns[i].flags != 0 && (srv_Conns[i].flags & SRV_SYNC)) {
         wait = 1;
         break;
       }
     if (wait) {
       wait = 0;
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if (srv_Conns[i].flags != 0 && (srv_Conns[i].flags & SRV_SYNC) == 0) {
           wait = 1;
           break;
         }
     }
     if (!wait)
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if (srv_Conns[i].flags != 0 && (srv_Conns[i].flags & SRV_SYNC)) {
           srv_Conns[i].flags &= ~SRV_SYNC;
           if (srv_PushSend(&srv_Conns[i], &srv_Conns[i].sync) == -1)
@@ -316,11 +316,11 @@ found:
     if (srv_Ready == 0) {
       if (wait == 0) {
         srv_Ready = 1;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < SRV_CONNS; i++)
           if (srv_Conns[i].flags != 0 && (srv_Conns[i].flags & SRV_LOBBY_READY) == 0)
             srv_Ready = 0;
         if (srv_Ready != 0) {
-          for (i = 0; i < 8; i++)
+          for (i = 0; i < SRV_CONNS; i++)
             if (srv_Conns[i].flags != 0)
               srv_Conns[i].flags &= ~SRV_LOBBY_READY;
           srv_NextClock = now;
@@ -330,7 +330,7 @@ found:
     } else if (wait == 0 && srv_NextClock <= now) {
     tick:
       gm_AddTime(&ai_Time_rec, 0, 1, 0);
-      for (i = 0; i < 8; i++)
+      for (i = 0; i < SRV_CONNS; i++)
         if (srv_Conns[i].flags != 0) {
           m.type = CMMSG_TIME;
           m.sender = CM_SENDER_SERVER;
@@ -342,7 +342,7 @@ found:
         }
       if (ai_Time_rec.hour >= 0x17) {
         first = 1;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < SRV_CONNS; i++)
           if (srv_Conns[i].flags != 0) {
             m2.type = CMMSG_SYS;
             m2.sender = CM_SENDER_SERVER;
@@ -407,7 +407,7 @@ unsigned int srv_Open(int port) {
   unsigned int s;
   int i;
 
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     srv_Conns[i].flags = 0;
     srv_Conns[i].s = (unsigned int)-1;
   }
@@ -452,7 +452,7 @@ cleanup:
 void srv_Shutdown(void) {
   int i;
 
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].flags != 0) {
       shutdown(srv_Conns[i].s, 2);
       closesocket(srv_Conns[i].s);
@@ -483,7 +483,7 @@ int srv_Accept(void) {
   if (srv_Listener == (unsigned int)-1)
     return -1;
   c = 0;
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < SRV_CONNS; i++)
     if (srv_Conns[i].flags == 0) {
       c = &srv_Conns[i];
       break;
@@ -511,7 +511,7 @@ int srv_Accept(void) {
   c->txlen = 0;
   c->u14e = 0x19;
   c->timeout = GetTickCount() + 300000;
-  for (j = 0; j < 0x2000; j++) {
+  for (j = 0; j < CM_RX_RECORDS; j++) {
     c->rxPool[j].type = CMMSG_NONE;
     c->txPool[j].type = CMMSG_NONE;
     if (j == 0) {
@@ -521,7 +521,7 @@ int srv_Accept(void) {
       c->rxPool[j].prev = &c->rxPool[j - 1];
       c->txPool[j].prev = &c->txPool[j - 1];
     }
-    if (j < 0x1fff) {
+    if (j < CM_RX_RECORDS - 1) {
       c->rxPool[j].next = &c->rxPool[j + 1];
       c->txPool[j].next = &c->txPool[j + 1];
     } else {
@@ -648,7 +648,7 @@ int srv_Receive(void) {
   char buf[0x100];
   char buf2[0x100];
 
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     if (srv_Conns[i].flags & SRV_USED) {
       while (srv_Conns[i].flags & SRV_USED) {
         n = srv_RecvPacket(&srv_Conns[i]);
@@ -728,7 +728,7 @@ int srv_Send(void) {
   int i, n;
   G17MSG *m;
 
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     if (srv_Conns[i].flags & SRV_USED) {
       n = srv_SendPacket(&srv_Conns[i]);
       while (n != -1 && srv_Conns[i].txq != 0 && (srv_Conns[i].flags & SRV_TXFREE)) {
@@ -817,7 +817,7 @@ int srv_Exec(void) {
   G17MSG *m, *t, *next, *grp;
   int ok, i, j;
 
-  for (i = 0; i < 8; i++) {
+  for (i = 0; i < SRV_CONNS; i++) {
     grp = 0;
     for (m = srv_Conns[i].rxq; m != 0; m = next) {
       t = m;
@@ -854,7 +854,7 @@ int srv_Exec(void) {
                 if (srv_PushSend(&srv_Conns[t->sender], t) == -1)
                   return -1;
               t->idx = CM_UNSEQUENCED;
-              for (j = 0; j < 8; j++)
+              for (j = 0; j < SRV_CONNS; j++)
                 if (j != t->sender && (srv_Conns[j].flags & SRV_USED))
                   if (srv_PushSend(&srv_Conns[j], t) == -1)
                     return -1;
@@ -889,7 +889,7 @@ char srv_IniName[0x104];       /* server:0x101db580 (43), <dll dir>\game.ini */
 SRVLOAD srv_Load;              /* server:0x101db6a0 (45), the save game passed on (cm.h) */
 unsigned int srv_Listener;     /* server:0x101db6cc (154), the listening socket */
 unsigned long srv_NextClock;   /* server:0x101db6d0 (273), GetTickCount() of the clock's next minute */
-SRVCLIENT srv_Conns[8];        /* server:0x101db6e0 (317), the connections */
+SRVCLIENT srv_Conns[SRV_CONNS];       /* server:0x101db6e0 (317), the connections */
 SRVCLIENT srv_Surplus;         /* server:0x114fca00 (318), a connection beyond the eight, refused */
 int srv_MaxConns;              /* server:0x11760c64 (329), the connections to wait for (NETHDR.players, else 2) */
 int srv_Port;                  /* server:0x11760c68 (334), game.ini's Config/Port, 0x1d6b */

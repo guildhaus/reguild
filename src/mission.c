@@ -1374,7 +1374,7 @@ void ai_MissionCompleteSingle(int id) {
    it (ai_MissionPartner), 0x4b60f0 for the others */
 
 void ai_MissionCompleteSequence(int id) {
-  if (net_Conn_rec.s != -1) {
+  if (NET_ONLINE()) {
     if (ai_Chars[ai_PlayerId].netId == ai_MissionPartner)
       ai_MissionCompleteByMode(id);
     else

@@ -7139,7 +7139,7 @@ void sv_NetworkSyncWait(unsigned fl) {
   fl |= 0x300000;
   dlg = sv_OpenMessageBox((intptr_t)txt_Ptrs[TXT_FEEDBACK_NETWORK_WAIT], 0);
   d2_SetViewEnabled(dlg, 0);
-  while (cm_GetSlotState(m) == 0) {
+  while (cm_GetSlotState(m) == CM_SLOT_PENDING) {
     if (timeGetTime() > t0 + 0x5dc)
       d2_SetViewEnabled(dlg, 1);
     sv_RunFrame(0, fl);
@@ -7156,7 +7156,7 @@ void sv_BroadcastText(unsigned fl, char *t) {
   strcpy(msg, t);
   m = cm_SendExSysMessage(CMSYS_SYNC, msg);
   fl |= 0x300000;
-  while (cm_GetSlotState(m) == 0) {
+  while (cm_GetSlotState(m) == CM_SLOT_PENDING) {
     sv_SetStatusText(t);
     sv_RunFrame(0, fl);
   }
@@ -7171,7 +7171,7 @@ void sv_SyncText(char *t) {
   memset(msg, 0, sizeof(msg));
   strcpy(msg, t);
   m = cm_SendExSysMessage(CMSYS_SYNC, msg);
-  while (cm_GetSlotState(m) == 0) {
+  while (cm_GetSlotState(m) == CM_SLOT_PENDING) {
     sv_SetStatusText(t);
     sv_RunFrame(0, cm_DialogFrameFlags | 0x210000);
   }

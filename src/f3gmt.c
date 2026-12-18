@@ -542,7 +542,7 @@ int cm_SendGroupState();                                   /* 0x4c3b50 */
 void gm_SyncMarket(unsigned p);
 
 #define GM_WAIT(h)                                                             \
-  while (cm_GetSlotState(h) == 0)                                              \
+  while (cm_GetSlotState(h) == CM_SLOT_PENDING)                                              \
   sv_PumpNet()
 
 /* 0x4fec10, the market sync of the player p (group 1, 5, 10 is the market building ai_MarketBuilding): for the own player the amount flag of every goods record is set when a building other than kind 10 holds the good in its store (0xff object) or needs it for one it holds (the four needs at +0x2e of its ai_Goods record); then every record is synced with the market object of its marketKind (its store created first with cm_SendExSellObject when missing): a flagged good the store lacks is requested (one), an unflagged one it has is sold with its count; each record goes to the server (cm_SendGoodsRecord), and the goods count of the market objects 0x92 .. 0x97, 0x2db raises the level byte +0x1c of their kind 0x11 object. For another player: the goods its two market objects (0x1db / 0x1dc) hold get the offer counter (random, then + 0x18 .. 0x1f per call; offered up to 0x80) and are sent in one group */

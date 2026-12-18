@@ -958,6 +958,15 @@ typedef struct
 #define CM_UNSEQUENCED (-1)   /* G17MSG.idx / NETPKT.idx of a message outside the send ring (no sequence check) */
 #define CM_BLOCK 0x80         /* the bytes of a load block / split message part (G17MSG.data) */
 
+/* the send slots: a queued message's slot in cm_SendRing / cm_TxStates_tbl (the handle cm_QueueSend returns) */
+#define CM_SEND_SLOTS 0x8000 /* a power of two: the sequence number & (CM_SEND_SLOTS - 1) is the slot */
+#define CM_RX_RECORDS 0x2000 /* the receive records of cm_RxPoolArr (the server's SRVCLIENT.rxPool / txPool) */
+/* G17STAT.state, what became of a sent message (cm_GetSlotState) */
+#define CM_SLOT_NONE (-1)  /* cm_GetSlotState: no such slot */
+#define CM_SLOT_PENDING 0  /* sent, its answer has not come yet */
+#define CM_SLOT_DONE 1     /* run (also an idle slot) */
+#define CM_SLOT_REFUSED 2  /* refused: its check failed or the server rejected it */
+
 #define CM_HELLO_MAGIC 0xa03ef57c /* G17HELLOMSG.magic */
 #define CM_HELLO_HOST 1           /* G17HELLOMSG.value in the answer: the first connection (SRV_HOST) */
 #define CM_HELLO_JOINED 2         /* the others */

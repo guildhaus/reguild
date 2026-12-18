@@ -172,7 +172,7 @@ int ai_IsLocalMaster(AICHAR *c) {
   if (!ai_WorksForMaster(c))
     return 0;
   if (ai_NumPlayers) {
-    if (net_Conn_rec.s != -1) {
+    if (NET_ONLINE()) {
       if (c->netId % ai_NumPlayers != ai_NetPlayer)
         return 0;
     } else if (c->netId % ai_NumPlayers != ai_CurrentPlayer)
@@ -439,7 +439,7 @@ void ai_UpdateCharacters(void) {
 /* 0x47e7f0, the character can act now (this machine runs it, and no flag 0x3000) */
 
 int ai_CanAct(AICHAR *c) {
-  if ((net_Conn_rec.s == -1 || c->kind == 6 ||
+  if ((NET_OFFLINE() || c->kind == 6 ||
        c->netId % ai_NumPlayers == ai_NetPlayer) &&
       (c->flags1cc & 0x3000) == 0)
     return 1;
@@ -457,7 +457,7 @@ int ai_IsLocalWorker(AICHAR *c) {
   o = c;
   if (c->bld != 0 && (id = c->bld->owner) != 0xffff)
     o = &ai_Chars[id];
-  if (net_Conn_rec.s != -1 && o->netId % ai_NumPlayers != ai_NetPlayer)
+  if (NET_ONLINE() && o->netId % ai_NumPlayers != ai_NetPlayer)
     return 0;
   return 1;
 }
@@ -478,7 +478,7 @@ int ai_IsLocalJob(AICHAR *c) {
     return 0;
   if (ai_Chars[id].kind == 7)
     return 0;
-  if (net_Conn_rec.s != -1 && ai_Chars[id].kind != 6 &&
+  if (NET_ONLINE() && ai_Chars[id].kind != 6 &&
       ai_Chars[id].netId % ai_NumPlayers != ai_NetPlayer)
     return 0;
   return 1;

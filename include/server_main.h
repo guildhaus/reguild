@@ -24,6 +24,8 @@
 #define SRV_NEW 0x2000       /* set when it connects; no reader seen in this unit */
 #define SRV_GAME 0x4000      /* the game started */
 
+#define SRV_CONNS 8 /* the connections of srv_Conns */
+
 typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Conns) */
   unsigned int flags;    /* 0x00, SRV_* */
   int id;                /* 0x04, srv_NextId when it connected */
@@ -35,8 +37,8 @@ typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Co
   unsigned short txlen;  /* 0x14c, bytes of tx sent */
   unsigned short u14e;   /* 0x14e, 0x19 when it connects; no reader seen */
   unsigned long timeout; /* 0x150, GetTickCount() after which a silent connection is closed */
-  G17MSG rxPool[0x2000]; /* 0x154, the receive records */
-  G17MSG txPool[0x2000]; /* 0x132154, the send records */
+  G17MSG rxPool[CM_RX_RECORDS]; /* 0x154, the receive records */
+  G17MSG txPool[CM_RX_RECORDS]; /* 0x132154, the send records */
   G17MSG sync;           /* 0x264154, its last sync message (0x20 kind 0xe) */
   G17MSG *rxq;           /* 0x2641f0, the received messages */
   G17MSG *txq;           /* 0x2641f4, the messages to send */
@@ -49,7 +51,7 @@ typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Co
 } SRVCLIENT;
 typedef char srv_AssertSRVCLIENT[sizeof(SRVCLIENT) == 0x264264 ? 1 : -1];
 
-extern SRVCLIENT srv_Conns[8]; /* server:0x101db6e0 */
+extern SRVCLIENT srv_Conns[SRV_CONNS]; /* server:0x101db6e0 */
 extern SRVCLIENT srv_Surplus;    /* server:0x114fca00, a connection beyond the eight, refused */
 extern unsigned int srv_Listener;  /* server:0x101db6cc, the listening SOCKET */
 extern int srv_Quit;             /* server:0x10031270, 1: Exit asks the thread to end, it sets 0 when it has */

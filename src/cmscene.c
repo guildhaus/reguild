@@ -531,7 +531,7 @@ void cm_RunCouncilSession(G28REC *a) {
               cm_SendRelations(s->playerId, holder->netId, -20, 1);
           }
           slot = amt_SendOfficeMessage(offices[j].idx, 0, 0, 3, 0xff);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       } else {
@@ -559,7 +559,7 @@ void cm_RunCouncilSession(G28REC *a) {
             slot = amt_SendOfficeMessage(offices[j].idx, c, 0, 1, 0xff);
           else
             slot = amt_SendOfficeMessage(offices[j].idx, 0, 0, 4, 0xff);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       }
@@ -686,7 +686,7 @@ void cm_RunCouncilSession(G28REC *a) {
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           slot =
               amt_SendOfficeMessage(offices[j].idx, applicants[0], 0, 1, 0xff);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       } else if (nvoters == 0) {
@@ -704,7 +704,7 @@ void cm_RunCouncilSession(G28REC *a) {
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           slot =
               amt_SendOfficeMessage(offices[j].idx, applicants[r], 0, 1, 0xff);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
         }
       } else {
@@ -762,7 +762,7 @@ void cm_RunCouncilSession(G28REC *a) {
             if (a->host == ai_Chars[ai_PlayerId].netId) {
               slot = amt_SendOfficeMessage(offices[j].idx, applicants[win], 0,
                                            1, 0xff);
-              while (cm_GetSlotState(slot) == 0)
+              while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
                 sv_PumpNet();
             }
           }
@@ -785,7 +785,7 @@ void cm_RunCouncilSession(G28REC *a) {
           if (a->host == ai_Chars[ai_PlayerId].netId) {
             slot = amt_SendOfficeMessage(offices[j].idx, applicants[win], 0, 1,
                                          0xff);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_PumpNet();
           }
         }
@@ -4431,7 +4431,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
           r.ready = 0;
           cm_SetLongMsg(0x35c, &r);
           h = cm_RequestSendCutInfo(c->netId, party->id);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_ShowPartyTexts(party);
           sv_RunFrame(0, cm_DialogFrameFlags | 0x8000);
@@ -4451,7 +4451,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
           r.ready = 0;
           cm_SetLongMsg(0x35c, &r);
           h = cm_RequestSendCutInfo(cm_CutChar->netId, party->id);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           break;
         }
@@ -4491,7 +4491,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
           r.ready = 0;
           cm_SetLongMsg(0x35c, &r);
           h = cm_RequestSendCutInfo(cm_CutChar->netId, party->id);
-          while (cm_GetSlotState(h) == 0)
+          while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           cm_ShowPartyTexts(party);
           sv_RunFrame(0, cm_DialogFrameFlags | 0x8000);
@@ -4516,7 +4516,7 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
             next.ready = 0;
             cm_SetLongMsg(0x35c, &next);
             h = cm_RequestSendCutInfo(c->netId, party->id);
-            while (cm_GetSlotState(h) == 0)
+            while (cm_GetSlotState(h) == CM_SLOT_PENDING)
               sv_PumpNet();
             break;
           }
@@ -4880,7 +4880,7 @@ int cm_CheckMaster(G28REC *party) {
       sprintf(buf, "cut_CheckMaster(): new master for id %i => %i", party->id,
               c->netId);
       h = cm_SendMasterChange(party, c);
-      while (cm_GetSlotState(h) == 0)
+      while (cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
       return 0;
     }
@@ -4909,7 +4909,7 @@ int cm_CutsceneReady(G28REC *party) {
                      (c->kind == 6 || c->kind == 7)))
         h = cm_SendLeaveParty(party->id, party->members[i]);
     }
-    while (h != -1 && cm_GetSlotState(h) == 0)
+    while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
   } else {
     for (; i < party->used; i++) {
@@ -4928,9 +4928,9 @@ int cm_CutsceneReady(G28REC *party) {
   cm_BeginGroup("cut_CutsceneReady");
   h = cm_SendCutsceneReady(buf);
   cm_EndGroup("cut_CutsceneReady");
-  while (cm_GetSlotState(h) == 0)
+  while (cm_GetSlotState(h) == CM_SLOT_PENDING)
     sv_PumpNet();
-  return cm_GetSlotState(h) != 2;
+  return cm_GetSlotState(h) != CM_SLOT_REFUSED;
 }
 /* 0x4e4cc0, the per-frame update of the 96 scene parties cm_Parties_arr (used, not flags 1 / 4): a party without an owner
    gets the player's character in the local run (or cm_NetFlags & CM_NET_MASTER); within the hour before its time the owner asks

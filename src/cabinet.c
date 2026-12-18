@@ -344,7 +344,7 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
                                 100.0f, &pick);
           msg.arg[0] = pick;
           id = cm_SendLongMessage(&msg);
-          while (id != -1 && cm_GetSlotState(id) == 0)
+          while (id != -1 && cm_GetSlotState(id) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           snd_PlayVoice(-7, 0, "KOMMENTARE", 0);
           sv_PopRequest = 1;
@@ -474,7 +474,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
             msg.arg[0] = pick;
           }
           id = cm_SendLongMessage(&msg);
-          while (id != -1 && cm_GetSlotState(id) == 0)
+          while (id != -1 && cm_GetSlotState(id) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           snd_PlayVoice(-7, 0, "KOMMENTARE", 0);
           sv_PopRequest = 1;
@@ -590,7 +590,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
             msg.arg[0] = pick;
           }
           id = cm_SendLongMessage(&msg);
-          while (id != -1 && cm_GetSlotState(id) == 0)
+          while (id != -1 && cm_GetSlotState(id) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           snd_PlayVoice(-7, 0, "KOMMENTARE", 0);
           sv_PopRequest = 1;
@@ -702,7 +702,7 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
             msg.arg[0] = pick;
           }
           id = cm_SendLongMessage(&msg);
-          while (id != -1 && cm_GetSlotState(id) == 0)
+          while (id != -1 && cm_GetSlotState(id) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           snd_PlayVoice(-7, 0, "KOMMENTARE", -1);
           sv_PopRequest = 1;
@@ -828,7 +828,7 @@ void ai_UnlockRoomWindow(AIBLD *rec, AIOBJ *room) {
           cm_AddFieldDelta(4, 1, 0x1c, &zero);
           cm_AddFieldDelta(4, 1, 0x20, &zero);
           k = cm_SendFieldDeltas(); /* cm.c defines it void; the original's callers use eax: the slot of the block */
-          while (k != -1 && cm_GetSlotState(k) == 0)
+          while (k != -1 && cm_GetSlotState(k) == CM_SLOT_PENDING)
             sv_RunFrame(0, 0x20007);
           sv_PopRequest = 1;
         }

@@ -642,7 +642,7 @@ void gv_SendCrimes(void) {
       sent++;
     }
     if (sent >= 0x20) {
-      while (slot != -1 && cm_GetSlotState(slot) == 0)
+      while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
       slot = -1;
       sent = 0;

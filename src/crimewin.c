@@ -608,7 +608,7 @@ void ai_SpyReportsWindow(AIBLD *bld) {
     if (d2_ClickId != -1 && d2_PointerObj == deleteBtn && radio != -1 &&
         (sel = d2_RadioGetSel(radio)) >= 0) {
       slot = cm_SendMoveObject(bld->id, -1, reports[sel]->objId);
-      while (cm_GetSlotState(slot) == 0)
+      while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
         sv_PumpNet();
       rebuild = 1;
     }

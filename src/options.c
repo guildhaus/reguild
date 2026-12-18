@@ -1429,7 +1429,7 @@ void ai_OptionsMenu(void) {
           int r = cm_SendPlayerId();
           if (r != -1) {
             do {
-              if (cm_GetSlotState(r) != 0)
+              if (cm_GetSlotState(r) != CM_SLOT_PENDING)
                 break;
               sv_PumpNet();
             } while (1);

@@ -1542,7 +1542,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
   while (e != 0) {
     if (rounds >= 0x40 && h != -1) {
       while (1) {
-        if (cm_GetSlotState(h) != 0)
+        if (cm_GetSlotState(h) != CM_SLOT_PENDING)
           break;
         cm_FlushSendQueue();
         cm_ReceiveMessages();

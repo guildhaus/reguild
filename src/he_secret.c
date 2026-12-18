@@ -367,13 +367,13 @@ void he_RunSecretRoom(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   per = &ai_Chars[e->chr];
   switch (e->stage) {
   case 0:
-    if (cm_GetSlotState(s->secretRoomWalkSlot) == 1 &&
+    if (cm_GetSlotState(s->secretRoomWalkSlot) == CM_SLOT_DONE &&
         (agent = (AICHAR *)cm_GetSlotValue(s->secretRoomWalkSlot)) != 0) {
       s->secretRoomAgent = agent->netId;
       if (s->secretRoomWay == 3) {

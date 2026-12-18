@@ -464,7 +464,7 @@ void he_RunGypsyApproach(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   e->end = ai_Time_rec;
@@ -919,7 +919,7 @@ void he_RunTrialScene(AIJOB *e) {
   EVTSCRIPT *o;
   int sc, sc2;
 
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   if (e->stage == -1 || e->stage == -2) {
     he_FreeEvent(e);

@@ -146,9 +146,9 @@ int lobby_Screen(void) {
   slot = cm_LobbyJoin(&lobby_Player);
   if (slot == -1)
     return -1;
-  while (cm_GetSlotState(slot) == 0)
+  while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
     sv_PumpNet();
-  if (cm_GetSlotState(slot) == 2) {
+  if (cm_GetSlotState(slot) == CM_SLOT_REFUSED) {
     txt_Format(buf, TXT_NET_SERVER_NO_ACCEPT);
     sv_MessageBox((intptr_t)buf, 0x100);
     return -1;
@@ -156,7 +156,7 @@ int lobby_Screen(void) {
   slot = cm_LobbyRequestList();
   if (slot == -1)
     return -1;
-  while (cm_GetSlotState(slot) == 0)
+  while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
     sv_PumpNet();
   d2_ShowPicture(0x7d6);
   lobby_Me = cm_LobbyMyPlayer();
@@ -212,7 +212,7 @@ int lobby_Screen(void) {
           cm_LobbySendChat(0, name);
       }
     }
-    if (net_Conn_rec.s == -1) {
+    if (NET_OFFLINE()) {
       ret = -1;
       sv_PopRequest = 1;
     } else if (cm_LobbyAllReady() != 0) {
@@ -220,13 +220,13 @@ int lobby_Screen(void) {
     } else if (d2_ClickId != -1) {
       if (d2_PointerObj == lobby_LeaveButton) {
         slot = cm_LobbyLeave();
-        while (cm_GetSlotState(slot) == 0)
+        while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         sv_PopRequest = 1;
         ret = -1;
       } else if (d2_PointerObj == lobby_Buttons[0]) {
         slot = cm_LobbySetReady(lobby_Me->ready == 0);
-        while (cm_GetSlotState(slot) == 0)
+        while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         d2_Objs_ptr[lobby_Buttons[0]].checked = lobby_Me->ready;
         if (cm_LobbyAllReady() != 0)
@@ -234,7 +234,7 @@ int lobby_Screen(void) {
       } else if (d2_PointerObj == lobby_Buttons[1]) {
         if (lobby_Me->ready != 0) {
           slot = cm_LobbySetReady(0);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           d2_Objs_ptr[lobby_Buttons[0]].checked = lobby_Me->ready;
         }
@@ -245,12 +245,12 @@ int lobby_Screen(void) {
           lobby_Player.sex = init_PlayerProfileData.sex;
           lobby_Player.faith = init_PlayerProfileData.faith;
           slot = cm_LobbyUpdatePlayer(&lobby_Player);
-          while (cm_GetSlotState(slot) == 0)
+          while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           if (lobby_ChooseProfession(0x24087) != 0) {
             lobby_Player.job = init_PlayerProfileData.job;
             slot = cm_LobbyUpdatePlayer(&lobby_Player);
-            while (cm_GetSlotState(slot) == 0)
+            while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
               sv_PumpNet();
           }
         }
@@ -282,7 +282,7 @@ int lobby_Screen(void) {
         sv_PopRequest = 1;
       else {
         slot = cm_LobbyRequestList();
-        while (cm_GetSlotState(slot) == 0)
+        while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
           sv_PumpNet();
         lobby_List = cm_LobbyPlayerList();
         lobby_ShowMyPlayer();
@@ -439,7 +439,7 @@ void lobby_FetchPlayers(void) {
   int i;
 
   h = cm_LobbyRequestList();
-  while (cm_GetSlotState(h) == 0)
+  while (cm_GetSlotState(h) == CM_SLOT_PENDING)
     sv_PumpNet();
   lobby_List = cm_LobbyPlayerList();
   r = -1;
@@ -447,7 +447,7 @@ void lobby_FetchPlayers(void) {
     if (lobby_List[i] != 0)
       r = cm_LobbyRequestPlayer(lobby_List[i]);
   if (r != -1)
-    while (cm_GetSlotState(r) == 0)
+    while (cm_GetSlotState(r) == CM_SLOT_PENDING)
       sv_PumpNet();
 }
 /* 0x58ada0, the player list window (432 B): control 1 of the lobby form and its text; for each of the eight
@@ -616,7 +616,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       /* a lobby message came in: fetch the player list again */
       lobby_StatePtr[1] = 0;
       h = cm_LobbyRequestList();
-      while (cm_GetSlotState(h) == 0)
+      while (cm_GetSlotState(h) == CM_SLOT_PENDING)
         sv_PumpNet();
       lobby_List = cm_LobbyPlayerList();
       for (i = 0; i < 8; i++)

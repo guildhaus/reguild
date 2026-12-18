@@ -604,7 +604,7 @@ int cm_CheckCutsceneReady(G17MSG *m) {
   return 0;
 }
 /* server:0x1000c4b0, the handler of the message types that carry no command (0 the empty slot, 3 hello, 5 group begin, 6
-   group end, 7 a part of a split message): nothing to do, s->state = 1; 1 for any other type */
+   group end, 7 a part of a split message): nothing to do, s->state = CM_SLOT_DONE; 1 for any other type */
 
 int cm_ExNothing(G17MSG *m, G17STAT *s) {
   if (m->type != CMMSG_NONE && m->type != CMMSG_GROUP_BEGIN && m->type != CMMSG_GROUP_END && m->type != CMMSG_SPLIT) {
@@ -612,7 +612,7 @@ int cm_ExNothing(G17MSG *m, G17STAT *s) {
     return 1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000c4f0, the handler of message type 2, which returns 1: the server's lies here, between cm_ExNothing
@@ -623,7 +623,7 @@ int cm_ExAccept(G17MSG *m, G17STAT *s) { return 1; }
 
 int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* unlinked: the handler of message type 4: ORs its first byte into cm_NetFlags (the flags of the session); in the server LINK folds it (/OPT:ICF) into cm_ExGroupPassed, server:0x1000c500, where the server's cm_Handlers[4] points */
@@ -631,7 +631,7 @@ int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
 int cm_ExNetFlags(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* unlinked: handler of type 8: allocates the load buffer; in the server LINK folds it (/OPT:ICF) into cm_ExGroupPassed, server:0x1000c500, where the server's cm_Handlers[8] points */
@@ -639,7 +639,7 @@ int cm_ExNetFlags(G17MSG *m, G17STAT *s) {
 int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* unlinked: handler of type 9: appends 0x80 bytes to the load buffer; in the server LINK folds it (/OPT:ICF) into cm_ExGroupPassed, server:0x1000c500, where the server's cm_Handlers[9] points */
@@ -647,7 +647,7 @@ int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
 int cm_ExLoadBlock(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000c510, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
@@ -678,7 +678,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, sizeof(b->kindData));
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 2;
     s->ref = b;
   }
@@ -708,7 +708,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
     return 1;
   srv_Conns[m->sender].lastCharId = ai_Chars[k].netId;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[k];
   }
@@ -751,7 +751,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   ai_Chars[k].ref54 = m->named.ref54;
   ai_Chars[k].faith = m->named.b00c;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = c;
   }
@@ -787,7 +787,7 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
     gm_KillSpieler(c->id, 1);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000c8d0, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
@@ -810,7 +810,7 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
       return 1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000c980, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
@@ -831,7 +831,7 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
                  m->moveGoods.amount);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000ca10, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
@@ -1034,7 +1034,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     if (m->sell.buyer != -1) {
       s->kind = 3;
       s->ref = o2;
@@ -1135,7 +1135,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   if (f != 0)
     f->madeValue += v;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     if (m->make.objId != -1) {
       s->kind = 3;
       s->ref = o;
@@ -1191,7 +1191,7 @@ int cm_ExMoveObject(G17MSG *m, G17STAT *s) {
   y->next = *to;
   *to = y;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000d670, handler of type 0x14: removes the message's item from the workshop object's list when the list
@@ -1213,7 +1213,7 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
     return 1;
   gm_RemoveObject(&y->list, m->removeGoods.item);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000d710, handler of type 0x15: creates an object of the message's item in the holder and copies its 0x1f-byte
@@ -1230,7 +1230,7 @@ int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   srv_Conns[m->sender].lastObjectId = o->objId;
   memcpy(&o->lvl1c, m->createObj.block, 0x1f);
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000d790, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
@@ -1288,7 +1288,7 @@ int cm_ExFieldDeltas(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000d870, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
@@ -1344,7 +1344,7 @@ int cm_ExFieldValues(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000d950, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
@@ -1368,7 +1368,7 @@ int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
     chr->mood[k][2] = min(max(0.0, chr->mood[k][2]), 1000.0);
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000da10, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
@@ -1410,7 +1410,7 @@ int cm_ExSetField(G17MSG *m, G17STAT *s) {
     break;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000dad0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
@@ -1437,7 +1437,7 @@ int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
   a.c += m->floatDelta.field;
   *a.f += m->floatDelta.delta;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000db40, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
@@ -1536,7 +1536,7 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000dec0, handler of type 0x1c: creates the job / message box of the long message (AIMSG, 0xf8 bytes copied
@@ -1677,7 +1677,7 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
   int r;
 
   if (s != 0)
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
   gm_FindById(&bld, &obj, &chr, m->remove.holder);
   if (bld != 0) {
     if (m->remove.objId == -1)
@@ -1702,7 +1702,7 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
   } else
     return -1;
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000e0b0, handler of type 0x2c: sets the plant m->plant at its cell of the building's vegetation map (in the
@@ -1735,7 +1735,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
       o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
       if (s != 0) {
         s->ref = o;
-        s->state = 1;
+        s->state = CM_SLOT_DONE;
         s->kind = 5;
       }
       return 0;
@@ -1775,7 +1775,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   o->sermon = m->obj.value.sermon;
   o->sermon.enabled = 0;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 3;
     s->ref = o;
   }
@@ -1859,7 +1859,7 @@ int cm_ExOwnership(G17MSG *m, G17STAT *s) {
     return 2;
   gm_AssignBuilding(b, c2->id, c1->id);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -1892,7 +1892,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   }
   c->bld2 = b;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -1924,7 +1924,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
     gv_GrowGraveyard(b);
   gm_RefreshGoodsLists(ai_OwnPlayer);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -1954,7 +1954,7 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
   }
   gm_FreeBuilding(b);
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -1996,7 +1996,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
                           home);
   if (c == 0) {
     if (s != 0) {
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
       s->kind = 1;
       s->ref = 0;
     }
@@ -2035,7 +2035,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   if (m->hire.job != 0)
     c->budget = b->budget;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = c;
   }
@@ -2126,7 +2126,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   m->spawn.objectId = ai_NextObjectId; /* the server hands out the ids */
   m->spawn.seed = rand();
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 1;
     s->ref = 0;
   }
@@ -2153,7 +2153,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   }
   srv_Conns[m->sender].lastCharId = ai_Chars[id].netId;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
@@ -2170,7 +2170,7 @@ int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
     return 1;
   gm_FreeObject(t);
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2182,7 +2182,7 @@ int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
 int cm_ExChat(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2208,7 +2208,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
     return 1;
   srv_Conns[m->sender].lastBuildingId = b->id;
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 2;
     s->ref = b;
   }
@@ -2220,7 +2220,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
 int cm_ExCharHalt(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2233,7 +2233,7 @@ int cm_ExCharHalt(G17MSG *m, G17STAT *s) {
 int cm_ExObjCell(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2246,7 +2246,7 @@ int cm_ExObjCell(G17MSG *m, G17STAT *s) {
 int cm_ExWalkPath(G17MSG *m, G17STAT *s) {
   /* the server only passes it on */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2260,7 +2260,7 @@ int cm_ExWalkPath(G17MSG *m, G17STAT *s) {
 int cm_ExCutEntry(G17MSG *m, G17STAT *s) {
   /* the server only passes it on (a fight message, kind 8) */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -2273,7 +2273,7 @@ int cm_ExCutEntry(G17MSG *m, G17STAT *s) {
 int cm_ExCutEntryUpdate(G17MSG *m, G17STAT *s) {
   /* the server only passes it on (a fight message, kind 8) */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -2285,7 +2285,7 @@ int cm_ExCutEntryUpdate(G17MSG *m, G17STAT *s) {
 int cm_ExDamage(G17MSG *m, G17STAT *s) {
   /* the server only passes it on (a fight message, kind 8) */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -2303,7 +2303,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
   int i, k;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2341,7 +2341,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     q->recs[i] = -1;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000eb70, handler of message 0x54 (cm_SendTableRequest): the seats of the table (object kind 0x12d) in the
@@ -2357,7 +2357,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
   int i, j;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2379,7 +2379,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (j >= 4)
       return 1;
     if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
     q->seats[j] = m->table.charId;
     return 0;
   }
@@ -2397,7 +2397,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (j >= 4)
       return 1;
     if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
     q->seats[j] = -1;
     return 0;
   }
@@ -2415,7 +2415,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (q == 0)
       return 1;
     if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
+      s->state = CM_SLOT_DONE;
     for (j = 0; j < 4; j++) {
       if (q->seats[j] == m->table.charId)
         q->seats[j] = -1;
@@ -2433,7 +2433,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
 int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
   /* the server only passes it on (a fight message, kind 8) */
   if (s != 0) {
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
     s->kind = 8;
     s->ref = 0;
   }
@@ -2444,12 +2444,12 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
 
 int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
   if (s != 0)
-    s->state = 1;
+    s->state = CM_SLOT_DONE;
   return 0;
 }
 /* server:0x1000ed50, handler of message 0x57 (cm_SendChrDelete): deletes the scene character of the character
@@ -2460,7 +2460,7 @@ int cm_ExChrDelete(G17MSG *m, G17STAT *s) {
   AICHAR *c;
 
   if (s != 0) {
-    s->state = 2;
+    s->state = CM_SLOT_REFUSED;
     s->kind = 0;
     s->ref = 0;
   }
@@ -2484,7 +2484,7 @@ int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
 
   if (cm_CheckCutsceneReady(m) != 0) {
     if (s != 0)
-      s->state = 2;
+      s->state = CM_SLOT_REFUSED;
     return 1;
   }
   for (i = 0; i < 16; i++) {

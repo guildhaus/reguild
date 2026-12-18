@@ -38,6 +38,10 @@ typedef struct NETSTAT { /* per packet type */
 } NETSTAT;
 
 extern NETCONN net_Conn_rec;   /* 0x1460ae0 */
+/* a network game is running: the connection's socket is open (a plain -1 as the original: (unsigned int)-1 changes VC6's
+   register choices in ai.c and main.c) */
+#define NET_ONLINE() (net_Conn_rec.s != -1)
+#define NET_OFFLINE() (net_Conn_rec.s == -1)
 extern int net_SequenceVar;        /* 0x1460ac4, last received sequence number */
 extern int net_WSAStarted; /* 0x633160 */
 extern unsigned int net_RecvPackets; /* 0x633178 */

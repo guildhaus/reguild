@@ -452,12 +452,12 @@ void he_RunHaunting(AIJOB *e) {
   }
   if (e->opts & 4)
     return;
-  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == 0)
+  if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
   e->exSlot = -1;
   switch (e->stage) {
   case 0:
-    if (cm_GetSlotState(e->exSlot) == 0)
+    if (cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
       return;
     sv_MoveToGroup(0, 0, haunter->id, e);
     bld = gm_BuildQuery(1, 1, h->hauntHome);

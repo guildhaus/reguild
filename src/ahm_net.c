@@ -254,8 +254,8 @@ int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
 #ifdef REGUILD_TARGET_server
       m->nextObjectId = ai_NextObjectId; /* the server hands out the ids */
 #else
-      if (net_Conn_rec.s !=
-          INVALID_SOCKET) /* a network game: the server's id counter wins */
+      /* a network game: the server's id counter wins */
+      if (NET_ONLINE())
         ai_NextObjectId = m->nextObjectId;
 #endif
       r->slots[i].id = m->id;

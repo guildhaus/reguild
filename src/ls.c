@@ -2295,7 +2295,7 @@ int ls_ReadMessageQueues(VFSFILE *f) {
   for (i = 0; i < 0x8000; i++) {
     cm_TxStates_tbl[i].value = 0;
     cm_TxStates_tbl[i].idx = -1;
-    cm_TxStates_tbl[i].state = 1;
+    cm_TxStates_tbl[i].state = CM_SLOT_DONE;
   }
   for (i = 0; i < n; i++) {
     LS_R(&cm_SendRing[i], sizeof(G17MSG))

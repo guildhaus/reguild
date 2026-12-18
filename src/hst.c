@@ -2893,7 +2893,7 @@ void hst_LastYearCmdDialog(int cmd) {
 void hst_YearlyHistory(int cmd) {
   int msg[0x1f];
 
-  if ((cm_NetFlags & CM_NET_MASTER) || net_Conn_rec.s == -1) {
+  if ((cm_NetFlags & CM_NET_MASTER) || NET_OFFLINE()) {
     msg[0] = GetTickCount();
     cm_SendExSysMessage(CMSYS_SEED, msg);
   }

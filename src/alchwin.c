@@ -362,7 +362,7 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
         slot = ahm_SendCreateAlchemist(obj, step);
         while (slot != -1 && !cm_GetSlotState(slot))
           sv_RunFrame(0, 0x20007);
-        if (cm_GetSlotState(slot) == 1) {
+        if (cm_GetSlotState(slot) == CM_SLOT_DONE) {
           ahm_ClearStep(step);
           cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId, ai_OwnPlayer,
                            value);

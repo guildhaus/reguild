@@ -1417,7 +1417,7 @@ void he_TopUpCharMoney(void) {
       }
       if (n >= 0x20 && slot != -1) {
         do {
-          if (cm_GetSlotState(slot) != 0)
+          if (cm_GetSlotState(slot) != CM_SLOT_PENDING)
             break;
           sv_PumpNet();
         } while (1);
@@ -1462,9 +1462,9 @@ void he_TopUpCharMoney(void) {
   {                                                                            \
     slot = cm_SendCreateCharacter(4, -1, -1, util_Random(4) + 0xf, -1, title,  \
                                   0, rnd);                                     \
-    while (slot != -1 && cm_GetSlotState(slot) == 0)                           \
+    while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)                           \
       sv_PumpNet();                                                            \
-    if (cm_GetSlotState(slot) == 1) {                                          \
+    if (cm_GetSlotState(slot) == CM_SLOT_DONE) {                                          \
       int two;                                                                 \
       two = 2;                                                                 \
       c = (AICHAR *)cm_GetSlotValue(slot);                                     \

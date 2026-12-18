@@ -4559,7 +4559,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
         }
       }
       e = cm_CutEntrySlot(other, g);
-      if (e->orderSlot == -1 || cm_GetSlotState(e->orderSlot) != 0) {
+      if (e->orderSlot == -1 || cm_GetSlotState(e->orderSlot) != CM_SLOT_PENDING) {
         state = e->state;
         e->orderSlot = -1;
         if (state == 0) {
