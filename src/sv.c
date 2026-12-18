@@ -5433,7 +5433,7 @@ void sv_SpeakPicked(void) {
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SCHUTZGELD);
           break;
         case HE_SPIONAGE:
-          if ((c = gm_FindChar(job->id4)) != 0)
+          if ((c = gm_FindChar(job->spyingVictim)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE,

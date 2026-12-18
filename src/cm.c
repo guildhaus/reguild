@@ -3878,11 +3878,11 @@ int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
       pos.z = b->object->pos.z;
     }
     for (j = he_FindEvent(1, 0, HE_SPIONAGE); j != 0; j = he_NextEvent()) {
-      if (j->id4 == ai_Crimes[slot].culprit) {
+      if (j->spyingVictim == ai_Crimes[slot].culprit) {
         if (gv_AddEvidence(rec->id, ai_Chars[j->chr].netId) == 0)
           break;
         if (s != 0) {
-          c = gm_FindChar(j->id4);
+          c = gm_FindChar(j->spyingVictim);
           if (c != 0)
             ai_NotifyPlayerOfChar(c, &ai_Chars[j->chr]);
         }

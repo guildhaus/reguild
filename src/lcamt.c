@@ -807,7 +807,7 @@ int ai_AmountRowStatus(LCAMOUNTROW *row) {
     row->icons[2] = 0x6cd;
   } else {
     for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
-      if (ev->chr == ai_PlayerId && row->rec->netId == ev->id4) {
+      if (ev->chr == ai_PlayerId && row->rec->netId == ev->spyingVictim) {
         row->icons[2] = 0x6ce;
         break;
       }
@@ -1072,7 +1072,7 @@ struct AICHAR *ai_SpecialAmountListWindow(int kind, AMOUNTCFG *filter,
           rows[i].icons[2] = 0x6cd;
         } else {
           for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
-            if (ev->chr == ai_PlayerId && rows[i].rec->netId == ev->id4) {
+            if (ev->chr == ai_PlayerId && rows[i].rec->netId == ev->spyingVictim) {
               rows[i].icons[2] = 0x6ce;
               break;
             }
@@ -1569,7 +1569,7 @@ unsigned int ai_FillQuarrelTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
     }
     for (ev = he_FindEvent(2, 2, me->id, 0, HE_SPIONAGE); ev != 0;
          ev = he_NextEvent()) {
-      if (gm_FindChar(ev->id4) != 0)
+      if (gm_FindChar(ev->spyingVictim) != 0)
         count++;
     }
     return count;
@@ -1595,7 +1595,7 @@ unsigned int ai_FillQuarrelTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
   }
   for (ev = he_FindEvent(2, 2, me->id, 0, HE_SPIONAGE); ev != 0 && n < max;
        ev = he_NextEvent()) {
-    c = gm_FindChar(ev->id4);
+    c = gm_FindChar(ev->spyingVictim);
     if (c != 0) {
       rows[n].rec = c;
       rows[n].x2c = 1;
@@ -2420,7 +2420,7 @@ void ai_AmountListWindow(int kind) {
           rows[i].icons[2] = 0x6cd;
         } else {
           for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
-            if (ev->chr == ai_PlayerId && rows[i].rec->netId == ev->id4) {
+            if (ev->chr == ai_PlayerId && rows[i].rec->netId == ev->spyingVictim) {
               rows[i].icons[2] = 0x6ce;
               break;
             }
@@ -6653,10 +6653,10 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
     msg.time = ai_Time_rec;
     cm_SendMoneyDelta(me->netId, -4);
     for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
-      if (ev->id4 == me->netId) {
+      if (ev->spyingVictim == me->netId) {
         ret |= 0x10;
         ev->end = ai_Time_rec;
-        ev->stopped18 = ai_Time_rec;
+        ev->spyingUntil = ai_Time_rec;
         cm_SendExSetHE(ev->stage, ev);
         msg.espionage.target = ai_Chars[ev->chr].netId;
         cm_SendLongMessage(&msg);
@@ -6687,7 +6687,7 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
           msg.time = ai_Time_rec;
           cm_SendMoneyDelta(me->netId, -4);
           for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
-            if (ev->id4 == me->netId) {
+            if (ev->spyingVictim == me->netId) {
               caught |= 1;
               ev->end = ai_Time_rec;
               cm_SendExSetHE(0, ev);
