@@ -5036,16 +5036,16 @@ void sv_SendSelectedToBuilding(void) {
             for (p = out, k = n; k < 4; k++)
               *p++ = -1;
             for (k = 0; k < 4; k++) {
-              if (job->members[k] == c->netId) {
-                job->members[k] = -1;
+              if (job->patrolGuards[k] == c->netId) {
+                job->patrolGuards[k] = -1;
                 break;
               }
             }
           } else {
             room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, ob_STADTWACHE_WACHZIMMER);
             for (k = 0; k < 4; k++) {
-              if (job->members[k] == c->netId) {
-                job->members[k] = -1;
+              if (job->patrolGuards[k] == c->netId) {
+                job->patrolGuards[k] = -1;
                 break;
               }
             }
@@ -5062,8 +5062,8 @@ void sv_SendSelectedToBuilding(void) {
         n++;
         out++;
         for (k = 0; k < 4; k++) {
-          if (job->members[k] == c->netId) {
-            job->members[k] = -1;
+          if (job->patrolGuards[k] == c->netId) {
+            job->patrolGuards[k] = -1;
             break;
           }
         }
@@ -5072,8 +5072,8 @@ void sv_SendSelectedToBuilding(void) {
       } else {
         room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, ob_STADTWACHE_WACHZIMMER);
         for (k = 0; k < 4; k++) {
-          if (job->members[k] == c->netId) {
-            job->members[k] = -1;
+          if (job->patrolGuards[k] == c->netId) {
+            job->patrolGuards[k] = -1;
             break;
           }
         }
