@@ -179,7 +179,7 @@ void gv_SetEffectCallback(int id, void *cb, void *arg); /* 0x4eeee0 */
 float gv_SalvoCharge(int a, int b, int c);              /* 0x4eef50 */
 struct G9KIND;
 void gv_CannonKind(int n, struct G9KIND *out); /* 0x4ef000, am.h's record */
-void cm_SendMoneyDelta(int a, int b);          /* 0x4c5f60 */
+void cm_SendMoneyDelta(int charId, int delta);          /* 0x4c5f60 */
 extern unsigned char ai_OwnPlayer;             /* 0x6f1bc5 */
 void gv_BuildingCannon(struct AIBLD *o, unsigned *balls,
                        unsigned *kind); /* 0x4ef170 */
@@ -324,7 +324,7 @@ extern const int gv_RankWorth[10]; /* 0x5ee0f8, the worth each rank needs */
 extern unsigned char
     ai_NumPlayers; /* 0x62489c, the number of players (as ai.h / cm.h / mission.c) */
 int gm_GetWorth(unsigned short id);                     /* 0x50a640 */
-int cm_SendSetField(int a, int b, int c, int d, int e); /* 0x4c4a60 */
+int cm_SendSetField(int objId, int offset, int size, int set, int clear); /* 0x4c4a60 */
 struct AIMSG;
 int cm_AddFieldDelta(unsigned char size, unsigned char n, unsigned short field,
                      void *v); /* 0x4c3c00 */
@@ -365,7 +365,7 @@ int gv_Accuse(int i, int v, int a, int b, int obj); /* 0x4f2e30 */
 void gv_GraveyardTurn(struct AIBLD *o); /* 0x4f1de0 */
 int gv_LeasePrice(struct AICHAR *c, unsigned char care, int kind, int flag,
                   int *out);                          /* 0x4f2330 */
-int cm_SendRelations(int a, int b, int c, int d);     /* 0x4c4b00 */
+int cm_SendRelations(int from, int to, int delta, int kind);     /* 0x4c4b00 */
 int gm_CharCurrency(struct AICHAR *c, signed char p); /* 0x509ee0 */
 
 int ord_MedicusOrder(struct AICHAR *c, ORDMSG *m); /* 0x4f5070 */

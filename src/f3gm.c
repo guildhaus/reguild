@@ -2166,7 +2166,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
   return (float)d;
 }
 
-void cm_SendCharModel(int a, const char *s); /* 0x4c5690 */
+void cm_SendCharModel(int charId, const char *s); /* 0x4c5690 */
 void gm_PopulationStep(void);
 
 /* 0x4fc6f0, ages the character c to the age: its life f01c becomes f018 when the age is not above its f020,
@@ -2366,9 +2366,9 @@ float gm_AddHealth(unsigned short id, int d) {
 }
 
 extern float gm_BirthChance[6];
-int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
-                           int e, unsigned char f, unsigned char g,
-                           unsigned char h); /* 0x4c4650 */
+int cm_SendCreateCharacter(unsigned char type, int parent1, int parent2, unsigned short age,
+                           int bldId, unsigned char job, unsigned char title,
+                           unsigned char a8); /* 0x4c4650 */
 void *cm_GetSlotValue(int h);                /* 0x4c3b10 */
 int cm_SendNewParty(void *p);                /* 0x4c4fa0 */
 
@@ -2997,7 +2997,7 @@ unsigned gm_TreeNodeRank(int p);
 int gm_LayoutTree(struct AIBLD *bld, struct AIOBJ *item, int w, int h);
 /* unit split: the declarations that moved to f3gmt (copies: drop what f3gm does not use) */
 extern int f3gm_ObjectCount; /* 0x6f1bdc */
-void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char k); /* 0x4c5710 */
+void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char player); /* 0x4c5710 */
 void cm_SendGoodsRecord(void *p, unsigned char k);         /* 0x4c56d0 */
 void cm_BeginSendGroup(void);                              /* 0x4c3b30 */
 void cm_EndSendGroup(void);                                /* 0x4c3b40 */
@@ -3019,7 +3019,7 @@ void rt_FreePoints(struct RTPOINT *p); /* 0x4bd9e0 */
 extern int ai_CharCount, ai_NextCharNumber,
     ai_NextPlayerNumber; /* 0x6f1bc0, 0x6f1bb8, 0x6f1bbc */
 int cm_SendOwnership(int a, int b, int c);                  /* 0x4c54a0 */
-void cm_SendBoss(int a, int b);                             /* 0x4c5540 */
+void cm_SendBoss(int charId, int bldId);                             /* 0x4c5540 */
 void he_MessageBoxQuickjump(int a1, int a2, char *text, int fl, int a5, int a6,
                             int a7, char *jump, char *text2); /* 0x53dee0 */
 void he_EndPersonEvents(struct AICHAR *p);  /* 0x5538b0 */

@@ -173,8 +173,8 @@ int ai_EvalGuiltWeights(float *a, float *b, int i, AICHAR *p,
                         struct AIDEC *d); /* 0x4a4c10 */
 int ai_PickPartnerChain(AICHAR *p, int a, int *flags, float b, float f,
                         unsigned short *id);                    /* 0x4a58d0 */
-int cm_SendSetField(int a, int b, int c, int d, int e);         /* 0x4c4a60 */
-void cm_SendMoneyDelta(int a, int b);                           /* 0x4c5f60 */
+int cm_SendSetField(int objId, int offset, int size, int set, int clear);         /* 0x4c4a60 */
+void cm_SendMoneyDelta(int charId, int delta);                           /* 0x4c5f60 */
 int amt_GetOfficeApplicants(int k, int n, struct AICHAR **out); /* 0x4e76b0 */
 struct ORDMSG;
 int ord_DispatchOrder(int id, struct AICHAR *c,
@@ -332,8 +332,8 @@ extern int
 int ai_AimCannon(struct AICHAR *p, struct AIBLD *b,
                  struct AIBLD *t);                    /* 0x4a67a0 */
 int ai_FireCannon(struct AICHAR *p, struct AIBLD *b); /* 0x4a6ae0 */
-int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c,
-                              int d); /* 0x4c4830 */
+int cm_SendMoveGoodsUnchecked(int from, int to, unsigned char player,
+                              int amount); /* 0x4c4830 */
 int amt_GetKindLevel(int v);          /* 0x4e7c40 */
 void gm_SendMoneyDelta(int a, int b); /* 0x50cc50 */
 
@@ -646,7 +646,7 @@ int ai_EvalChangeProfession(float *a, float *b, int i, AICHAR *p, int f,
 int gm_TitleNumber(int r, int n);                  /* 0x5043d0 */
 int ai_DecideChangeProfession(int a, AICHAR *p, int f, AIARG *o1,
                               AIARG *o2); /* 0x49f5c0 */
-void cm_SendSetJob(int id, int job);      /* 0x4c59b0 */
+void cm_SendSetJob(int charId, int job);      /* 0x4c59b0 */
 int ai_ExecuteChangeProfession(AICHAR *p, AIARG *s1, AIARG *s2); /* 0x49f7f0 */
 int ai_DecideStammtisch(int a, AICHAR *p, int f, AIARG *o1,
                         AIARG *o2);                               /* 0x49f850 */

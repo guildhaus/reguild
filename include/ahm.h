@@ -47,7 +47,7 @@ extern int ahm_Tab[8];                      /* 0x60f1b0 */
 extern AITIME ai_Time_rec;                      /* 0x770ae0, the game clock */
 struct AIJOB *he_FindEvent(int n, ...);     /* 0x53e400 */
 struct AIJOB *he_NextEvent(void);           /* 0x53e300 */
-int cm_SendExSetHE(int k, struct AIJOB *p); /* 0x4c4c60, cm.c */
+int cm_SendExSetHE(int kind, struct AIJOB *p); /* 0x4c4c60, cm.c */
 
 struct AICHAR *ahm_OwnerChar(
     struct AIBLD

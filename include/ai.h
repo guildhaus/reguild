@@ -301,11 +301,11 @@ int cm_AddFieldValues(unsigned char size, unsigned char n, unsigned short field,
                       void *v);                             /* 0x4c3d00 */
 void cm_BeginGroup(const char *s);                          /* 0x4c4540 */
 int cm_EndGroup(const char *s);                             /* 0x4c4580 */
-int cm_SendMoveGoods(int a, int b, unsigned char c, int d); /* 0x4c47e0 */
-int cm_SendExSellObject(int a, int b, int c, int d, unsigned char e,
-                        int f); /* 0x4c4880, cm.c */
+int cm_SendMoveGoods(int from, int to, unsigned char player, int amount); /* 0x4c47e0 */
+int cm_SendExSellObject(int buyer, int seller, int item, int count, unsigned char player,
+                        int price); /* 0x4c4880, cm.c */
 int cm_SendFieldDeltas(void);   /* 0x4c49a0, sends the message */
-int cm_SendRelations(int a, int b, int c, int d); /* 0x4c4b00 */
+int cm_SendRelations(int from, int to, int delta, int kind); /* 0x4c4b00 */
 struct AIMSG;
 int cm_SendLongMessage(struct AIMSG *msg); /* 0x4c4b70 */
 struct AIWEAPON;

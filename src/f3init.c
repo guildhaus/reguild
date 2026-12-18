@@ -123,16 +123,16 @@ extern int ai_Rivals
 void cm_BeginSendGroup(void); /* 0x4c3b30 */
 void cm_EndSendGroup(void);   /* 0x4c3b40 */
 int cm_SendGroupState();      /* 0x4c3b50 */
-int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
-                           int e, unsigned char f, unsigned char g,
-                           unsigned char h); /* 0x4c4650 */
+int cm_SendCreateCharacter(unsigned char type, int parent1, int parent2, unsigned short age,
+                           int bldId, unsigned char job, unsigned char title,
+                           unsigned char a8); /* 0x4c4650 */
 int cm_FlushSendQueue();                     /* 0x4c3680 */
 int cm_ReceiveMessages();                    /* 0x4c3fd0 */
 int cm_ExecCommands();                       /* 0x4c4190 */
 void *cm_GetSlotValue(int h);                /* 0x4c3b10 */
-int cm_SendExSellObject(int a, int b, int c, int d, unsigned char e,
-                        int f);                             /* 0x4c4880 */
-int cm_SendMoveGoods(int a, int b, unsigned char c, int d); /* 0x4c47e0 */
+int cm_SendExSellObject(int buyer, int seller, int item, int count, unsigned char player,
+                        int price);                             /* 0x4c4880 */
+int cm_SendMoveGoods(int from, int to, unsigned char player, int amount); /* 0x4c47e0 */
 int cm_AddFieldValue(unsigned char size, unsigned char n, unsigned short field,
                      void *v); /* 0x4c3d90 */
 int cm_SendFieldValues(void);  /* 0x4c49e0 */
@@ -159,8 +159,8 @@ int cm_SendOwnership(
     int a, int b,
     int c); /* 0x4c54a0, cm.c: message 0x38, the building a changes its person from b to c */
 void cm_SendBoss(
-    int a,
-    int b); /* 0x4c5540, cm.c: message 0x39, the building a gets the character b as its boss */
+    int charId,
+    int bldId); /* 0x4c5540, cm.c: message 0x39, the building a gets the character b as its boss */
 int cm_RequestCreateGeb(
     int owner, int kind, D3VECTOR4 *pos,
     int *rot); /* 0x4c5ae0, cm.c: message 0x4c, a building of kind k at pos */

@@ -1052,11 +1052,11 @@ int cm_SetLongMsg(unsigned short len, void *p) {
 /* 0x4c44d0, message 8: sends the size of the load buffer that the blocks of message 9 follow (the handler
    of type 8 allocates it, "cm_LoadBuf") */
 
-void cm_SendLoadSize(int v) {
+void cm_SendLoadSize(int size) {
   G17MSG m;
 
   m.type = CMMSG_LOAD_SIZE;
-  m.load.size = v;
+  m.load.size = size;
   cm_QueueSend(&m);
 }
 /* 0x4c4500, message 9: sends one 0x80-byte block of the load buffer (the handler of type 9 appends it);
@@ -1109,20 +1109,20 @@ int cm_SendCreateBuilding(unsigned char kind, int owner, void *block, short flag
 }
 /* 0x4c4650, message 0xb */
 
-int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
-                           int e, unsigned char f, unsigned char g,
-                           unsigned char h) {
+int cm_SendCreateCharacter(unsigned char type, int parent1, int parent2, unsigned short age,
+                           int bldId, unsigned char job, unsigned char title,
+                           unsigned char a8) {
   G17MSG m;
 
   m.type = CMMSG_CREATE_CHARACTER;
-  m.chr.type = a;
-  m.chr.parent1 = b;
-  m.chr.parent2 = c;
-  m.chr.age = d;
-  m.chr.bldId = e;
-  m.chr.job = f;
-  m.chr.title = g;
-  m.chr.a8 = h;
+  m.chr.type = type;
+  m.chr.parent1 = parent1;
+  m.chr.parent2 = parent2;
+  m.chr.age = age;
+  m.chr.bldId = bldId;
+  m.chr.job = job;
+  m.chr.title = title;
+  m.chr.a8 = a8;
   return cm_QueueSend(&m);
 }
 /* 0x4c46d0, message 0xc: creates a named character (the player's, init_StartNetworkGame) with its parents, age, job, coat of arms, sex, faith and names */
@@ -1146,92 +1146,92 @@ int cm_SendCreateNamedCharacter(int parent1, int parent2, short age, unsigned ch
 }
 /* 0x4c4770, message 0xd */
 
-void cm_SendTakeOverCharacter(int a, int b) {
+void cm_SendTakeOverCharacter(int taker, int taken) {
   G17MSG m;
 
   m.type = CMMSG_TAKE_OVER_CHARACTER;
-  m.takeover.taker = a;
-  m.takeover.taken = b;
+  m.takeover.taker = taker;
+  m.takeover.taken = taken;
   cm_QueueSend(&m);
 }
 /* 0x4c47b0, message 0xe: deletes the object id (its callers pass the whole AIOBJ.objId; the message carries its low
    16 bits) */
 
-void cm_SendDeleteObject(int id) {
+void cm_SendDeleteObject(int objectId) {
   G17MSG m;
 
   m.type = CMMSG_DELETE_OBJECT;
-  m.del.objectId = (unsigned short)id;
+  m.del.objectId = (unsigned short)objectId;
   cm_QueueSend(&m);
 }
 /* 0x4c47e0, message 0xf: moves d of the goods / money of player c from a to b (-1: none); returns its send slot (cm_GetSlotState) */
 
-int cm_SendMoveGoods(int a, int b, unsigned char c, int d) {
+int cm_SendMoveGoods(int from, int to, unsigned char player, int amount) {
   G17MSG m;
 
-  m.moveGoods.from = a;
-  m.moveGoods.to = b;
+  m.moveGoods.from = from;
+  m.moveGoods.to = to;
   m.type = CMMSG_MOVE_GOODS;
-  m.moveGoods.player = c;
-  m.moveGoods.amount = d;
+  m.moveGoods.player = player;
+  m.moveGoods.amount = amount;
   return cm_QueueSend(&m);
 }
 /* 0x4c4830, message 0x10; returns the send slot (cm_QueueSend) */
 
-int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c, int d) {
+int cm_SendMoveGoodsUnchecked(int from, int to, unsigned char player, int amount) {
   G17MSG m;
 
-  m.moveGoods.from = a;
-  m.moveGoods.to = b;
+  m.moveGoods.from = from;
+  m.moveGoods.to = to;
   m.type = CMMSG_MOVE_GOODS_UNCHECKED;
-  m.moveGoods.player = c;
-  m.moveGoods.amount = d;
+  m.moveGoods.player = player;
+  m.moveGoods.amount = amount;
   return cm_QueueSend(&m);
 }
 /* 0x4c4880, message 0x11; returns the message's slot handle (gm_SyncMarket waits on it) */
 
-int cm_SendExSellObject(int a, int b, int c, int d, unsigned char e, int f) {
+int cm_SendExSellObject(int buyer, int seller, int item, int count, unsigned char player, int price) {
   G17MSG m;
 
   m.type = CMMSG_SELL_OBJEKT;
-  m.sell.buyer = a;
-  m.sell.seller = b;
-  m.sell.item = c;
-  m.sell.player = e;
-  m.sell.count = d;
-  m.sell.price = f;
+  m.sell.buyer = buyer;
+  m.sell.seller = seller;
+  m.sell.item = item;
+  m.sell.player = player;
+  m.sell.count = count;
+  m.sell.price = price;
   return cm_QueueSend(&m);
 }
 /* 0x4c48e0, message 0x12: produce goods; returns the send slot (cm_QueueSend) */
 
-int cm_SendMakeGoods(int a, int b, int c) {
+int cm_SendMakeGoods(int objId, int item, int runs) {
   G17MSG m;
 
-  m.make.objId = a;
+  m.make.objId = objId;
   m.type = CMMSG_MAKE_GOODS;
-  m.make.item = b;
-  m.make.runs = c;
+  m.make.item = item;
+  m.make.runs = runs;
   return cm_QueueSend(&m);
 }
 /* 0x4c4920, message 0x13: the cart route; returns the send slot (cm_QueueSend) */
 
-int cm_SendCartRoute(int a, int b, int c) {
+int cm_SendCartRoute(int to, int from, int objId) {
   G17MSG m;
 
-  m.move.to = a;
+  m.move.to = to;
   m.type = CMMSG_MOVE_OBJECT;
-  m.move.from = b;
-  m.move.objId = c;
+  m.move.from = from;
+  m.move.objId = objId;
   return cm_QueueSend(&m);
 }
 /* 0x4c4960, message 0x14 */
 
-void cm_SendRemoveGoods(int a, int b) {
+void cm_SendRemoveGoods(int objId, int item) {
   G17MSG m;
 
   m.type = CMMSG_REMOVE_GOODS;
-  m.removeGoods.objId = a;
-  m.removeGoods.item = b;
+  m.removeGoods.objId = objId;
+  m.removeGoods.item = item;
   cm_QueueSend(&m);
 }
 /* 0x4c49a0, message 0x16: the field block (deltas); returns the send slot (cm_QueueSend) */
@@ -1263,15 +1263,15 @@ void ai_SendNeedBlock(void) {
 }
 /* 0x4c4a60, message 0x19 */
 
-int cm_SendSetField(int a, int b, int c, int d, int e) {
+int cm_SendSetField(int objId, int offset, int size, int set, int clear) {
   G17MSG m;
 
-  m.setField.objId = a;
-  m.setField.offset = b;
-  m.setField.size = c;
+  m.setField.objId = objId;
+  m.setField.offset = offset;
+  m.setField.size = size;
   m.type = CMMSG_SET_FIELD;
-  m.setField.set = d;
-  m.setField.clear = e;
+  m.setField.set = set;
+  m.setField.clear = clear;
   return cm_QueueSend(&m);
 }
 /* 0x4c4ac0, sends message 0x1a: adds delta to the float field at the offset field of the character with the netId id */
@@ -1287,14 +1287,14 @@ int cm_SendFloatDelta(int id, int field, float delta) {
 }
 /* 0x4c4b00, sends message 0x1b: the relation of the character a to b changes by c (d: 0 / 1 / 2, the callers' kind of change), with the difficulty values; returns the send slot (cm_QueueSend) */
 
-int cm_SendRelations(int a, int b, int c, int d) {
+int cm_SendRelations(int from, int to, int delta, int kind) {
   G17MSG m;
 
-  m.rel.from = a;
-  m.rel.to = b;
+  m.rel.from = from;
+  m.rel.to = to;
   m.type = CMMSG_RELATIONS;
-  m.rel.delta = c;
-  m.rel.kind = d;
+  m.rel.delta = delta;
+  m.rel.kind = kind;
   m.rel.scale = ai_DifficultyScale;
   m.rel.level = (int)ai_DifficultyValue;
   return cm_QueueSend(&m);
@@ -1331,7 +1331,7 @@ int cm_SendLongMessageText(AIMSG *msg, unsigned int len, void *extra) {
 /* 0x4c4c60, message 0x1d about p (three AITIMEs, its name from cm_EventNames); p + 0xac as the long message.
    Returns cm_QueueSend's result (the callers' slot; the key is pushed as an int and stored as a byte) */
 
-int cm_SendExSetHE(int k, AIJOB *p) {
+int cm_SendExSetHE(int kind, AIJOB *p) {
   G17MSG m;
   AIJOB *ev;
 
@@ -1341,7 +1341,7 @@ int cm_SendExSetHE(int k, AIJOB *p) {
   m.setHE.start = ev->start;
   m.setHE.end = ev->end;
   m.setHE.clock60 = ev->clock60;
-  m.setHE.kind = k;
+  m.setHE.kind = kind;
   strcpy(m.setHE.name, cm_EventNames[(unsigned char)ev->kind]);
   cm_SetLongMsg(0xa0, ev->tail);
   return cm_QueueSend(&m);
@@ -1380,11 +1380,11 @@ void cm_SendKillCharacter(int netId, int mode) {
 }
 /* 0x4c4e40, sends message 0x22, a new crime: the CRIME record p (0x2d bytes) with the id ai_NextCrimeId, the state 1 and a random seed; the send's result */
 
-int cm_SendCrime(void *p) {
+int cm_SendCrime(void *crime) {
   G17MSG m;
 
   m.type = CMMSG_ADD_STRAFTAT;
-  memcpy(&m.crime, p, sizeof(CRIME));
+  memcpy(&m.crime, crime, sizeof(CRIME));
   m.crime.id = ai_NextCrimeId;
   m.crime.state = 1;
   m.crime.seed = rand();
@@ -1569,30 +1569,30 @@ int cm_SendPlaceOnStage(int charId, int bldId, int objId) {
 }
 /* 0x4c52e0, message 0x35 about character id and building bld; c -1 and not f: the building's object (or -1, flag 1) */
 
-int cm_SendChrGotoBuilding(int id, int bld, int c, const char *s, int f,
-                           const char *s2) {
+int cm_SendChrGotoBuilding(int charId, int bld, int objId, const char *s, int noObject,
+                           const char *reason) {
   G17MSG m;
   AICHAR *ch;
   AIBLD *b;
   AIOBJ *o;
 
   m.type = CMMSG_CHR_GOTO_BUILDING;
-  m.go.charId = id;
+  m.go.charId = charId;
   m.go.bldId = bld;
-  m.go.objId = c;
-  m.go.noObject = (unsigned char)f;
-  if (s2 != 0)
-    strncpy(m.go.reason, s2, 0x1f);
+  m.go.objId = objId;
+  m.go.noObject = (unsigned char)noObject;
+  if (reason != 0)
+    strncpy(m.go.reason, reason, 0x1f);
   else
     m.go.reason[0] = 0;
   if (s != 0)
     strcpy(m.go.text, s);
   else
     m.go.text[0] = 0;
-  ch = gm_FindChar(id);
+  ch = gm_FindChar(charId);
   if (ch != 0 && ch->health == 0)
     return -1;
-  if (f == 0 && c == -1) {
+  if (noObject == 0 && objId == -1) {
     o = 0;
     b = gm_FindBuildingById(bld);
     if (b != 0) {
@@ -1668,24 +1668,24 @@ void cm_SendBuildingDestroyed(int bldId) {
 }
 /* 0x4c5540, message 0x39 (b first) */
 
-void cm_SendBoss(int a, int b) {
+void cm_SendBoss(int charId, int bldId) {
   G17MSG m;
 
   m.type = CMMSG_SET_HOME;
-  m.home.charId = a;
-  m.home.bldId = b;
+  m.home.charId = charId;
+  m.home.bldId = bldId;
   cm_QueueSend(&m);
 }
 /* 0x4c5580, message 0x3c */
 
-int cm_SendHandOverCrimes(int a, int b, int c, int d) {
+int cm_SendHandOverCrimes(int owner, int culprit, int state, int hand) {
   G17MSG m;
 
   m.type = CMMSG_HAND_OVER_CRIMES;
-  m.handOver.owner = a;
-  m.handOver.culprit = b;
-  m.handOver.state = c;
-  m.handOver.hand = d;
+  m.handOver.owner = owner;
+  m.handOver.culprit = culprit;
+  m.handOver.state = state;
+  m.handOver.hand = hand;
   return cm_QueueSend(&m);
 }
 /* 0x4c55d0, message 0x3d: hires a character of kind b for the building p (the applicant for title c / job d,
@@ -1720,10 +1720,10 @@ int cm_SendHire(AIBLD *bld, unsigned char kind, int title, int job) {
 /* 0x4c5690, message 0x3e: the character a and a text, the model name it takes (reasoned guess: its one caller,
    gm_DailyCharacters, sends "stallbursche_MANN" / "magd_FRAU" by the sex when a character comes of age) */
 
-void cm_SendCharModel(int a, const char *s) {
+void cm_SendCharModel(int charId, const char *s) {
   G17MSG m;
 
-  m.model.charId = a;
+  m.model.charId = charId;
   m.type = CMMSG_CHAR_MODEL;
   strcpy(m.model.name, s);
   cm_QueueSend(&m);
@@ -1741,12 +1741,12 @@ void cm_SendGoodsRecord(void *p, unsigned char k) {
 /* 0x4c5710, message 0x40: the differences of the goods record p to the player k's own record of the same item
    (gm_FindGoods), the deltas its handler 0x4cb730 adds */
 
-void cm_SendGoodsDelta(GMSTOCK *p, unsigned char k) {
+void cm_SendGoodsDelta(GMSTOCK *p, unsigned char player) {
   G17MSG m;
   GMSTOCK t;
   GMSTOCK *o;
 
-  o = gm_FindGoods(k, p->item);
+  o = gm_FindGoods(player, p->item);
   m.type = CMMSG_GOODS_DELTA;
   t = *p;
   t.demand -= o->demand;
@@ -1756,7 +1756,7 @@ void cm_SendGoodsDelta(GMSTOCK *p, unsigned char k) {
   t.daily[0] -= o->daily[0];
   t.daily[1] -= o->daily[1];
   t.daily[2] -= o->daily[2];
-  m.goods.player = k;
+  m.goods.player = player;
   m.goods.item = p->item;
   m.goods.daily[0] = t.daily[0];
   m.goods.daily[1] = t.daily[1];
@@ -1778,11 +1778,11 @@ void cm_SendLoadStatistics(void *p) {
 }
 /* 0x4c5840, message 0x42 */
 
-void cm_SendUpdateSmoke(int a) {
+void cm_SendUpdateSmoke(int bldId) {
   G17MSG m;
 
   m.type = CMMSG_UPDATE_SMOKE;
-  m.smoke.bldId = a;
+  m.smoke.bldId = bldId;
   cm_QueueSend(&m);
 }
 /* 0x4c5870, queues the message 0x43 with a character's netId (sent after its skills were raised: he_RunTraining,
@@ -1856,11 +1856,11 @@ void icf_cm_1(int *p, int a) {
   gm_GoodBld[31] = a;
 }
 #endif
-void cm_SendSkillsChanged(int a) {
+void cm_SendSkillsChanged(int charId) {
   G17MSG m;
 
   m.type = CMMSG_SKILLS_CHANGED;
-  m.skills.charId = a;
+  m.skills.charId = charId;
   cm_QueueSend(&m);
 }
 /* 0x4c58a0, message 0x44: sends the office application (the int id, the two office bytes and the kind of p, G17B7) and returns the
@@ -1894,48 +1894,48 @@ int cm_SendDecisionValue(GVDECMSG *p) {
 }
 /* 0x4c5970, sends message 0x47 (character a, b, c); the event handlers send (a, 0, 0) before they walk a character away (reasoned: clears what it is doing) */
 
-void cm_SendCharClear(int a, struct AIOBJ *room, int c) {
+void cm_SendCharClear(int charId, struct AIOBJ *room, int spare) {
   G17MSG m;
 
-  m.clear.charId = a;
+  m.clear.charId = charId;
   m.type = CMMSG_CHANGE_PLAYER_HE;
   m.clear.room = room;
-  m.clear.spare = c;
+  m.clear.spare = spare;
   cm_QueueSend(&m);
 }
 /* 0x4c59b0, sends message 0x48: its handler (0x4cb9b0) gives the character id the job (gm_SetJob) */
 
-void cm_SendSetJob(int id, int job) {
+void cm_SendSetJob(int charId, int job) {
   G17MSG m;
 
   m.type = CMMSG_SET_JOB;
-  m.setJob.charId = id;
+  m.setJob.charId = charId;
   m.setJob.job = (unsigned char)job;
   cm_QueueSend(&m);
 }
 /* 0x4c59f0, message 0x49 with a text: spawns a character; returns the send slot (cm_QueueSend) */
 
-int cm_SendSpawnCharacter(unsigned char a, int b, int c, unsigned char d,
-                          unsigned char e, int f, const char *s) {
+int cm_SendSpawnCharacter(unsigned char kind, int bldId, int objId, unsigned char job,
+                          unsigned char title, int item, const char *s) {
   G17MSG m;
 
-  m.spawn.kind = a;
-  m.spawn.bldId = b;
-  m.spawn.objId = c;
-  m.spawn.job = d;
+  m.spawn.kind = kind;
+  m.spawn.bldId = bldId;
+  m.spawn.objId = objId;
+  m.spawn.job = job;
   m.type = CMMSG_SPAWN_CHARACTER;
-  m.spawn.title = e;
-  m.spawn.item = f;
+  m.spawn.title = title;
+  m.spawn.item = item;
   strcpy(m.spawn.text, s);
   return cm_QueueSend(&m);
 }
 /* 0x4c5a70, message 0x4a */
 
-void cm_SendFreeObject(int a) {
+void cm_SendFreeObject(int objId) {
   G17MSG m;
 
   m.type = CMMSG_FREE_OBJECT;
-  m.freeObject.objId = a;
+  m.freeObject.objId = objId;
   cm_QueueSend(&m);
 }
 /* 0x4c5aa0, message 0x4b (0x80 bytes of p) */
@@ -1969,22 +1969,22 @@ int cm_RequestCreateGeb(int owner, int kind, D3VECTOR4 *pos, int *rot) {
 }
 /* 0x4c5b90, sends message 0x4d (character a); the event handlers send it before they walk a character away (reasoned: halts it) */
 
-void cm_SendCharHalt(int a) {
+void cm_SendCharHalt(int charId) {
   G17MSG m;
 
   m.type = CMMSG_CHAR_HALT;
-  m.halt.charId = a;
+  m.halt.charId = charId;
   cm_QueueSend(&m);
 }
 /* 0x4c5bc0, message 0x4e with two texts */
 
-int cm_SendObjCell(const char *s, int a, int b, const char *s2) {
+int cm_SendObjCell(const char *s, int x, int z, const char *s2) {
   G17MSG m;
 
   m.type = CMMSG_OBJ_CELL;
   strcpy(m.objCell.name, s);
-  m.objCell.x = a;
-  m.objCell.z = b;
+  m.objCell.x = x;
+  m.objCell.z = z;
   if (s2 != 0)
     strcpy(m.objCell.name2, s2);
   else
@@ -1996,41 +1996,41 @@ int cm_SendObjCell(const char *s, int a, int b, const char *s2) {
    loads behind it; cm_RunCutOrders orders three stores to m the same way), which a pointer parameter of this body
    does not give (VC6 knows a function defined above does not let p escape) */
 
-int cm_SendCutEntry(int a, CMCUTENTRY *p) {
+int cm_SendCutEntry(int playerId, CMCUTENTRY *entry) {
   G17MSG m;
 
   m.type = CMMSG_CUT_ENTRY;
-  m.cutEntry.playerId = a;
+  m.cutEntry.playerId = playerId;
   if (cm_CurrentFight != 0)
     m.cutEntry.fightId = cm_CurrentFight->id;
   else
     m.cutEntry.fightId = -1;
-  memcpy(&m.cutEntry.entry, p, sizeof(m.cutEntry.entry));
+  memcpy(&m.cutEntry.entry, entry, sizeof(m.cutEntry.entry));
   return cm_QueueSend(&m);
 }
 /* 0x4c5ca0, message 0x51, as 0x4c5c40 */
 
-int cm_SendCutEntryUpdate(int a, CMCUTENTRY *p) {
+int cm_SendCutEntryUpdate(int playerId, CMCUTENTRY *entry) {
   G17MSG m;
 
   m.type = CMMSG_CUT_ENTRY_UPDATE;
-  m.cutEntry.playerId = a;
+  m.cutEntry.playerId = playerId;
   if (cm_CurrentFight != 0)
     m.cutEntry.fightId = cm_CurrentFight->id;
   else
     m.cutEntry.fightId = -1;
-  memcpy(&m.cutEntry.entry, p, sizeof(m.cutEntry.entry));
+  memcpy(&m.cutEntry.entry, entry, sizeof(m.cutEntry.entry));
   return cm_QueueSend(&m);
 }
 /* 0x4c5d00, message 0x52 */
 
-void cm_SendDamage(int a, int b, int c) {
+void cm_SendDamage(int netId, int damage, int health) {
   G17MSG m;
 
-  m.damage.netId = a;
+  m.damage.netId = netId;
   m.type = CMMSG_DAMAGE;
-  m.damage.damage = b;
-  m.damage.health = c;
+  m.damage.damage = damage;
+  m.damage.health = health;
   cm_QueueSend(&m);
 }
 /* 0x4c5d40, message 0x53 (0x14 bytes of p) */
@@ -2092,20 +2092,20 @@ void cm_SendMessageRecord(ORDINITMSG *p) {
 }
 /* 0x4c5ec0, sends message 0x57: its handler (0x4cc920) deletes the scene character (+0x184) of character a */
 
-void cm_SendChrDelete(int a) {
+void cm_SendChrDelete(int charId) {
   G17MSG m;
 
   m.type = CMMSG_CHR_DELETE;
-  m.chrDelete.charId = a;
+  m.chrDelete.charId = charId;
   cm_QueueSend(&m);
 }
 /* 0x4c5ef0, sends message 0x58, the cancel of party a: its handler (0x4cc980) ends the group cm_PartyById finds */
 
-void cm_SendCancelParty(int a) {
+void cm_SendCancelParty(int partyId) {
   G17MSG m;
 
   m.type = CMMSG_CANCEL_PARTY;
-  m.cancelParty.partyId = a;
+  m.cancelParty.partyId = partyId;
   cm_QueueSend(&m);
 }
 /* 0x4c5f20, message 0x59 (0x48 bytes of p) */
@@ -2120,12 +2120,12 @@ int cm_SendCutsceneReady(void *p) {
 /* 0x4c5f60, sends message 0x5a: the money delta b of character a (its handler 0x4ccaa0 adds it to +0x194,
    clamped 0..0x32) */
 
-void cm_SendMoneyDelta(int a, int b) {
+void cm_SendMoneyDelta(int charId, int delta) {
   G17MSG m;
 
   m.type = CMMSG_MONEY_DELTA;
-  m.money.charId = a;
-  m.money.delta = b;
+  m.money.charId = charId;
+  m.money.delta = delta;
   cm_QueueSend(&m);
 }
 /* 0x4c5fa0, sends message 0x5b: the heldRounds delta b of character a, with amt_ClearOfficesIfAll's all flag c
@@ -2152,13 +2152,13 @@ int cm_SendTradeMessage(AMTTRADE *p) {
 }
 /* 0x4c6020, sends message 0x5d: the delta c of the skill index b of character a (its handler 0x4ccc20 applies it) */
 
-void cm_SendAddSkill(int a, int b, int c) {
+void cm_SendAddSkill(int charId, int skill, int delta) {
   G17MSG m;
 
-  m.skill.charId = a;
+  m.skill.charId = charId;
   m.type = CMMSG_ADD_SKILL;
-  m.skill.skill = b;
-  m.skill.delta = c;
+  m.skill.skill = skill;
+  m.skill.delta = delta;
   cm_QueueSend(&m);
 }
 /* 0x4c6060, sends message 0x5e: the spy report p of building o (its handler 0x4ccce0 sets the job record 0xca of

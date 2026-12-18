@@ -263,43 +263,43 @@ int cm_ExecCommands(void);                      /* 0x4c4190, "cm_ExecCommand" */
 int cm_CheckGroup(G17MSG *grp);                 /* 0x4c43c0 */
 int cm_ResolveId(int a, int id);                /* 0x4c4450 */
 int cm_SetLongMsg(unsigned short len, void *p); /* 0x4c4480 */
-void cm_SendLoadSize(int v);                    /* 0x4c44d0 */
+void cm_SendLoadSize(int size);                    /* 0x4c44d0 */
 int cm_SendLoadBlock(void *p);                  /* 0x4c4500 */
 void cm_BeginGroup(const char *s);              /* 0x4c4540 */
 int cm_EndGroup(const char *s);                 /* 0x4c4580 */
 int cm_SendCreateBuilding(unsigned char kind, int owner, void *block, short flags); /* 0x4c45c0 */
-int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
-                           int e, unsigned char f, unsigned char g,
-                           unsigned char h); /* 0x4c4650 */
+int cm_SendCreateCharacter(unsigned char type, int parent1, int parent2, unsigned short age,
+                           int bldId, unsigned char job, unsigned char title,
+                           unsigned char a8); /* 0x4c4650 */
 int cm_SendCreateNamedCharacter(int parent1, int parent2, short age, unsigned char job, int coat,
                      unsigned char sex, unsigned char faith, const char *first,
                      const char *family);                       /* 0x4c46d0 */
-void cm_SendTakeOverCharacter(int a, int b);                /* 0x4c4770 */
-void cm_SendDeleteObject(int id);                           /* 0x4c47b0 */
-int cm_SendMoveGoods(int a, int b, unsigned char c, int d); /* 0x4c47e0 */
-int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c,
-                              int d); /* 0x4c4830 */
-int cm_SendExSellObject(int a, int b, int c, int d, unsigned char e,
-                        int f);            /* 0x4c4880 */
-int cm_SendMakeGoods(int a, int b, int c); /* 0x4c48e0 */
-int cm_SendCartRoute(int a, int b, int c); /* 0x4c4920 */
-void cm_SendRemoveGoods(int a, int b);     /* 0x4c4960 */
+void cm_SendTakeOverCharacter(int taker, int taken);                /* 0x4c4770 */
+void cm_SendDeleteObject(int objectId);                           /* 0x4c47b0 */
+int cm_SendMoveGoods(int from, int to, unsigned char player, int amount); /* 0x4c47e0 */
+int cm_SendMoveGoodsUnchecked(int from, int to, unsigned char player,
+                              int amount); /* 0x4c4830 */
+int cm_SendExSellObject(int buyer, int seller, int item, int count, unsigned char player,
+                        int price);            /* 0x4c4880 */
+int cm_SendMakeGoods(int objId, int item, int runs); /* 0x4c48e0 */
+int cm_SendCartRoute(int to, int from, int objId); /* 0x4c4920 */
+void cm_SendRemoveGoods(int objId, int item);     /* 0x4c4960 */
 int cm_SendFieldDeltas(void);              /* 0x4c49a0 */
 int cm_SendFieldValues(void); /* 0x4c49e0, returns the cm slot of the send */
 void ai_SendNeedBlock(void);  /* 0x4c4a20 */
-int cm_SendSetField(int a, int b, int c, int d, int e); /* 0x4c4a60 */
+int cm_SendSetField(int objId, int offset, int size, int set, int clear); /* 0x4c4a60 */
 int cm_SendFloatDelta(int id, int field, float delta);  /* 0x4c4ac0 */
-int cm_SendRelations(int a, int b, int c, int d);       /* 0x4c4b00 */
+int cm_SendRelations(int from, int to, int delta, int kind);       /* 0x4c4b00 */
 struct AIMSG;
 int cm_SendLongMessage(
     struct AIMSG *msg); /* 0x4c4b70, AIMSG (am.h, 0xf8 bytes) */
 int cm_SendLongMessageText(struct AIMSG *msg, unsigned int len,
                            void *extra);                /* 0x4c4bc0 */
-int cm_SendExSetHE(int k, struct AIJOB *p);             /* 0x4c4c60 */
+int cm_SendExSetHE(int kind, struct AIJOB *p);             /* 0x4c4c60 */
 int cm_SendTime(AITIME *t);                             /* 0x4c4d40 */
 int cm_SendExSysMessage(unsigned char id, void *msg);   /* 0x4c4db0 */
 void cm_SendKillCharacter(int a, int b);                /* 0x4c4e00 */
-int cm_SendCrime(void *p);                              /* 0x4c4e40 */
+int cm_SendCrime(void *crime);                              /* 0x4c4e40 */
 int cm_SendRetireCrime(int a, int b);                   /* 0x4c4e90 */
 void cm_SendProofExecuted(int a, int b);                /* 0x4c4ed0 */
 void cm_SendDropEvidence(int id, int netId, int value); /* 0x4c4f10 */
@@ -320,53 +320,53 @@ void cm_RequestChrMoveToUniverse(
 void cm_SendChrStop(int a); /* 0x4c5230 */
 void cm_SendCartState(int a, int b);          /* 0x4c5260 */
 int cm_SendPlaceOnStage(int a, int b, int c); /* 0x4c52a0 */
-int cm_SendChrGotoBuilding(int id, int bld, int c, const char *s, int f,
-                           const char *s2);            /* 0x4c52e0 */
+int cm_SendChrGotoBuilding(int charId, int bld, int objId, const char *s, int noObject,
+                           const char *reason);            /* 0x4c52e0 */
 void cm_SendChrAnim(int a, const char *s, int c);      /* 0x4c5410 */
 void cm_SendChrUseGates(int a, int b, int c);          /* 0x4c5460 */
 int cm_SendOwnership(int a, int b, int c);             /* 0x4c54a0 */
 void cm_SendUpgradeDone(int a);                        /* 0x4c54e0 */
 void cm_SendBuildingDestroyed(int a);                  /* 0x4c5510 */
-void cm_SendBoss(int a, int b);                        /* 0x4c5540 */
-int cm_SendHandOverCrimes(int a, int b, int c, int d); /* 0x4c5580 */
+void cm_SendBoss(int charId, int bldId);                        /* 0x4c5540 */
+int cm_SendHandOverCrimes(int owner, int culprit, int state, int hand); /* 0x4c5580 */
 int cm_SendHire(struct AIBLD *bld, unsigned char kind, int title,
                      int job);                                /* 0x4c55d0 */
-void cm_SendCharModel(int a, const char *s);                /* 0x4c5690 */
+void cm_SendCharModel(int charId, const char *s);                /* 0x4c5690 */
 void cm_SendGoodsRecord(void *p, unsigned char k);          /* 0x4c56d0 */
-void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char k); /* 0x4c5710 */
+void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char player); /* 0x4c5710 */
 void cm_SendLoadStatistics(void *p);                             /* 0x4c5800 */
-void cm_SendUpdateSmoke(int a);                             /* 0x4c5840 */
-void cm_SendSkillsChanged(int a);                           /* 0x4c5870 */
+void cm_SendUpdateSmoke(int bldId);                             /* 0x4c5840 */
+void cm_SendSkillsChanged(int charId);                           /* 0x4c5870 */
 int cm_SendApplication(AMTAPP *p);                          /* 0x4c58a0 */
 int cm_SendOfficeRecord(AMTMSG *p);                         /* 0x4c58e0 */
 int cm_SendDecisionValue(GVDECMSG *p);                      /* 0x4c5930 */
-void cm_SendCharClear(int a, struct AIOBJ *room, int c);    /* 0x4c5970 */
-void cm_SendSetJob(int id, int job);                        /* 0x4c59b0 */
-int cm_SendSpawnCharacter(unsigned char a, int b, int c, unsigned char d,
-                          unsigned char e, int f, const char *s); /* 0x4c59f0 */
-void cm_SendFreeObject(int a);                                    /* 0x4c5a70 */
+void cm_SendCharClear(int charId, struct AIOBJ *room, int spare);    /* 0x4c5970 */
+void cm_SendSetJob(int charId, int job);                        /* 0x4c59b0 */
+int cm_SendSpawnCharacter(unsigned char kind, int bldId, int objId, unsigned char job,
+                          unsigned char title, int item, const char *s); /* 0x4c59f0 */
+void cm_SendFreeObject(int objId);                                    /* 0x4c5a70 */
 void cm_SendChat(void *p);                                        /* 0x4c5aa0 */
 int cm_RequestCreateGeb(int owner, int kind, D3VECTOR4 *pos,
                         int *rot); /* 0x4c5ae0, "cm_RequestCreateGeb" */
-void cm_SendCharHalt(int a);       /* 0x4c5b90 */
-int cm_SendObjCell(const char *s, int a, int b, const char *s2); /* 0x4c5bc0 */
-int cm_SendCutEntry(int a, struct CMCUTENTRY *p);                /* 0x4c5c40 */
-int cm_SendCutEntryUpdate(int a, struct CMCUTENTRY *p);          /* 0x4c5ca0 */
-void cm_SendDamage(int a, int b, int c);                         /* 0x4c5d00 */
+void cm_SendCharHalt(int charId);       /* 0x4c5b90 */
+int cm_SendObjCell(const char *s, int x, int z, const char *s2); /* 0x4c5bc0 */
+int cm_SendCutEntry(int playerId, struct CMCUTENTRY *entry);                /* 0x4c5c40 */
+int cm_SendCutEntryUpdate(int playerId, struct CMCUTENTRY *entry);          /* 0x4c5ca0 */
+void cm_SendDamage(int netId, int damage, int health);                         /* 0x4c5d00 */
 void cm_SendScriptMessage(void *p);                              /* 0x4c5d40 */
 int cm_SendTableRequest(G17TABLEMSG *p);                         /* 0x4c5d80 */
 int cm_SendFightCommand(struct AICHAR *c, int cmd,
                         CMCUTENTRY *f); /* 0x4c5dc0 */
 struct ORDINITMSG;
 void cm_SendMessageRecord(struct ORDINITMSG *p); /* 0x4c5e80 */
-void cm_SendChrDelete(int a);                /* 0x4c5ec0 */
-void cm_SendCancelParty(int a);              /* 0x4c5ef0 */
+void cm_SendChrDelete(int charId);                /* 0x4c5ec0 */
+void cm_SendCancelParty(int partyId);              /* 0x4c5ef0 */
 int cm_SendCutsceneReady(
     void *p); /* 0x4c5f20, its send slot (cm_GetSlotState) */
-void cm_SendMoneyDelta(int a, int b);            /* 0x4c5f60 */
+void cm_SendMoneyDelta(int charId, int delta);            /* 0x4c5f60 */
 void cm_SendHeldRounds(int charId, int delta, int all);      /* 0x4c5fa0 */
 int cm_SendTradeMessage(AMTTRADE *p);            /* 0x4c5fe0 */
-void cm_SendAddSkill(int a, int b, int c);       /* 0x4c6020 */
+void cm_SendAddSkill(int charId, int skill, int delta);       /* 0x4c6020 */
 void cm_SendSpyReport(AIBLD *o, HESPYREPORT *p); /* 0x4c6060 */
 int cm_SendGraveOrder(void *p);                  /* 0x4c60b0 */
 int cm_SendGraveMove(void *p);                   /* 0x4c60f0 */

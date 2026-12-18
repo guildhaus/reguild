@@ -83,20 +83,20 @@ void err_Message(char *text); /* 0x4222b0 */
 struct AIMSG;
 int cm_SendLongMessage(struct AIMSG *msg);              /* 0x4c4b70 */
 struct AIJOB *he_FindEvent(int n, ...);                 /* 0x53e400 */
-int cm_SendSetField(int a, int b, int c, int d, int e); /* 0x4c4a60 */
-void cm_SendMoneyDelta(int a, int b);                   /* 0x4c5f60 */
+int cm_SendSetField(int objId, int offset, int size, int set, int clear); /* 0x4c4a60 */
+void cm_SendMoneyDelta(int charId, int delta);                   /* 0x4c5f60 */
 int sv_MessageBox(intptr_t text, unsigned flags);       /* 0x521150, sv.c */
 extern int amt_Flip;                  /* 0x60f118, 2 at the start */
 #include "am_types.h"                 /* G7GRP */
 extern G7GRP gm_BuildingItemGroups[]; /* 0x61a348 */
-int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c,
-                              int d);     /* 0x4c4830 */
+int cm_SendMoveGoodsUnchecked(int from, int to, unsigned char player,
+                              int amount);     /* 0x4c4830 */
 extern unsigned char ai_OwnPlayer;        /* 0x6f1bc5 */
 void cm_BeginFieldBlock(void *o, int id); /* 0x4c3ba0 */
 int cm_AddFieldDelta(unsigned char size, unsigned char n, unsigned short field,
                      void *v);                                    /* 0x4c3c00 */
 int cm_SendFieldDeltas(void);                                     /* 0x4c49a0 */
-int cm_SendRelations(int a, int b, int c, int d);                 /* 0x4c4b00 */
+int cm_SendRelations(int from, int to, int delta, int kind);                 /* 0x4c4b00 */
 int cm_GetSlotState(int h);                                       /* 0x4c3ae0 */
 int amt_ApplyForOffice(struct AICHAR *c, unsigned int kind);      /* 0x4e6180 */
 int amt_CheckApplication(struct AMTAPP *m);                       /* 0x4e6360 */

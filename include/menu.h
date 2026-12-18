@@ -145,8 +145,8 @@ void sv_BuildScreenLayout(
     int s); /* 0x521e70, sv.c: builds the main screen layout for the panel image s */
 /* The gypsy windows' callees (the special-amount list of lc.c, the money / relation messages). */
 int cm_SendRelations(
-    int a, int b, int c,
-    int d); /* 0x4c4b00, cm.c: message 0x1b, the relation of a to b changes by c */
+    int from, int to, int delta,
+    int kind); /* 0x4c4b00, cm.c: message 0x1b, the relation of a to b changes by c */
 float gm_Mix(struct AICHAR *a, struct AICHAR *b,
              int c); /* 0x504e20, f3gm.c: the mix of two relation values */
 int sv_MessageBoxGreen(
@@ -210,8 +210,8 @@ int sv_CheckGoodAmount(
     struct AICHAR *o, int n,
     unsigned char
         t); /* 0x521040, sv.c: 1 when the character's stock covers n of the good t (an unsigned char: the callers push the byte unextended) */
-int cm_SendMoveGoodsUnchecked(int a, int b, unsigned char c,
-                              int d); /* 0x4c4830, cm.c */
+int cm_SendMoveGoodsUnchecked(int from, int to, unsigned char player,
+                              int amount); /* 0x4c4830, cm.c */
 struct AIMSG;
 int cm_SendLongMessage(
     struct AIMSG *msg); /* 0x4c4b70, cm.c: sends a long (0xf8 bytes) message */
