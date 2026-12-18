@@ -1703,7 +1703,7 @@ void he_RunConstruction(AIJOB *e) {
   case 2:
     if (!(e->opts & 2))
       break;
-    c->constructSlot = cm_SendMessage10((unsigned char)c->constructBldType,
+    c->constructSlot = cm_SendCreateBuilding((unsigned char)c->constructBldType,
                                         c->constructPayer, 0, 1);
     e->exSlot = cm_SendExSetHE(e->stage + 1, e);
     return;

@@ -599,7 +599,7 @@ void he_AllocHire(AIJOB *ev) {
    free it, stage 0 goes to 1. Stage 1, once due: the building AIJOB.from (gone: freed); when the job cost of its
    kind (gm_JobCost for the owner) is above the owner's goods value (gm_GetGoodsValue) the owner gets the news
    0x1a40 and the event is freed; else the first kind with customers left (count[] > 0) has a customer of the kind
-   `kind` spawned at the building (cm_SendMessage3d, its slot), none: freed; due an hour later (stage 2). Stage 2
+   `kind` spawned at the building (cm_SendHire, its slot), none: freed; due an hour later (stage 2). Stage 2
    waits for the spawn: none ("Einwohnerlimit erreicht!", the population limit) frees the event; else the customer
    (person) walks to the target object's entrance ("dummy_EINGANG"; the building's main object when target is -1),
    stage 3 an hour later. Stage 3 serves one: the customer pays the job cost (cm_SendMoveGoodsUnchecked) to the
@@ -639,7 +639,7 @@ void he_RunHireWorker(AIJOB *e) {
     }
     for (i = 0; i < 12; i++) {
       if (c->tourCounters[i] > 0) {
-        c->customersSlot = cm_SendMessage3d(b, AICHAR_WORKER, c->hireTitle, 0);
+        c->customersSlot = cm_SendHire(b, AICHAR_WORKER, c->hireTitle, 0);
         break;
       }
     }
@@ -733,7 +733,7 @@ void he_AllocHire(AIJOB *ev) {
    with one count: stages -2 / -1 free it, stage 0 goes to 1. Stage 1, once due: the building AIJOB.from (gone:
    freed); when the job's cost (gm_JobCost for the owner) is above the owner's goods value the owner gets the news
    0x1a41 and the event is freed; else, with hires left, a character with the building type's job jobs[job] is
-   spawned at the building (cm_SendMessage3d, its slot; stage 2), none left: freed. Stage 2 waits for the spawn:
+   spawned at the building (cm_SendHire, its slot; stage 2), none left: freed. Stage 2 waits for the spawn:
    none ("Einwohnerlimit erreicht!", the population limit) frees the event; else the new character (person) gets the
    job, title 0 (ai_PermsDirty), and with hires left one is counted: it pays the cost (cm_SendMoveGoodsUnchecked) to
    the event's character, a player character (kind 6 / 7) gets the news 0x1bb1; it walks to the target object's
@@ -774,7 +774,7 @@ void he_RunHireMaster(AIJOB *e) {
     }
     for (i = 0; i < 1; i++) {
       if (h->hireCount[i] > 0) {
-        h->hireSlot = cm_SendMessage3d(b, AICHAR_FOREMAN, 0, bt->jobs[h->hireJob]);
+        h->hireSlot = cm_SendHire(b, AICHAR_FOREMAN, 0, bt->jobs[h->hireJob]);
         break;
       }
     }
@@ -4966,7 +4966,7 @@ void he_RunBribeJailer(AIJOB *e) {
     if (d2_ClickId == D2CLICK_TEXT) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT, payer->id);
       he_ShowNews(held->netId, held->netId, text, 0, 0x5fa, 0);
-      cm_SendMessage5b(held->netId, -held->heldRounds, 0);
+      cm_SendHeldRounds(held->netId, -held->heldRounds, 0);
     } else if (d2_ClickId == 1) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT + 1, payer->id,
                  x->bailAmount);
@@ -4983,7 +4983,7 @@ void he_RunBribeJailer(AIJOB *e) {
                         held->heldRounds * 16000) != 0) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT, payer->id);
       he_ShowNews(held->netId, held->netId, text, 0, 0x5fa, 0);
-      cm_SendMessage5b(held->netId, -held->heldRounds, 0);
+      cm_SendHeldRounds(held->netId, -held->heldRounds, 0);
     } else {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT + 1, payer->id,
                  x->bailAmount);
@@ -5829,7 +5829,7 @@ void he_RunKidnap(AIJOB *ev) {
       cm_AddFieldDelta(4, 1, (char *)&b->hostage - cm_FieldObject,
                        &victim->netId);
       cm_SendFieldDeltas();
-      cm_SendMessage5b(victim->netId, 5, 0);
+      cm_SendHeldRounds(victim->netId, 5, 0);
       {
         AIMSG m;
 
@@ -6056,7 +6056,7 @@ void he_RunRansomDemand(AIJOB *ev) {
         cm_AddFieldDelta(4, 1, (char *)&b->hostage - cm_FieldObject, &none);
         cm_SendFieldDeltas();
       }
-      cm_SendMessage5b(victim->netId, -victim->heldRounds, 0);
+      cm_SendHeldRounds(victim->netId, -victim->heldRounds, 0);
       cm_SendMoveGoodsUnchecked(master->netId, victim->netId, ai_OwnPlayer,
                                 x->ransomDemandRansom);
       if (victim->scene != 0 && he_FindFigurePlace(victim, &bld, &obj, 0) != 0)
@@ -6101,7 +6101,7 @@ void he_RunRansomDemand(AIJOB *ev) {
       cm_BeginFieldBlock(b, b->id);
       cm_AddFieldDelta(4, 1, (char *)&b->hostage - cm_FieldObject, &none);
       cm_SendFieldDeltas();
-      cm_SendMessage5b(victim->netId, -victim->heldRounds, 0);
+      cm_SendHeldRounds(victim->netId, -victim->heldRounds, 0);
       cm_SendMoveGoodsUnchecked(master->netId, victim->netId, ai_OwnPlayer,
                                 x->ransomDemandRansom);
       if (victim->scene != 0 && he_FindFigurePlace(victim, &bld, &obj, 0) != 0)
@@ -7611,7 +7611,7 @@ void he_RunHealing(AIJOB *ev) {
 /* 0x565850, the allocation handler of the new-worker event 0x6e (AIJOB.newWorker*): no building bld: the record is freed;
    a building of type kind 2 creates a character (cm_SendCreateCharacter kind 2, 0x16 + random(5), the title of
    group random(12) + 1 rank 1), the others ask for a worker of the type's last job (the last nonzero of jobs[],
-   cm_SendMessage3d with the type's rank title2); slot is the message's send slot; the due clock is now */
+   cm_SendHire with the type's rank title2); slot is the message's send slot; the due clock is now */
 void he_AllocInitBusiness(AIJOB *ev) {
   AIJOB *w = ev;
   AIBLD *b;
@@ -7632,7 +7632,7 @@ void he_AllocInitBusiness(AIJOB *ev) {
         break;
       }
     }
-    w->newWorkerSlot = cm_SendMessage3d(b, AICHAR_FOREMAN, t->title2, job);
+    w->newWorkerSlot = cm_SendHire(b, AICHAR_FOREMAN, t->title2, job);
   } else {
     title = gm_TitleNumber(util_Random(12) + 1, 1);
     w->newWorkerSlot = cm_SendCreateCharacter(AICHAR_MASTER, -1, -1, util_Random(5) + 0x16,

@@ -1189,8 +1189,8 @@ int gv_CheckSentence(AICHAR *c, unsigned k) {
 }
 /* 0x4f4460, carries out the sentence a (0 .. 9, the trial's punishments, see gv_CheckSentence) on the character c:
    0 / 2 the long message 0x5c (arg 3, kind 1 / 3) and 1 / 3 the message 0x5b (3 per cent of c's worth, kind 1 / 4), due in
-   an hour; 4 / 6 / 8 cm_SendMessage5b (c, 1 / 2 / 3, 0); 5 takes his office (amt_SendOfficeMessage, mode 4); 7 raises
-   lowers the rank AICHAR.level (to 2 when above 2, else 1) and sends it; 9 cm_SendMessage5b (c, 0xff, 1) and a scene party (G28REC, message
+   an hour; 4 / 6 / 8 cm_SendHeldRounds (c, 1 / 2 / 3, 0); 5 takes his office (amt_SendOfficeMessage, mode 4); 7 raises
+   lowers the rank AICHAR.level (to 2 when above 2, else 1) and sends it; 9 cm_SendHeldRounds (c, 0xff, 1) and a scene party (G28REC, message
    0x27) of c, both judges and up to 13 player characters (kinds 5 / 6 / 7) held by the player's character a day later
    at 10, then frees an office of c (amt_FindOffice, mode 3). */
 
@@ -1251,13 +1251,13 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     cm_SendLongMessage(&m);
     break;
   case 4:
-    cm_SendMessage5b(c->netId, 1, 0);
+    cm_SendHeldRounds(c->netId, 1, 0);
     break;
   case 5:
     amt_SendOfficeMessage(c->officeKind, 0, 0, 4, 0xff);
     break;
   case 6:
-    cm_SendMessage5b(c->netId, 2, 0);
+    cm_SendHeldRounds(c->netId, 2, 0);
     break;
   case 7:
     b = (c->level > 2) + 1;
@@ -1266,10 +1266,10 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     cm_SendFieldDeltas();
     break;
   case 8:
-    cm_SendMessage5b(c->netId, 3, 0);
+    cm_SendHeldRounds(c->netId, 3, 0);
     break;
   case 9:
-    cm_SendMessage5b(c->netId, 0xff, 1);
+    cm_SendHeldRounds(c->netId, 0xff, 1);
     party.members[0] = c->netId;
     party.members[1] = ai_JudgeCatholic->netId;
     party.members[2] = ai_JudgeProtestant->netId;

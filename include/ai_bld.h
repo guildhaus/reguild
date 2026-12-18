@@ -177,7 +177,7 @@ typedef struct AIBTYPE { /* 0x24d bytes, ai_BTypesPtr[] */
                 f3gm.c's worker lists take the characters whose AICHAR.title is this) */
   union {
     unsigned char
-        title2; /* 0x230, the title rank of the type's second job (cm_SendMessage3d asks a worker of it) */
+        title2; /* 0x230, the title rank of the type's second job (cm_SendHire asks a worker of it) */
     unsigned char k230; /* 0x230 */
   };
   unsigned char k231; /* 0x231 */

@@ -1089,17 +1089,17 @@ int cm_EndGroup(const char *s) {
 }
 /* 0x4c45c0, message 10: creates a building of kind n for the character b (the 0x30 bytes of p, or zeros) */
 
-int cm_SendMessage10(unsigned char n, int b, void *p, short d) {
+int cm_SendCreateBuilding(unsigned char kind, int owner, void *block, short flags) {
   G17MSG m;
 
   m.type = CMMSG_CREATE_BUILDING;
-  if (n == 0)
+  if (kind == 0)
     return -1;
-  m.build.kind = n;
-  m.build.owner = b;
-  m.build.flags = d;
-  if (p != 0) {
-    memcpy(m.build.block, p, sizeof(m.build.block));
+  m.build.kind = kind;
+  m.build.owner = owner;
+  m.build.flags = flags;
+  if (block != 0) {
+    memcpy(m.build.block, block, sizeof(m.build.block));
     m.build.hasBlock = 1;
   } else {
     memset(m.build.block, 0, sizeof(m.build.block));
@@ -1125,23 +1125,23 @@ int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
   m.chr.a8 = h;
   return cm_QueueSend(&m);
 }
-/* 0x4c46d0, message 0xc (two names of 0x10 bytes) */
+/* 0x4c46d0, message 0xc: creates a named character (the player's, init_StartNetworkGame) with its parents, age, job, coat of arms, sex, faith and names */
 
-int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
-                     unsigned char f, unsigned char g, const char *s1,
-                     const char *s2) {
+int cm_SendCreateNamedCharacter(int parent1, int parent2, short age, unsigned char job, int coat,
+                     unsigned char sex, unsigned char faith, const char *first,
+                     const char *family) {
   G17MSG m;
 
   m.type = CMMSG_CREATE_NAMED_CHARACTER;
-  m.named.parent1 = a;
-  m.named.parent2 = b;
-  m.named.age = c;
-  m.named.job = d;
-  m.named.ref54 = e;
-  m.named.a8 = f;
-  m.named.b00c = g;
-  strncpy(m.named.first, s1, sizeof(m.named.first));
-  strncpy(m.named.family, s2, sizeof(m.named.family));
+  m.named.parent1 = parent1;
+  m.named.parent2 = parent2;
+  m.named.age = age;
+  m.named.job = job;
+  m.named.ref54 = coat;
+  m.named.a8 = sex;
+  m.named.b00c = faith;
+  strncpy(m.named.first, first, sizeof(m.named.first));
+  strncpy(m.named.family, family, sizeof(m.named.family));
   return cm_QueueSend(&m);
 }
 /* 0x4c4770, message 0xd */
@@ -1485,7 +1485,7 @@ int cm_SetPlant(int bldId, unsigned char x, unsigned char z, int type,
 /* 0x4c50b0, message 0x2d: creates an object of kind 0x1b5 in the building owner, its +0x1c set to value;
    returns the send slot */
 
-int cm_SendObject1b5(int owner, G17B7 value) {
+int cm_SendCreateSermon(int owner, G17B7 value) {
   G17MSG m;
 
   m.type = CMMSG_CREATE_SERMON;
@@ -1691,30 +1691,30 @@ int cm_SendHandOverCrimes(int a, int b, int c, int d) {
 /* 0x4c55d0, message 0x3d: hires a character of kind b for the building p (the applicant for title c / job d,
    gm_FindApplicant, else a new one) with a home (gm_FindHome) */
 
-int cm_SendMessage3d(AIBLD *p, unsigned char b, int c, int d) {
+int cm_SendHire(AIBLD *bld, unsigned char kind, int title, int job) {
   G17MSG m;
   AICHAR *q;
   AIBLD *r;
 
   m.type = CMMSG_HIRE;
-  if (p == 0)
+  if (bld == 0)
     return -1;
-  q = gm_FindApplicant(p, c, d);
-  m.hire.bldId = p->id;
+  q = gm_FindApplicant(bld, title, job);
+  m.hire.bldId = bld->id;
   if (q != 0) {
     m.hire.charId = q->netId;
-    r = q->bld2 == 0 ? gm_FindHome(q->id, p) : 0;
+    r = q->bld2 == 0 ? gm_FindHome(q->id, bld) : 0;
   } else {
     m.hire.charId = -1;
-    r = gm_FindHome(0xffff, p);
+    r = gm_FindHome(0xffff, bld);
   }
   if (r != 0)
     m.hire.homeId = r->id;
   else
     m.hire.homeId = -1;
-  m.hire.kind = b;
-  m.hire.title = (unsigned char)c;
-  m.hire.job = (unsigned char)d;
+  m.hire.kind = kind;
+  m.hire.title = (unsigned char)title;
+  m.hire.job = (unsigned char)job;
   return cm_QueueSend(&m);
 }
 /* 0x4c5690, message 0x3e: the character a and a text, the model name it takes (reasoned guess: its one caller,
@@ -1769,7 +1769,7 @@ void cm_SendGoodsDelta(GMSTOCK *p, unsigned char k) {
 }
 /* 0x4c5800, message 0x41 (0x3a bytes of p) */
 
-void cm_SendMessage41(void *p) {
+void cm_SendLoadStatistics(void *p) {
   G17MSG m;
 
   m.type = CMMSG_LOAD_STATISTICS;
@@ -2083,7 +2083,7 @@ int cm_SendFightCommand(AICHAR *c, int cmd, CMCUTENTRY *f) {
 }
 /* 0x4c5e80, message 0x56 (0x28 bytes of p) */
 
-void cm_SendMessage56(ORDINITMSG *p) {
+void cm_SendMessageRecord(ORDINITMSG *p) {
   G17MSG m;
 
   m.type = CMMSG_MESSAGE_RECORD;
@@ -2131,13 +2131,13 @@ void cm_SendMoneyDelta(int a, int b) {
 /* 0x4c5fa0, sends message 0x5b: the heldRounds delta b of character a, with amt_ClearOfficesIfAll's all flag c
    (its handler 0x4ccb10 adds b to heldRounds, clamped 0..0xff) */
 
-void cm_SendMessage5b(int a, int b, int c) {
+void cm_SendHeldRounds(int charId, int delta, int all) {
   G17MSG m;
 
-  m.heldRounds.charId = a;
+  m.heldRounds.charId = charId;
   m.type = CMMSG_HELD_ROUNDS;
-  m.heldRounds.delta = b;
-  m.heldRounds.all = c;
+  m.heldRounds.delta = delta;
+  m.heldRounds.all = all;
   cm_QueueSend(&m);
 }
 /* 0x4c5fe0, sends message 0x5c, the office-swap request p (an AMTTRADE, built by amt_SendOfficeSwap); returns the
@@ -4982,7 +4982,7 @@ int cm_ExHandOverCrimes(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cb250, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
+/* 0x4cb250, handler of message 0x3d (cm_SendHire): hires a character for the building bldId: the applicant charId
    (a new one of the kind, title and job when it has none or already works), placed in its home's (homeId, else the
    applicant's own) or the building's main room; a worker of the titles 1 / 2 / 0xf / 0x10 / 0x13 / 0x14 gets the
    item 0x154 when it holds no weapon, the others drop the weapon they hold; it works in the building from now,
@@ -5174,7 +5174,7 @@ int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cb7c0, message 0x41 (cm_SendMessage41): restores the statistics record from the message's 0x3a-byte payload */
+/* 0x4cb7c0, message 0x41 (cm_SendLoadStatistics): restores the statistics record from the message's 0x3a-byte payload */
 
 int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
   ord_LoadStatistics(&m->data[0]);
@@ -5857,7 +5857,7 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cc8e0, handler of message 0x56 (cm_SendMessage56): hands the message record to ord_HandleMessageRecord
+/* 0x4cc8e0, handler of message 0x56 (cm_SendMessageRecord): hands the message record to ord_HandleMessageRecord
    ('init' / 'set ' copy it into ord_MessageRecord, 'dsbl' / 'enbl' toggle its enabled flag); 1 when refused */
 
 int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
@@ -5975,7 +5975,7 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
     s->state = CM_SLOT_DONE;
   return 0;
 }
-/* 0x4ccb10, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
+/* 0x4ccb10, handler of message 0x5b (cm_SendHeldRounds): adds m->heldRounds.delta to the AICHAR.heldRounds of the
    character m->heldRounds.charId, kept in 0 .. 0xff; for our own character in a running game it pops to the game
    frame, and m->heldRounds.all goes to amt_ClearOfficesIfAll */
 

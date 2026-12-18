@@ -1966,7 +1966,7 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
 int cm_ExHandOverCrimes(G17MSG *m, G17STAT *s) {
   return 0; /* the server ignores it: the clients act on it */
 }
-/* server:0x1000e5b0, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
+/* server:0x1000e5b0, handler of message 0x3d (cm_SendHire): hires a character for the building bldId: the applicant charId
    (a new one of the kind, title and job when it has none or already works), placed in its home's (homeId, else the
    applicant's own) or the building's main room; a worker of the titles 1 / 2 / 0xf / 0x10 / 0x13 / 0x14 gets the
    item 0x154 when it holds no weapon, the others drop the weapon they hold; it works in the building from now,
@@ -2062,7 +2062,7 @@ int cm_ExGoodsRecord(G17MSG *m, G17STAT *s) {
 int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
   return 0; /* the server ignores it: the clients act on it */
 }
-/* unlinked: message 0x41 (cm_SendMessage41): restores the statistics record from the message's 0x3a-byte payload; in the server LINK folds it (/OPT:ICF) into cm_ExDecisionValue, server:0x1000e7e0, where the server's cm_Handlers[65] points */
+/* unlinked: message 0x41 (cm_SendLoadStatistics): restores the statistics record from the message's 0x3a-byte payload; in the server LINK folds it (/OPT:ICF) into cm_ExDecisionValue, server:0x1000e7e0, where the server's cm_Handlers[65] points */
 
 int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
   return 0; /* the server ignores it: the clients act on it */
@@ -2439,7 +2439,7 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* server:0x1000ed30, handler of message 0x56 (cm_SendMessage56): hands the message record to ord_HandleMessageRecord
+/* server:0x1000ed30, handler of message 0x56 (cm_SendMessageRecord): hands the message record to ord_HandleMessageRecord
    ('init' / 'set ' copy it into ord_MessageRecord, 'dsbl' / 'enbl' toggle its enabled flag); 1 when refused */
 
 int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
@@ -2511,7 +2511,7 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
   c->money = v;
   return 0;
 }
-/* server:0x1000ee30, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
+/* server:0x1000ee30, handler of message 0x5b (cm_SendHeldRounds): adds m->heldRounds.delta to the AICHAR.heldRounds of the
    character m->heldRounds.charId, kept in 0 .. 0xff; for our own character in a running game it pops to the game
    frame, and m->heldRounds.all goes to amt_ClearOfficesIfAll */
 

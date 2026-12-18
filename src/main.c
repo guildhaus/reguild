@@ -1723,7 +1723,7 @@ void main_GiveStartBuildings(int p) {
     b->owner = (unsigned short)p;
     i = 3;
     do {
-      cm_SendMessage3d(b, AICHAR_WORKER, 10, 0);
+      cm_SendHire(b, AICHAR_WORKER, 10, 0);
       i--;
     } while (i != 0);
     o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
@@ -4292,7 +4292,7 @@ void main_UpdateFigures(void) {
 
 /* 0x53a520, settles the round for the player pl: every building of pl loses its round sums and the 0x3800 flags; the kinds 4 / 0x10 / 0x13 (stores) age their objects (+0x37 by the
    rank of the target building, message 0x2b / 0xe), the kind 5 clears its three records and pays the owner level * 16000 below a worth of 160000, the kinds 0xb .. 0xd (the player's) check the
-   master (cm_SendMessage3d / flags1b4 bit 0), the kind 0x1d runs the graveyard; a building whose master is the player gets the 0x1b equipment message; buildings of a player that is gone or
+   master (cm_SendHire / flags1b4 bit 0), the kind 0x1d runs the graveyard; a building whose master is the player gets the 0x1b equipment message; buildings of a player that is gone or
    kind 0 / 0xd go to the player (cm_SendOwnership, 0x1b, a 0x31 for every character living there); most kinds wear down (gm_ChangeBuildingState -2 .. -4 with 69 percent). Then every building of pl
    pays its workers (gm_ListWorkers's lists: wage * wageRate / 100, AICHAR.wage), places the ones without a figure on the stage, moves their opinion of pl by wageRate / workRate, lets the
    unhappy ones quit (message 0x33 / 0x34 in 4 .. 9 hours) and lose 10 percent of the skills +0x82 / +0x83 above 42, pays the others of the list, and moves the goods of gm_BuildingBalance's summary.
@@ -4368,7 +4368,7 @@ void main_SettleRound(unsigned short pl) {
 
             if (m == 0) {
               cnt++;
-              cm_SendMessage3d(c, AICHAR_FOREMAN, 0, ai_BTypesPtr[c->type].jobBytes);
+              cm_SendHire(c, AICHAR_FOREMAN, 0, ai_BTypesPtr[c->type].jobBytes);
             } else if ((m->flags1b4 & 1) == 0) {
               AIWORKSET ws;
 
@@ -4801,7 +4801,7 @@ void main_BeginPlayerRound(void) {
    static COMDAT (an external one would fold into another unit's copy) */
 
 static int main_CheckCD(void) { return 1; }
-/* 0x53b840, creates the player character from the profile (cm_SendMessage0c) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FRAUENNAMEN_DEUTSCH / TXT_MAENNERNAMEN_DEUTSCH), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
+/* 0x53b840, creates the player character from the profile (cm_SendCreateNamedCharacter) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FRAUENNAMEN_DEUTSCH / TXT_MAENNERNAMEN_DEUTSCH), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
 
 void main_CreateStartCouple(void) {
   AICHAR *a, *mother, *father;
@@ -4813,7 +4813,7 @@ void main_CreateStartCouple(void) {
   ai_ClearMissions();
   if (init_PlayerProfileData.status != 0) {
     cm_BeginSendGroup();
-    h1 = cm_SendMessage0c(
+    h1 = cm_SendCreateNamedCharacter(
         -1, -1, 0x10, init_PlayerProfileData.job, init_PlayerProfileData.coat,
         init_PlayerProfileData.sex, init_PlayerProfileData.faith,
         init_PlayerProfileData.firstName, init_PlayerProfileData.familyName);

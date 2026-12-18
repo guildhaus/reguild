@@ -267,13 +267,13 @@ void cm_SendLoadSize(int v);                    /* 0x4c44d0 */
 int cm_SendLoadBlock(void *p);                  /* 0x4c4500 */
 void cm_BeginGroup(const char *s);              /* 0x4c4540 */
 int cm_EndGroup(const char *s);                 /* 0x4c4580 */
-int cm_SendMessage10(unsigned char n, int b, void *p, short d); /* 0x4c45c0 */
+int cm_SendCreateBuilding(unsigned char kind, int owner, void *block, short flags); /* 0x4c45c0 */
 int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
                            int e, unsigned char f, unsigned char g,
                            unsigned char h); /* 0x4c4650 */
-int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
-                     unsigned char f, unsigned char g, const char *s1,
-                     const char *s2);                       /* 0x4c46d0 */
+int cm_SendCreateNamedCharacter(int parent1, int parent2, short age, unsigned char job, int coat,
+                     unsigned char sex, unsigned char faith, const char *first,
+                     const char *family);                       /* 0x4c46d0 */
 void cm_SendTakeOverCharacter(int a, int b);                /* 0x4c4770 */
 void cm_SendDeleteObject(int id);                           /* 0x4c47b0 */
 int cm_SendMoveGoods(int a, int b, unsigned char c, int d); /* 0x4c47e0 */
@@ -311,7 +311,7 @@ int cm_SendLeaveParty(
 int cm_SendMoveObject(int holder, int objId, int entry); /* 0x4c5010 */
 int cm_SetPlant(int bldId, unsigned char x, unsigned char z, int type,
                 unsigned char fall, int fallId);   /* 0x4c5050, the send slot */
-int cm_SendObject1b5(int owner, G17B7 value);      /* 0x4c50b0 */
+int cm_SendCreateSermon(int owner, G17B7 value);      /* 0x4c50b0 */
 void cm_SendChrWalkTo(int a, int b, int c, int d); /* 0x4c5100 */
 void cm_RequestChrMove(int a, int b, int c, const char *s); /* 0x4c5150 */
 void cm_RequestChrMoveToUniverse(
@@ -329,12 +329,12 @@ void cm_SendUpgradeDone(int a);                        /* 0x4c54e0 */
 void cm_SendBuildingDestroyed(int a);                  /* 0x4c5510 */
 void cm_SendBoss(int a, int b);                        /* 0x4c5540 */
 int cm_SendHandOverCrimes(int a, int b, int c, int d); /* 0x4c5580 */
-int cm_SendMessage3d(struct AIBLD *p, unsigned char b, int c,
-                     int d);                                /* 0x4c55d0 */
+int cm_SendHire(struct AIBLD *bld, unsigned char kind, int title,
+                     int job);                                /* 0x4c55d0 */
 void cm_SendCharModel(int a, const char *s);                /* 0x4c5690 */
 void cm_SendGoodsRecord(void *p, unsigned char k);          /* 0x4c56d0 */
 void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char k); /* 0x4c5710 */
-void cm_SendMessage41(void *p);                             /* 0x4c5800 */
+void cm_SendLoadStatistics(void *p);                             /* 0x4c5800 */
 void cm_SendUpdateSmoke(int a);                             /* 0x4c5840 */
 void cm_SendSkillsChanged(int a);                           /* 0x4c5870 */
 int cm_SendApplication(AMTAPP *p);                          /* 0x4c58a0 */
@@ -358,13 +358,13 @@ int cm_SendTableRequest(G17TABLEMSG *p);                         /* 0x4c5d80 */
 int cm_SendFightCommand(struct AICHAR *c, int cmd,
                         CMCUTENTRY *f); /* 0x4c5dc0 */
 struct ORDINITMSG;
-void cm_SendMessage56(struct ORDINITMSG *p); /* 0x4c5e80 */
+void cm_SendMessageRecord(struct ORDINITMSG *p); /* 0x4c5e80 */
 void cm_SendChrDelete(int a);                /* 0x4c5ec0 */
 void cm_SendCancelParty(int a);              /* 0x4c5ef0 */
 int cm_SendCutsceneReady(
     void *p); /* 0x4c5f20, its send slot (cm_GetSlotState) */
 void cm_SendMoneyDelta(int a, int b);            /* 0x4c5f60 */
-void cm_SendMessage5b(int a, int b, int c);      /* 0x4c5fa0 */
+void cm_SendHeldRounds(int charId, int delta, int all);      /* 0x4c5fa0 */
 int cm_SendTradeMessage(AMTTRADE *p);            /* 0x4c5fe0 */
 void cm_SendAddSkill(int a, int b, int c);       /* 0x4c6020 */
 void cm_SendSpyReport(AIBLD *o, HESPYREPORT *p); /* 0x4c6060 */

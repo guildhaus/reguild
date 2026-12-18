@@ -1740,7 +1740,7 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
 /* 0x5d2440, the use callback of the Domizil record 61 (0x62cacc, the text id 0x2c3): picks the target character,
    for a player (kind 6) with the special-amount menu (the gypsy filter, mode 0x400, the prompt 0x9c), else the
    character use->target (gm_FindChar); none -> 0. Unless the target holds the good 0x2c4 and util_RandomF() <=
-   0.75, it is held one round more (cm_SendMessage5b, heldRounds + 1). Marks the use handled; a player user sees
+   0.75, it is held one round more (cm_SendHeldRounds, heldRounds + 1). Marks the use handled; a player user sees
    the text 0x10a9 (the target) inside 0xfe8 in the use-object panel. Returns 1. */
 
 int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
@@ -1765,7 +1765,7 @@ int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
   if (target == 0)
     return 0;
   if (ai_InventoryHas(target, ob_ANTIDOT) == 0 || util_RandomF() > 0.75f)
-    cm_SendMessage5b(target->netId, 1, 0);
+    cm_SendHeldRounds(target->netId, 1, 0);
   use->handled = 1;
   if (ch->kind == AICHAR_PLAYER) {
     txt_Format(text, TXT_OBJ_ANWENDUNG_ANGSTGIFT_SPIELER_ERFOLG, target->id);

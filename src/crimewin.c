@@ -1188,7 +1188,7 @@ void ai_RansomWindow(AIBLD *bld) {
           4, 1, (unsigned short)((char *)&bld->victimId - cm_FieldObject),
           &none);
       cm_SendFieldDeltas();
-      cm_SendMessage5b(victim->netId, -victim->heldRounds, 0);
+      cm_SendHeldRounds(victim->netId, -victim->heldRounds, 0);
       txt_Format(releaseText,
                  TXT_MN_DIEBESGILDE_LOESEGELD_RUECKMELDUNG_LAUFEN_LASSEN,
                  victim->id);
@@ -1239,7 +1239,7 @@ void ai_HostageEscape(AIBLD *bld) {
           4, 1, (unsigned short)((char *)&bld->victimId - cm_FieldObject),
           &none);
       cm_SendFieldDeltas();
-      cm_SendMessage5b(ch->netId, -ch->heldRounds, 0);
+      cm_SendHeldRounds(ch->netId, -ch->heldRounds, 0);
       if (ch->scene != 0 &&
           he_FindFigurePlace(ch, &placeBld, &placeObj, 0) != 0)
         cm_SendChrGotoBuilding(ch->netId, placeBld, placeObj, 0, 0,

@@ -424,7 +424,7 @@ void ord_UpdateStatistics(void) {
   m.score = ord_StatisticsInfo.score;
   m.rate = ord_RatingRate;
   m.clock = ord_StatisticsClockRec;
-  cm_SendMessage41(&m);
+  cm_SendLoadStatistics(&m);
 }
 /* 0x4f9020, restores the statistics record from a saved record of 15 words (the fields of ORDSAVE): the five
    columns, ai_Rating / ai_RatingBase, the three values, the rate and the clock stamp; then rebuilds the rating
@@ -497,7 +497,7 @@ void ord_InitMessageRecord(int a, float b, float c, float d) {
   m.record.limit = d;
   m.record.phase = 0;
   m.record.stage = 0;
-  cm_SendMessage56(&m);
+  cm_SendMessageRecord(&m);
 }
 
 /* 0x4f9220, advances the message event record 0x91b480 (ORDMSGREC): disabled it does nothing; idle (phase 0) it
@@ -596,7 +596,7 @@ void ord_UpdateMessageEvent(void) {
   }
   ORD_COPY3(&out, &r, 0x24);
   out.tag = 'set ';
-  cm_SendMessage56(&out);
+  cm_SendMessageRecord(&out);
 }
 /* 0x4f9710, the handler of the message 0x4c5e80 sends (0x4f9190): the tag at +0x24 'init' / 'set ' (stored
    byte-swapped, as the message carries it) copies the 9 ints to the record 0x91b480 (1); 'dsbl' / 'enbl' clear /

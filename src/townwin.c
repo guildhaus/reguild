@@ -1764,7 +1764,7 @@ int cm_ReceiveMessages();
 int cm_ExecCommands();
 
 /* 0x5a2e60, the sermon window "Locations\Kirche\Predigt" of the player's own church bld: its sermon object (gm_Query
-   kind 0x1b5 of the objList; made by cm_SendObject1b5 with every setting -1 when missing) and its event 0x2b
+   kind 0x1b5 of the objList; made by cm_SendCreateSermon with every setting -1 when missing) and its event 0x2b
    (posted when missing, its slot awaited) give the state: 0 (sermons not paid for), 2 (a sermon with a priest,
    gm_FindChar), 1 (none set), 3 (the building or its ownership gone: the window closes); every 100 ticks of d3_Time
    it is read again. State 0: the text 0x19a5 (the event's end) and the buttons 0x19a6: paying 1 (sv_CheckMoney /
@@ -1809,7 +1809,7 @@ void ai_SermonWindow(AIBLD *bld) {
     settings.sermon.text1 = -1;
     settings.sermon.text2 = -1;
     settings.sermon.priest = -1;
-    sermon = (AIOBJ *)cm_GetSlotValue(cm_SendObject1b5(bld->id, settings));
+    sermon = (AIOBJ *)cm_GetSlotValue(cm_SendCreateSermon(bld->id, settings));
     while (cm_SendGroupState() == 0) {
       cm_FlushSendQueue();
       cm_ReceiveMessages();

@@ -435,7 +435,7 @@ void he_RunStammtisch(AIJOB *e) {
 }
 /* 0x542490, a Ghidra miss (disassembled): the event of the building `from`: sets its end clock to a day ahead at 7:00;
    with the building gone it is posted again (key -1), else a building without an object of kind 0x1b5 gets one
-   (cm_SendObject1b5, its value all -1) and the event is posted (key 0) */
+   (cm_SendCreateSermon, its value all -1) and the event is posted (key 0) */
 void he_AllocChurchService(AIJOB *e) {
   AIBLD *bld = 0;
   G17B7 v;
@@ -455,7 +455,7 @@ void he_AllocChurchService(AIJOB *e) {
     v.sermon.text1 = -1;
     v.sermon.text2 = -1;
     v.sermon.priest = -1;
-    cm_SendObject1b5(bld->id, v);
+    cm_SendCreateSermon(bld->id, v);
   }
   e->exSlot = -1;
   cm_SendExSetHE(0, e);
@@ -2577,7 +2577,7 @@ void he_RunInsult(AIJOB *e) {
   }
 }
 /* 0x547ee0, the alloc handler of the "RndGeselle" (a random journeyman) event 0x4a (its run handler he_RunGeselle):
-   the building g->geselleBldId must exist (else the event is freed); g->geselleSlot is cm_SendMessage3d's slot for the journeyman
+   the building g->geselleBldId must exist (else the event is freed); g->geselleSlot is cm_SendHire's slot for the journeyman
    of the building's kind record byte at +0x22f (0x24d bytes per kind, ai_BTypesPtr); the clock is six units ahead */
 
 void he_AllocGeselle(AIJOB *e) {
@@ -2589,7 +2589,7 @@ void he_AllocGeselle(AIJOB *e) {
   if (b == 0)
     he_FreeEvent(e);
   t = &ai_BTypesPtr[b->type];
-  g->geselleSlot = cm_SendMessage3d(b, AICHAR_WORKER, t->title, 0);
+  g->geselleSlot = cm_SendHire(b, AICHAR_WORKER, t->title, 0);
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 6, 0);
 }

@@ -168,8 +168,8 @@ struct AIBLD *gm_NearestFreeBuilding(struct AIBLD *b,
                                      unsigned kind); /* 0x501f60, f3gm.c */
 void main_SetLoadProgress(
     int unused, int pct); /* 0x537af0, main.c: the loading progress bar */
-int cm_SendMessage3d(struct AIBLD *p, unsigned char b, int c,
-                     int d);       /* 0x4c55d0 */
+int cm_SendHire(struct AIBLD *bld, unsigned char kind, int title,
+                     int job);       /* 0x4c55d0 */
 void cm_RequestChrMoveToUniverse(int a, int b, int c,
                                  const char *s); /* 0x4c51b0 */
 void d2_DrawAll(void);                           /* 0x46e150, d2.c */
@@ -192,9 +192,9 @@ struct G13MIS *ai_NewRandomMission(int owner, int kind,
                                    int x); /* 0x4b3c10, mission.h */
 void ai_ShowMissions(int owner);           /* 0x4b5310, mission.c */
 void cm_SetSpeedLevel(unsigned int v);     /* 0x4c3ef0, cm.h */
-int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
-                     unsigned char f, unsigned char g, const char *s1,
-                     const char *s2); /* 0x4c46d0, cm.h */
+int cm_SendCreateNamedCharacter(int parent1, int parent2, short age, unsigned char job, int coat,
+                     unsigned char sex, unsigned char faith, const char *first,
+                     const char *family); /* 0x4c46d0, cm.h */
 void main_GiveStartBuildings(
     int p); /* 0x534040, main.c range: gm_BuildQuery(1, 0, 6) makes the "Home-Sweet" house and hands it to character c (0x502b60) */
 struct D3FLMAP;
@@ -261,8 +261,8 @@ struct SBSAMPLE *init_TownSounds
 AIBLD *ai_pSceneBldg; /* 0x76fdc0 */
 /* 0x50a810, f3gm.c: the first kind 6 / 7 / 1 / 2 character with a job whose master is m */
 void amt_InitTable(void);  /* 0x4e5cd0, amt.h */
-int cm_SendMessage10(unsigned char n, int b, void *p,
-                     short d);     /* 0x4c45c0, cm.h */
+int cm_SendCreateBuilding(unsigned char kind, int owner, void *block,
+                     short flags);     /* 0x4c45c0, cm.h */
 void gm_SyncMarket(unsigned p);    /* 0x4fec10, f3gm.c */
 static void init_RoomNoOp(
     void); /* unlinked, folded into rmsg's static ai_MsgNoOp (below init_ShowBuildingScene); tl:0x5015e0 */
@@ -1445,7 +1445,7 @@ void init_Betrieb(AIBLD *b) {
 /* 0x50f750, the opening of a new building b (gm_BuildingClass): its owner pays in the kind 0x136 good
    (the prototype kind 9, plus a 500 fee moved to its character through gm_PlayerFactor / cm_SendMoveGoods) or
    the 0x134 good (every other kind except 4 / 0x10 / 0x13); then the building's person is sent
-   (cm_SendMessage3d, or a grave for the cemetery kind 0x1d) and - once the send slot is answered
+   (cm_SendHire, or a grave for the cemetery kind 0x1d) and - once the send slot is answered
    (cm_RequestChrMoveToUniverse) - placed at its "dummy_EINGANG" entrance object, except for the homes
    (gm_IsHomeType); finally the building is stocked (init_Betrieb) */
 
@@ -1474,11 +1474,11 @@ void init_OpenBuilding(AIBLD *b) {
         h = gv_SendGrave(b);
       } else {
         if (!AICHAR_IS_HUMAN(ai_Chars[b->owner].kind))
-          cm_SendMessage3d(b, AICHAR_WORKER, p[0x230], 0);
-        h = cm_SendMessage3d(b, AICHAR_WORKER, p[0x230], 0);
+          cm_SendHire(b, AICHAR_WORKER, p[0x230], 0);
+        h = cm_SendHire(b, AICHAR_WORKER, p[0x230], 0);
       }
     } else {
-      h = cm_SendMessage3d(b, AICHAR_WORKER, p[0x230], 0);
+      h = cm_SendHire(b, AICHAR_WORKER, p[0x230], 0);
     }
     r = cm_GetSlotState(h);
     while (r == CM_SLOT_PENDING) {
@@ -2349,9 +2349,9 @@ void init_OpenTown(void) {
       cm_SendFieldDeltas();
       cl = &ai_BTypesPtr[b->type];
       cm_SendOwnership(b->id, ai_PlayerChar->netId, ai_PlayerChar->netId);
-      cm_SendMessage3d(b, AICHAR_FOREMAN, ai_BTypesPtr[b->type].title2, cl->jobs[0]);
-      cm_SendMessage3d(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
-      cm_SendMessage3d(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
+      cm_SendHire(b, AICHAR_FOREMAN, ai_BTypesPtr[b->type].title2, cl->jobs[0]);
+      cm_SendHire(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
+      cm_SendHire(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
       cm_SendExSellObject(b->id, -1, ob_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
       cnt[i]++;
     }
@@ -2359,13 +2359,13 @@ void init_OpenTown(void) {
   main_SetLoadProgress(0, 0x5f);
   b = gm_BuildQuery(2, 4, 0xffff, 5, gt_RAEUBERLAGER);
   if (b != 0) {
-    h = cm_SendMessage3d(b, AICHAR_MASTER, ai_BTypesPtr[b->type].title2, 0x2d);
+    h = cm_SendHire(b, AICHAR_MASTER, ai_BTypesPtr[b->type].title2, 0x2d);
     while (cm_GetSlotState(h) == CM_SLOT_PENDING)
       sv_PumpNet();
     hc = cm_GetSlotValue(h);
     cm_SendOwnership(b->id, hc->netId, hc->netId);
-    cm_SendMessage3d(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
-    cm_SendMessage3d(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title2, 0);
+    cm_SendHire(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title, 0);
+    cm_SendHire(b, AICHAR_WORKER, ai_BTypesPtr[b->type].title2, 0);
     cm_SendExSellObject(b->id, -1, ob_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
     cnt[0x10]++;
   }
@@ -2386,7 +2386,7 @@ void init_OpenTown(void) {
               break;
             }
           }
-          h = cm_SendMessage3d(b, AICHAR_MASTER, ai_BTypesPtr[b->type].title2, w);
+          h = cm_SendHire(b, AICHAR_MASTER, ai_BTypesPtr[b->type].title2, w);
           while (cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           hc = cm_GetSlotValue(h);
@@ -2399,10 +2399,10 @@ void init_OpenTown(void) {
           }
           if (cl->kind != gt_LAGERHAUS && cl->kind != gt_GELDLEIHE) {
             if (cl->kind == gt_DIEBESGILDE || cl->kind == gt_RAEUBERLAGER || cl->kind == gt_STADTWACHE) {
-              cm_SendMessage3d(b, AICHAR_WORKER, cl->title, 0);
-              cm_SendMessage3d(b, AICHAR_WORKER, cl->title2, 0);
+              cm_SendHire(b, AICHAR_WORKER, cl->title, 0);
+              cm_SendHire(b, AICHAR_WORKER, cl->title2, 0);
             } else {
-              cm_SendMessage3d(b, AICHAR_WORKER, cl->title, 0);
+              cm_SendHire(b, AICHAR_WORKER, cl->title, 0);
             }
           }
           cm_SendExSellObject(b->id, -1, ob_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
@@ -2459,13 +2459,13 @@ void init_OpenTown(void) {
       if (init_AiTown != 0) {
         if (cl->kind != gt_LAGERHAUS && cl->kind != gt_GELDLEIHE) {
           if (cl->kind == gt_DIEBESGILDE || cl->kind == gt_RAEUBERLAGER || cl->kind == gt_STADTWACHE) {
-            cm_SendMessage3d(b, AICHAR_WORKER, cl->title, 0);
-            cm_SendMessage3d(b, AICHAR_WORKER, cl->title2, 0);
+            cm_SendHire(b, AICHAR_WORKER, cl->title, 0);
+            cm_SendHire(b, AICHAR_WORKER, cl->title2, 0);
           } else {
-            cm_SendMessage3d(b, AICHAR_WORKER, cl->title, 0);
+            cm_SendHire(b, AICHAR_WORKER, cl->title, 0);
           }
         }
-        cm_SendMessage3d(b, AICHAR_FOREMAN, ai_BTypesPtr[b->type].title2,
+        cm_SendHire(b, AICHAR_FOREMAN, ai_BTypesPtr[b->type].title2,
                          ai_BTypesPtr[b->type].jobs[0]);
         cm_SendExSellObject(b->id, -1, ob_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
         init_Betrieb(b);
@@ -2720,8 +2720,8 @@ int init_InitTown(char *city) {
   init_LoadSiteScene("bk_DOMIZIL");
   init_LoadSiteScene("bk_STATUEN");
   cm_BeginSendGroup();
-  cm_SendMessage10(0x44, -1, 0, 0);
-  cm_SendMessage10(0x45, -1, 0, 0);
+  cm_SendCreateBuilding(0x44, -1, 0, 0);
+  cm_SendCreateBuilding(0x45, -1, 0, 0);
   bank = cm_SendCreateCharacter(AICHAR_GAMBLER, -1, -1, 0x12, -1, 0, 0, 1);
   cm_EndSendGroup();
   i = cm_SendGroupState();
@@ -2872,7 +2872,7 @@ int init_StartNetworkGame(char *name) {
     args[0] = ai_NumPlayers;
     cm_SendExSysMessage(CMSYS_NUM_PLAYERS, args);
   }
-  h = cm_SendMessage0c(0xffff, 0xffff, init_PlayerProfileData.status,
+  h = cm_SendCreateNamedCharacter(0xffff, 0xffff, init_PlayerProfileData.status,
                        init_PlayerProfileData.job, init_PlayerProfileData.coat + 0x59a,
                        init_PlayerProfileData.sex, init_PlayerProfileData.faith,
                        init_PlayerProfileData.firstName,
@@ -2880,7 +2880,7 @@ int init_StartNetworkGame(char *name) {
   while (h == -1) {
     sv_PumpMessages();
     sv_PumpNet();
-    h = cm_SendMessage0c(
+    h = cm_SendCreateNamedCharacter(
         0xffff, 0xffff, init_PlayerProfileData.status, init_PlayerProfileData.job,
         init_PlayerProfileData.coat + 0x59a, init_PlayerProfileData.sex,
         init_PlayerProfileData.faith, init_PlayerProfileData.firstName,
@@ -3329,7 +3329,7 @@ void init_GiveFirstPlayerBuildings(void) {
       cm_AddFieldDelta(4, 1, (char *)&b->budget - cm_FieldObject, &v);
       cm_SendFieldDeltas();
       cm_SendOwnership(b->id, c->netId, c->netId);
-      cm_SendMessage3d(b, AICHAR_FOREMAN, 0, ai_BTypesPtr[b->type].jobs[0]);
+      cm_SendHire(b, AICHAR_FOREMAN, 0, ai_BTypesPtr[b->type].jobs[0]);
       cm_SendExSellObject(b->id, -1, ob_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
     }
     b += 1;

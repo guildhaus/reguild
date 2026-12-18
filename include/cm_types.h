@@ -16,7 +16,7 @@ typedef struct G17B7 { /* blocks copied as one */
   union {
     char b[7];
     AISERMON
-    sermon; /* of the message 0x2d: the new sermon object's settings (cm_SendObject1b5) */
+    sermon; /* of the message 0x2d: the new sermon object's settings (cm_SendCreateSermon) */
   };
 } G17B7;
 
@@ -92,7 +92,7 @@ typedef struct
 } G17CHATMSG;
 
 typedef struct
-    G17HIREMSG { /* 0x17 bytes, the data of message 0x3d (cm_SendMessage3d, its handler
+    G17HIREMSG { /* 0x17 bytes, the data of message 0x3d (cm_SendHire, its handler
                     0x4cb250 creates the character) */
   int bldId;           /* 0x00, the building the character works in */
   int homeId;          /* 0x04, its home, -1: none (the applicant's own) */
@@ -105,7 +105,7 @@ typedef struct
 } G17HIREMSG;
 
 typedef struct
-    G17BUILDMSG { /* 0x40 bytes, the data of message 10 (cm_SendMessage10, its handler
+    G17BUILDMSG { /* 0x40 bytes, the data of message 10 (cm_SendCreateBuilding, its handler
                      0x4c6b20 creates the building) */
   int objectId; /* 0x00, the next object id (the server's, read when connected) */
   unsigned short kind; /* 0x04, the building kind (gm_CreateBuilding) */
@@ -226,7 +226,7 @@ typedef struct
 } G17CHARMSG;
 
 typedef struct
-    G17NAMEDCHARMSG { /* 0x39 bytes, the data of message 0xc (cm_SendMessage0c, its handler 0x4c6cd0 creates
+    G17NAMEDCHARMSG { /* 0x39 bytes, the data of message 0xc (cm_SendCreateNamedCharacter, its handler 0x4c6cd0 creates
                          a named character with gm_CreateCharacter) */
   int objectId; /* 0x00, the next object id (the server's, read when connected) */
   int parent1; /* 0x04, the parents' ids, -1: none */
@@ -521,7 +521,7 @@ typedef struct
 } G17MONEYMSG;
 
 typedef struct
-    G17HELDROUNDSMSG { /* 12 bytes, the data of message 0x5b (cm_SendMessage5b, its handler
+    G17HELDROUNDSMSG { /* 12 bytes, the data of message 0x5b (cm_SendHeldRounds, its handler
                           0x4ccb10 adds delta to the character's heldRounds +0x1b1, clamped
                           0..0xff, and passes all to amt_ClearOfficesIfAll) */
   int charId; /* 0x00, the character */
@@ -1026,7 +1026,7 @@ typedef struct
     GVSHOTMSG
     shots; /* 0x10, message 0x67 (cm_SendShots; cm_ExShots starts it) */
     ORDINITMSG
-    record; /* 0x10, message 0x56 (cm_SendMessage56): ord.c's message record */
+    record; /* 0x10, message 0x56 (cm_SendMessageRecord): ord.c's message record */
     G17CHARCLEARMSG clear;         /* 0x10, message 0x47 */
     G17SETJOBMSG setJob;           /* 0x10, message 0x48 */
     G17OBJIDMSG freeObject;        /* 0x10, message 0x4a */

@@ -72,7 +72,7 @@ typedef struct
   int stage;   /* 0x20, 0 .. 3, picked on every message */
 } ORDMSGREC;
 typedef struct
-    ORDINITMSG { /* 0x28 bytes, the payload of message 0x56 (cm_SendMessage56): the record and its tag */
+    ORDINITMSG { /* 0x28 bytes, the payload of message 0x56 (cm_SendMessageRecord): the record and its tag */
   ORDMSGREC record; /* 0x00 */
   int tag;          /* 0x24, 'init' / 'set ' */
 } ORDINITMSG;
