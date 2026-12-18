@@ -6032,12 +6032,12 @@ void he_StartEffectEvent(AIJOB *e) {
   AIBLD *bld;
   G9DOMIZIL *d;
 
-  gm_FindById(&bld, 0, 0, e->bldId);
+  gm_FindById(&bld, 0, 0, e->effectBld);
   if (bld != 0 && bld->object != 0 &&
       (d = ai_FindUsableGood(e->effectGood)) != 0) {
     if (d->minutes != 0) {
-      e->end6c = ai_Time_rec;
-      gm_AddTime(&e->end6c, 0, d->minutes, 0);
+      e->effectEnd = ai_Time_rec;
+      gm_AddTime(&e->effectEnd, 0, d->minutes, 0);
       e->effectObj = 0;
       e->stage = 0;
       return;
@@ -6084,7 +6084,7 @@ D3PARTSYS *he_CreatePointsEffect(AIBLD *o) {
 }
 /* 0x54fce0, the run handler of the effect event 0x76: stage 0 creates the emitter on the building's scene object
    (he_CreateSmokeEffect for the Domizil good 0x177, he_CreatePointsEffect for 0x178, in scene 0) and goes on to 1
-   (no emitter: -1); stage 1 waits for the end time end6c, then stops the emitter's spawning and goes to 2; stage
+   (no emitter: -1); stage 1 waits for the end time effectEnd, then stops the emitter's spawning and goes to 2; stage
    2 waits until the emitter has run out (flag 2) and ends; freed (-1 / -2) it deletes a valid emitter */
 
 void he_RunEffectEvent(AIJOB *e) {
@@ -6093,7 +6093,7 @@ void he_RunEffectEvent(AIJOB *e) {
 
   switch (e->stage) {
   case 0:
-    gm_FindById(&bld, 0, 0, e->bldId);
+    gm_FindById(&bld, 0, 0, e->effectBld);
     if (bld == 0 || bld->object == 0) {
       he_FreeEvent(e);
       return;
@@ -6108,7 +6108,7 @@ void he_RunEffectEvent(AIJOB *e) {
     e->stage = e->effectObj != 0 ? 1 : -1;
     return;
   case 1:
-    if (gm_CompareTime(&ai_Time_rec, &e->end6c) == 1) {
+    if (gm_CompareTime(&ai_Time_rec, &e->effectEnd) == 1) {
       if (e->effectObj != 0 && mem_IsValid(e->effectObj) != 0)
         e->effectObj->spawnCount = 0;
       e->stage = 2;
@@ -6123,7 +6123,7 @@ void he_RunEffectEvent(AIJOB *e) {
     return;
   case -2:
   case -1:
-    gm_FindById(&bld, 0, 0, e->bldId);
+    gm_FindById(&bld, 0, 0, e->effectBld);
     if (e->effectObj != 0 && mem_IsValid(e->effectObj) != 0) {
       scene = d3_CurrentScene;
       d3if_SelectScene(0, 1);

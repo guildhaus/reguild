@@ -1538,7 +1538,7 @@ unsigned int ai_FillWeddingTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
   return n;
 }
 /* 0x5bfa90, the fill of the special-amount window's quarrel tab (tab 5, 428 B): while me is in a quarrel
-   (AICHAR.flags1c8 0x400) the other side of its insult event 0x47 (role 0), then the characters (id4) of the
+   (AICHAR.flags1c8 0x400) the other side of its insult event 0x47 (role 0), then the characters (spyingVictim) of the
    crime events 0x18 of me (role 1). With max 0 it only counts them; else it fills rows with them (LCAMOUNTROW.rec,
    x2c the role; the crimes up to max rows) and gives each the corner icons (ai_AmountRowStatus) and the partner
    filter filter (ai_PassesPartnerFilter, pickable); returns the count */
@@ -6622,9 +6622,9 @@ int ai_BewitchOrder(AICHAR *me, ORDMSG *m) {
   return 0x10;
 }
 /* 0x5cae00, the counter-espionage order's ask (ord_CounterEspionageOrder, kinds 3 / 4) "privillegien\gegenspionage":
-   it costs me 4. Every running espionage event 0x18 on me (id4 is me's netId) ends now, and me sends an espionage
+   it costs me 4. Every running espionage event 0x18 on me (spyingVictim is me's netId) ends now, and me sends an espionage
    message 0x18 of its own on the spy (the event's character). The AI (not kind 6 / 7) needs the 4 (else 0x20), also
-   stamps the event's stopped18 and returns 2, | 0x10 when it caught a spy. A player gets the window (the text 0x1db7
+   stamps the event's spyingUntil and returns 2, | 0x10 when it caught a spy. A player gets the window (the text 0x1db7
    with the 4, two buttons): the first, when the player has the 4 (sv_CheckMoney), does it and tells the spies'
    names (0x1db8, then 0x1db9 per spy, or 0x1dba when there were none); either button or a right click close it,
    then 2 */

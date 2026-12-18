@@ -4133,7 +4133,7 @@ void sv_RefreshPanel(void) {
             prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
       } else if (kind == HE_HEILEN) {
-        total = (float)gm_MinutesBetween(&j->start, &j->end6c);
+        total = (float)gm_MinutesBetween(&j->start, &j->healEnd);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       }

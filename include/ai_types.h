@@ -1199,9 +1199,6 @@ typedef struct
             int orderObj; /* 0xb0, of an order (event kind 2): the AIOBJ.objId of the workshop it is for */
             int id2; /* 0xb0, a second id: a building (kind 100) or a character (kind 0x89) as
                         sv_SpeakPicked looks them up */
-            struct D3PARTSYS *
-                effectObj; /* 0xb0, of an effect event 0x76 the effect's particle system, 0: none yet
-                              (its alloc handler 0x54fb50 clears it; ls.c clears it on load) */
             int dropSlot; /* 0xb0, of a promotion event 0x32 the cm slot handle gm_DropRank leaves, -1: none
                              (its alloc handler 0x55dd70 sets -1) */
             int slotOrder1c; /* 0xb0, of a kind 0x12 slot order event (the type 0x12 message
@@ -1237,15 +1234,9 @@ typedef struct
               unsigned short out[3]; /* 0xd6 */
               int amount[3];         /* 0xdc */
             };
-            AITIME end6c; /* 0xb4, of a job kind 0x6c: the end time */
             int research; /* 0xb4, of a research job (event kind 0xc): the goods researched (gm_UpdateTechTree) */
             int cartBld; /* 0xb4, of the job a cart runs (AIOBJ.cart.job24): the building (sv_RefreshPanel prints its kind) */
             int id3; /* 0xb4, a third id: of a kind 0x1a the character sv_SpeakPicked looks up */
-            struct {
-              char padeff[0xe];
-              unsigned short effectGood;
-            }; /* 0xc2, of an effect event 0x76 the Domizil table id
-   (ai_FindUsableGood) whose duration sets its end time end6c */
             struct {
               char padidbc[8];
               int idbc;
@@ -2374,11 +2365,21 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       unsigned char
           burnNews; /* 0x104, nonzero: the owner gets the message box (the message's extraFlag) */
     };
+    struct { /* of the effect event 0x76 (he_StartEffectEvent / he_RunEffectEvent; the effect
+                message 0x76's words 0x54 further) */
+      int effectBld; /* 0xac, the id of the building the effect is shown on (AIMSG.effect.target) */
+      struct D3PARTSYS *
+          effectObj; /* 0xb0, the effect's particle system, 0: none yet (its alloc handler 0x54fb50 clears
+                        it; ls.c clears it on load) */
+      AITIME effectEnd; /* 0xb4, the end time: now + the duration of effectGood */
+      unsigned short
+          effectGood; /* 0xc2, the Domizil table id (ai_FindUsableGood, AIMSG.effect.good) */
+    };
     struct { /* of the healing event 0x6c (he_AllocHealing / he_RunHealing) */
       int healCharId; /* 0xac, the netId of the character healed (gm_FindChar) */
       unsigned
           healAmount; /* 0xb0, the health left to heal, 200 at the allocation (the run's step takes it down) */
-      AITIME healEnd; /* 0xb4, the next run (AIJOB.end6c) */
+      AITIME healEnd; /* 0xb4, the next run (sv_RefreshPanel measures the progress to it) */
       char healPadc2[2];
       int healRoom; /* 0xc4, the room object the character is sent to (gm_FindObjectInst), -1: none */
     };
