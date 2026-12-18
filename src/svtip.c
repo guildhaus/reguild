@@ -881,7 +881,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
   int i;
 
   c = ch;
-  if (c->kind >= 0xa)
+  if (c->kind >= AICHAR_FIRST_SPECIAL)
     return;
   view = d2_OpenForm(0, 0, "ToolTip\\ToolTip_Personen");
   d2_CentreViewWindows(view);

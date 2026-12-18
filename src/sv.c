@@ -5254,7 +5254,7 @@ void sv_MarkMasterCarts(void) {
     /* the original walks the records and ends at the bld field (a signed compare on that address) */
     for (ch = ai_Chars; (intptr_t)&ch->bld < (intptr_t)&ai_Chars[768].bld;
          ch++) {
-      if (ch->id != 0xffff && ch->kind == 1 && ch->bld != 0 &&
+      if (ch->id != 0xffff && ch->kind == AICHAR_FOREMAN && ch->bld != 0 &&
           ch->bld->id == cart->bldId && (ch->flags1b4 & 1) != 0)
         cart->flags20 |= 1;
     }

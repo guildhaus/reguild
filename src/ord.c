@@ -152,7 +152,7 @@ unsigned ord_ApplyForOffice(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 || m->kind == 1) {
     if (c->relatives[0] == -1 ||
         ((ch = gm_FindChar(c->relatives[0])) != 0 &&
-         (ch->health == 0 || ch->kind == 0x0f)))
+         (ch->health == 0 || ch->kind == AICHAR_DEAD)))
       ok = 1;
   }
   if (ok) {
@@ -1736,7 +1736,7 @@ int ord_DispatchOrder(int id, AICHAR *c, ORDMSG *m) {
     return 0x40;
   if (c == 0)
     return 0x40;
-  if (c->kind >= 10)
+  if (c->kind >= AICHAR_FIRST_SPECIAL)
     return 1;
   return ord_OrderHandlers[id](c, m);
 }

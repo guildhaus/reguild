@@ -1002,7 +1002,7 @@ int cm_CheckTrial(G28REC *p) {
   held = 0;
   code = 0;
   c0 = gm_FindChar(p->members[0]);
-  if (c0 == 0 || c0->kind == 0xf || c0->health == 0)
+  if (c0 == 0 || c0->kind == AICHAR_DEAD || c0->health == 0)
     code = 1;
   else if (c0->heldRounds != 0) {
     held = c0;
@@ -1015,7 +1015,7 @@ int cm_CheckTrial(G28REC *p) {
   }
   c1 = gm_FindChar(p->members[1]);
   if (code == 0) {
-    if (c1 == 0 || c1->kind == 0xf || c1->health == 0)
+    if (c1 == 0 || c1->kind == AICHAR_DEAD || c1->health == 0)
       code = 2;
     else if (c0->heldRounds != 0) {
       held = c0;
@@ -1029,7 +1029,7 @@ int cm_CheckTrial(G28REC *p) {
   }
   c2 = gm_FindChar(p->members[2]);
   if (code == 0) {
-    if (c2 == 0 || c2->kind == 0xf || c2->health == 0)
+    if (c2 == 0 || c2->kind == AICHAR_DEAD || c2->health == 0)
       code = 3;
     else if (c2->heldRounds != 0) {
       held = c2;
@@ -1043,7 +1043,7 @@ int cm_CheckTrial(G28REC *p) {
   }
   c3 = gm_FindChar(p->members[3]);
   if (code == 0) {
-    if (c3 == 0 || c3->kind == 0xf || c3->health == 0)
+    if (c3 == 0 || c3->kind == AICHAR_DEAD || c3->health == 0)
       code = 4;
     else if (c3->heldRounds != 0) {
       held = c3;
@@ -1057,7 +1057,7 @@ int cm_CheckTrial(G28REC *p) {
   }
   c4 = gm_FindChar(p->members[4]);
   if (code == 0) {
-    if (c4 == 0 || c4->kind == 0xf || c4->health == 0)
+    if (c4 == 0 || c4->kind == AICHAR_DEAD || c4->health == 0)
       code = 4;
     else if (c4->heldRounds != 0) {
       held = c4;
@@ -1071,7 +1071,7 @@ int cm_CheckTrial(G28REC *p) {
   }
   c5 = gm_FindChar(p->members[5]);
   if (code == 0 && p->used >= 6) {
-    if (c5 == 0 || c5->kind == 0xf || c5->health == 0)
+    if (c5 == 0 || c5->kind == AICHAR_DEAD || c5->health == 0)
       code = 5;
     else if (c5->heldRounds != 0) {
       held = c5;
@@ -3082,7 +3082,7 @@ int cm_CheckBirth(G28REC *m) {
   b = gm_FindChar(m->members[1]);
   if (a != 0 && b != 0) {
     p = gm_FindChar(a->relatives[0]);
-    if (p != 0 && p->kind != 0xf) {
+    if (p != 0 && p->kind != AICHAR_DEAD) {
       if (AICHAR_IS_HUMAN(a->kind)) {
         txt_Format(buf, TXT_CUTSCENES_MB_GEBURT);
         strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_GEBURT_DORTHIN]);

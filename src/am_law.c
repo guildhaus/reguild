@@ -847,7 +847,7 @@ int ai_DecideLaw8(AICHAR *p, int a, int *out) {
     }
     return 0;
   }
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     x *= 1.2f;
   else
     x *= 0.8f;

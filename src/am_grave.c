@@ -317,7 +317,7 @@ int ai_DecideGraveyardOwner(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     return 0;
   if (a != 0x3d && a != 0)
     return 0;
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (!gm_TitleJob(p->id, 0xd))
     return 0;

@@ -387,7 +387,7 @@ void he_RunStammtisch(AIJOB *e) {
     return;
   }
   if (bld->owner != 0xffff && (boss = &ai_Chars[bld->owner]) != 0 &&
-      boss != ai_PlayerChar && boss->health != 0 && boss->kind != 0xf) {
+      boss != ai_PlayerChar && boss->health != 0 && boss->kind != AICHAR_DEAD) {
     if (m->innState == 1) {
       he_StammtischCommand('new ', bld, table, -1);
       m->innState--;
@@ -1259,7 +1259,7 @@ void he_RunPamphlet(AIJOB *ev) {
   for (i = 0; left != 0 && i < 0x10;
        i++, left = --e->tributeLeft, next = (e->tributeStride + next) % 0x300) {
     if (ai_Chars[next].id != 0xffff && ai_Chars[next].netId != e->idbc &&
-        ai_Chars[next].kind < 10 && ai_Chars[next].health > 0) {
+        ai_Chars[next].kind < AICHAR_FIRST_SPECIAL && ai_Chars[next].health > 0) {
       f = -gm_Mix2(e->tributeSkill, gm_GetSkill(&ai_Chars[next], 4));
       delta = (int)(f * 10.0f + 1.0f) * mul;
       cm_SendRelations(e->idbc, ai_Chars[next].netId, delta, 1);
@@ -2589,7 +2589,7 @@ void he_AllocGeselle(AIJOB *e) {
   if (b == 0)
     he_FreeEvent(e);
   t = &ai_BTypesPtr[b->type];
-  g->geselleSlot = cm_SendMessage3d(b, 0, t->title, 0);
+  g->geselleSlot = cm_SendMessage3d(b, AICHAR_WORKER, t->title, 0);
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 6, 0);
 }
@@ -3577,13 +3577,13 @@ void he_BeginPlague(AIJOB *e) {
         }
       }
       p->plagueCarriers[0] =
-          cm_SendSpawnCharacter(0xe, b->id, -1, 0x12, 0, 0, "PEST");
+          cm_SendSpawnCharacter(AICHAR_SPAWN_CARRIER, b->id, -1, 0x12, 0, 0, "PEST");
       p->plagueCarriers[1] =
-          cm_SendSpawnCharacter(0xe, b->id, -1, 0x12, 0, 0, "PEST");
+          cm_SendSpawnCharacter(AICHAR_SPAWN_CARRIER, b->id, -1, 0x12, 0, 0, "PEST");
       p->plagueCarriers[2] =
-          cm_SendSpawnCharacter(0xe, b->id, -1, 0x12, 0, 0, "PEST");
+          cm_SendSpawnCharacter(AICHAR_SPAWN_CARRIER, b->id, -1, 0x12, 0, 0, "PEST");
       p->plagueCarriers[3] =
-          cm_SendSpawnCharacter(0xe, b->id, -1, 0x12, 0, 0, "PEST");
+          cm_SendSpawnCharacter(AICHAR_SPAWN_CARRIER, b->id, -1, 0x12, 0, 0, "PEST");
       p->plagueHome = b->id;
       gm_AddTime(&e->end, 0, 1, 0);
       e->exSlot = cm_SendExSetHE(0, e);
@@ -3748,11 +3748,11 @@ void he_RunPlague(AIJOB *e) {
       for (k = 0; k < 768; k++) {
         if (cnt >= 16)
           break;
-        if (ai_Chars[k].kind == 0 && ai_Chars[k].bld == o) {
+        if (ai_Chars[k].kind == AICHAR_WORKER && ai_Chars[k].bld == o) {
           value[cnt] = 1000.0f;
           ids[cnt] = k;
           cnt++;
-        } else if (ai_Chars[k].kind == 1 && ai_Chars[k].bld == o)
+        } else if (ai_Chars[k].kind == AICHAR_FOREMAN && ai_Chars[k].bld == o)
           other = &ai_Chars[k];
       }
       if (cnt != 0) {
@@ -3932,7 +3932,7 @@ void he_RunGang(AIJOB *e) {
           r = util_Random(0x300);
           tries--;
           if (ai_Chars[r].id != 0xffff && ai_Chars[r].health > 0 &&
-              ai_Chars[r].kind < 10 && ai_Chars[r].title != 2 &&
+              ai_Chars[r].kind < AICHAR_FIRST_SPECIAL && ai_Chars[r].title != 2 &&
               ai_Chars[r].title != 1 && ai_Chars[r].netId != leader->netId) {
             victim = &ai_Chars[r];
             if (gm_GetGoodsValue(victim) < v)
@@ -4588,7 +4588,7 @@ int he_IsAtWork(AICHAR *rec) {
     ok = 0;
   if (c->health == 0)
     ok = 0;
-  if (c->kind == 0 && ok && c->bld != 0 && c->scene != 0 &&
+  if (c->kind == AICHAR_WORKER && ok && c->bld != 0 && c->scene != 0 &&
       c->scene->group == c->bld->id)
     return ai_IsLocalWorker(rec);
   return 0;
@@ -4740,8 +4740,8 @@ void he_RunLeaseAuction(AIJOB *e) {
     }
     for (k = 0; k < 0x300; k++) {
       if (ai_Chars[k].health > 0 && ai_Chars[k].heldRounds == 0 &&
-          (ai_Chars[k].kind == AICHAR_COMPUTER || ai_Chars[k].kind == 3 ||
-           ai_Chars[k].kind == 4)) {
+          (ai_Chars[k].kind == AICHAR_COMPUTER || ai_Chars[k].kind == AICHAR_CITIZEN ||
+           ai_Chars[k].kind == AICHAR_FOUNDER)) {
         v = gm_GetGoodsValue(&ai_Chars[k]);
         if (v < a->auctionPrice)
           continue;
@@ -4986,7 +4986,7 @@ int he_FindGuestInn(AICHAR *rec, HEINN *tab, int *out) {
   AIBLD *b;
   int i;
 
-  if (c->id == 0xffff || c->health == 0 || c->kind != 0)
+  if (c->id == 0xffff || c->health == 0 || c->kind != AICHAR_WORKER)
     return 0;
   if (c->scene == 0 || ai_CanAct(rec) == 0)
     return 0;
@@ -5446,7 +5446,7 @@ void he_RunPopulation(AIJOB *e) {
       n = 0x300;
       do {
         if (ai_Chars[i].id != 0xffff && ai_Chars[i].health != 0 &&
-            ai_Chars[i].kind == 0 && ai_Chars[i].bld == 0) {
+            ai_Chars[i].kind == AICHAR_WORKER && ai_Chars[i].bld == 0) {
           gm_AddHealth(i, -2000);
           p->populationCount++;
           break;
@@ -5472,8 +5472,8 @@ void he_RunPopulation(AIJOB *e) {
     n = 0x300;
     do {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].health != 0 &&
-          ((ai_Chars[i].kind == 0 && ai_Chars[i].bld2 == 0) ||
-           (ai_Chars[i].kind == 1 && ai_Chars[i].bld2 == 0))) {
+          ((ai_Chars[i].kind == AICHAR_WORKER && ai_Chars[i].bld2 == 0) ||
+           (ai_Chars[i].kind == AICHAR_FOREMAN && ai_Chars[i].bld2 == 0))) {
         found = 1;
         break;
       }
@@ -5639,7 +5639,7 @@ int he_IsSimCandidate(AICHAR *rec) {
     return 0;
   if (c->health == 0)
     return 0;
-  if (c->kind >= 10)
+  if (c->kind >= AICHAR_FIRST_SPECIAL)
     return 0;
   if (ai_IsLocalWorker(rec) != 0)
     return 1;
@@ -5784,7 +5784,7 @@ void he_StartDarkCorner(AIJOB *e) {
   }
   cm_BeginGroup("Dunkle Ecke");
   d->darkCornerCarrier =
-      cm_SendSpawnCharacter(0xe, bld->id, -1, 0, 0, 0, "DunkleEcke");
+      cm_SendSpawnCharacter(AICHAR_SPAWN_CARRIER, bld->id, -1, 0, 0, 0, "DunkleEcke");
   e->exSlot = cm_SendExSetHE(0, e);
   cm_EndGroup("Dunkle Ecke");
 }
@@ -7106,7 +7106,7 @@ void he_RunSixGroupEvent(AIJOB *ev) {
       if (ev->grpMode == 1 && (kind.level == 9 || kind.level == 6) &&
           util_Random(3) != 0)
         amt_SendOfficeMessage(o->idx, 0, 0, 4, 0xff);
-      if (p->kind != 3) {
+      if (p->kind != AICHAR_CITIZEN) {
         hit = 0;
         for (i = 0; i < 768; i++) {
           c = &ai_Chars[i];

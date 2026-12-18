@@ -579,7 +579,7 @@ int cm_CheckTableRequest(G17MSG *m) {
     k = b->owner;
     if (k != 0xffff) {
       c = &ai_Chars[k];
-      if (c != 0 && c != ai_PlayerChar && c->health != 0 && c->kind != 0xf)
+      if (c != 0 && c != ai_PlayerChar && c->health != 0 && c->kind != AICHAR_DEAD)
         return 1;
     }
     return gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH) == 0;
@@ -2147,7 +2147,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   if (m->spawn.objId != -1) /* no stage on the server */
     gm_FindObjectInst(m->spawn.objId);
   ai_Chars[id].bld = 0;
-  ai_Chars[id].kind = 0xd;
+  ai_Chars[id].kind = AICHAR_SPAWNED;
   if (m->spawn.item != 0) {
     gm_CreateObject(ai_Chars[id].netId, m->spawn.item, 1);
   }
@@ -2408,7 +2408,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     if (b->owner != 0xffff) {
       ch = &ai_Chars[b->owner];
       if (ch != 0 && (char *)ch != (char *)ai_PlayerChar && ch->health != 0 &&
-          ch->kind != 0xf)
+          ch->kind != AICHAR_DEAD)
         return 1;
     }
     q = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH);

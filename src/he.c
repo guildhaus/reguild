@@ -1052,7 +1052,7 @@ void he_RecheckEventPerson(AIJOB *ev) {
 
   if (us == 0xffff)
     return;
-  if (ai_Chars[us].netId != ev->netId || ai_Chars[us].kind == 0xf)
+  if (ai_Chars[us].netId != ev->netId || ai_Chars[us].kind == AICHAR_DEAD)
     goto reset;
   if (ai_Chars[us].health > 0)
     return;
@@ -1346,7 +1346,7 @@ void he_InnStaffLeave(void) {
       p = r->seats;
       for (k = 4; k != 0; k--) {
         if (*p != -1 &&
-            ((o = gm_FindChar(*p)) == 0 || o->health == 0 || o->kind == 0xf)) {
+            ((o = gm_FindChar(*p)) == 0 || o->health == 0 || o->kind == AICHAR_DEAD)) {
           G17TABLEMSG arg;
 
           arg.op = 'leav';
@@ -1405,8 +1405,8 @@ void he_TopUpCharMoney(void) {
                                   level - have);
           n++;
         }
-      } else if (ai_Chars[i].kind == 4 ||
-                 (ai_Chars[i].kind == 2 &&
+      } else if (ai_Chars[i].kind == AICHAR_FOUNDER ||
+                 (ai_Chars[i].kind == AICHAR_MASTER &&
                   ai_Time_rec.year % 4 == (int)(ai_Chars[i].netId & 3))) {
         have = gm_GetGoodsValue(&ai_Chars[i]);
         if (have < level) {
@@ -1460,7 +1460,7 @@ void he_TopUpCharMoney(void) {
    live ranges there another way */
 #define HE_SEND_FOUNDER(rnd, extra)                                            \
   {                                                                            \
-    slot = cm_SendCreateCharacter(4, -1, -1, util_Random(4) + 0xf, -1, title,  \
+    slot = cm_SendCreateCharacter(AICHAR_FOUNDER, -1, -1, util_Random(4) + 0xf, -1, title,  \
                                   0, rnd);                                     \
     while (slot != -1 && cm_GetSlotState(slot) == CM_SLOT_PENDING)                           \
       sv_PumpNet();                                                            \

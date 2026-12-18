@@ -108,7 +108,7 @@ void ai_DumpPersonHead(AICHAR *c, char *buf) {
   char *name;
 
   p = c;
-  if (p->kind >= 10)
+  if (p->kind >= AICHAR_FIRST_SPECIAL)
     name = "%i\t%i\t%i\t%s\t%s\t%i\t%s\t%i\t%s\t%s\t%s\t%s\t";
   else
     name = ai_CharKindNames[p->kind];

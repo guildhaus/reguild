@@ -22,22 +22,38 @@ typedef struct
       fvalue; /* 0x14, a float value of the kind: the share 0..1 of a money amount to use (0x4a.. callbacks scale by it), a weight factor, a count */
 } AIARG;
 
-/* AICHAR.kind of the dynasty heads, the characters with a player record (gm_CreateCharacter) */
+/* AICHAR.kind, what a character is (gm_CreateCharacter). 5 / 6 / 7 are the dynasty heads with a player record;
+   the creation kinds marked "becomes" are only passed to the creators */
+#define AICHAR_WORKER 0     /* a plain worker or inhabitant: a building's title, no job */
+#define AICHAR_FOREMAN 1    /* an employee who runs a building's job for its owner (hired with its second title and a job) */
+#define AICHAR_MASTER 2     /* a computer-run business owner (hired with a job, then given the building) */
+#define AICHAR_CITIZEN 3    /* a citizen without a business: holds or seeks offices, paid wages, never buys or builds */
+#define AICHAR_FOUNDER 4    /* a computer-run entrepreneur: founds the businesses the town lacks (he_SpawnFounders); also
+                               an heir who takes over a dead owner's buildings. Ranked with the players */
 #define AICHAR_COMPUTER 5  /* a computer player */
 #define AICHAR_PLAYER 6    /* the player of this machine (the named character its own message created) */
 #define AICHAR_NETPLAYER 7 /* another machine's player in a network game */
-#define AICHAR_CHILD 8     /* a child born to a couple; kind 3 when grown up without its parents */
+#define AICHAR_CHILD 8     /* a child born to a couple; AICHAR_CITIZEN when grown up without its parents */
 #define AICHAR_GAMBLER 10   /* a stand-in of the games of chance (the bank made at the start, the poker opponents, the dice duel's
                               computer side); never hurt (gm_AddHealth) */
+#define AICHAR_FIRST_SPECIAL 10 /* the kinds below it live a normal day (gm_DailyCharacters); the town's staff from it on */
 #define AICHAR_GUARD 0xb   /* the eight town guards (ai_KindBChars), armed with a dagger at the start */
 #define AICHAR_JUDGE 0xc   /* the two judges, Catholic and Protestant (ai_JudgeCatholic / ai_JudgeProtestant) */
+#define AICHAR_SPAWNED 0xd  /* an event's extra (message 0x49, cm_ExSpawnCharacter): every spawn kind becomes it */
+#define AICHAR_SPAWN_CARRIER 0xe /* spawn kind of an event's carrier ("PEST", "DunkleEcke") */
+#define AICHAR_DEAD 0xf     /* dead, the record kept (gm_KillSpieler); its slot is reused when no other is free */
+#define AICHAR_NEW_AVATAR 0x10     /* from a free avatar record (gv_AllocAvatar); becomes AICHAR_CITIZEN */
+#define AICHAR_SPAWN_SPY 0x11 /* spawn kind of a spy or thug ("SPIONAGE", "PRUEGEL"): the spy heads */
+#define AICHAR_NEW_APPLICANT 0x13  /* an office applicant (amt_InitApplicant); becomes AICHAR_CITIZEN */
 #define AICHAR_UNDEAD 0x14 /* a dead person raised from a grave (gv_RaiseDead), decays daily */
+#define AICHAR_NEW_HISTEVENT 0x15  /* the character of a historical event (hmt_Create); becomes AICHAR_CITIZEN */
+#define AICHAR_NEW_HISTPERSON 0x16 /* a historical person (hmt_Create); becomes AICHAR_CITIZEN */
 /* a human player's kind (AICHAR_PLAYER or AICHAR_NETPLAYER, tested in that order) */
 #define AICHAR_IS_HUMAN(k) ((k) == AICHAR_PLAYER || (k) == AICHAR_NETPLAYER)
 
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */
-  unsigned char kind;   /* 0x002, AICHAR_COMPUTER / AICHAR_PLAYER / AICHAR_NETPLAYER for a player; 0 an inhabitant */
+  unsigned char kind;   /* 0x002, AICHAR_* */
   char pad003;
   unsigned int netId; /* 0x004 */
   unsigned char

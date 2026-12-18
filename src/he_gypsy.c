@@ -588,7 +588,7 @@ void he_GypsyWorkerQuits(AICHAR *pl, AICHAR *per) {
 
   ch = 0;
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].kind == 0 && ai_Chars[i].bld != 0 &&
+    if (ai_Chars[i].kind == AICHAR_WORKER && ai_Chars[i].bld != 0 &&
         ai_Chars[i].jobId == 0 && ai_Chars[i].bld->owner == per->id) {
       ch = &ai_Chars[i];
       break;
@@ -892,7 +892,7 @@ void he_TrialPayment(AIJOB *e) {
   cnt = 0;
   for (i = 0; i < 0x300; i++) {
     ch = &ai_Chars[i];
-    if (ch->id == 0xffff || ch == per || ch->kind >= 0xa)
+    if (ch->id == 0xffff || ch == per || ch->kind >= AICHAR_FIRST_SPECIAL)
       continue;
     if (gm_Liking(per->id, ch->id, 1) > bar)
       cnt++;

@@ -259,7 +259,7 @@ int ai_DecideBuildingResident(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
   o = 0;
   while (n != 0) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == b &&
-        ai_Chars[i].kind == 0) {
+        ai_Chars[i].kind == AICHAR_WORKER) {
       o = &ai_Chars[i];
       break;
     }
@@ -340,7 +340,7 @@ int ai_DecideAcquaintance(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
       do {
         if (cnt[i] >= lim) {
           o = gm_FindChar(ids[i]);
-          if (o != 0 && o->kind != 15 && o->health != 0) {
+          if (o != 0 && o->kind != AICHAR_DEAD && o->health != 0) {
             k = o->officeKind;
             if (k != 13 && k != 27 && k != 15 && k != 21) {
               m->kind = 7;
@@ -409,7 +409,7 @@ int ai_DecideCloseAcquaintance(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
       do {
         if (cnt[i] >= lim) {
           o = gm_FindChar(ids[i]);
-          if (o != 0 && o->kind != 15 && o->health != 0) {
+          if (o != 0 && o->kind != AICHAR_DEAD && o->health != 0) {
             k = o->officeKind;
             if (k != 13 && k != 27 && k != 15 && k != 21) {
               m->kind = 7;
@@ -1444,7 +1444,7 @@ int ai_DecideBlutrache(int a, AICHAR *p, int c, AIARG *m, AIARG *m2) {
   who[3] = 0;
   if ((p->flags1cc & 8) != 0 || p->money < 5)
     return 0;
-  if ((a != 0x44 && a != 0) || c != 0 || v == 0 || p->kind == 3)
+  if ((a != 0x44 && a != 0) || c != 0 || v == 0 || p->kind == AICHAR_CITIZEN)
     return 0;
   b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
@@ -1548,7 +1548,7 @@ int ai_DecideVerfluchen(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
   flags = (unsigned int)best;
   if ((p->flags1cc & 0x10) != 0)
     return 0;
-  if ((a != 0x45 && a != 0) || c != 0 || v == 0 || p->kind == 3)
+  if ((a != 0x45 && a != 0) || c != 0 || v == 0 || p->kind == AICHAR_CITIZEN)
     return 0;
   b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
@@ -1622,7 +1622,7 @@ int ai_DecideTheater(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
 
   v = gm_TitleJob(p->id, 0xe);
   k = 0;
-  if ((a == 0x46 || a == 0) && c == 0 && v != 0 && p->kind != 3 &&
+  if ((a == 0x46 || a == 0) && c == 0 && v != 0 && p->kind != AICHAR_CITIZEN &&
       p->money >= 2) {
     best = 0;
     b = ai_lpBuildings;
@@ -1701,7 +1701,7 @@ int ai_DecideEhrerbietung(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
   flags = 0;
   if ((p->flags1cc & 0x20) != 0 || p->money < 2)
     return 0;
-  if ((a != 0x47 && a != 0) || c != 0 || v == 0 || p->kind == 3)
+  if ((a != 0x47 && a != 0) || c != 0 || v == 0 || p->kind == AICHAR_CITIZEN)
     return 0;
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, b++) {

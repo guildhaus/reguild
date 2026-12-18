@@ -111,7 +111,7 @@ int ai_NotInLists(int id) {
 
 int ai_IsLivingCharacter(unsigned short id) {
   if (ai_Chars[id].id != 0xffff && ai_Chars[id].health > 0 &&
-      ai_Chars[id].kind < 10)
+      ai_Chars[id].kind < AICHAR_FIRST_SPECIAL)
     return 1;
   return 0;
 }
@@ -128,7 +128,7 @@ int ai_IsLivingPlayer(unsigned short id) {
 
 int ai_IsLivingNonPlayer(unsigned short id) {
   if (ai_Chars[id].id != 0xffff && ai_Chars[id].health > 0 &&
-      ai_Chars[id].kind < 10 && ai_Chars[id].kind != AICHAR_PLAYER &&
+      ai_Chars[id].kind < AICHAR_FIRST_SPECIAL && ai_Chars[id].kind != AICHAR_PLAYER &&
       ai_Chars[id].kind != AICHAR_NETPLAYER)
     return 1;
   return 0;
@@ -145,7 +145,7 @@ int ai_IsLivingHuman(unsigned short id) {
 
 int ai_IsLivingInhabitant(unsigned short id) {
   if (ai_Chars[id].id != 0xffff && ai_Chars[id].health > 0 &&
-      ai_Chars[id].kind == 0)
+      ai_Chars[id].kind == AICHAR_WORKER)
     return 1;
   return 0;
 }

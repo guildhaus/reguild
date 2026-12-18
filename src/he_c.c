@@ -547,7 +547,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
         if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
-          if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
+          if (m != 0 && m->kind == AICHAR_FOREMAN && (m->flags1b4 & 1) != 0 &&
               s->saleNotify != 0)
             tid = 0x60b;
         }
@@ -563,7 +563,7 @@ void he_RunObjectUpgrade(AIJOB *e) {
         if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
-          if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
+          if (m != 0 && m->kind == AICHAR_FOREMAN && (m->flags1b4 & 1) != 0 &&
               s->saleNotify != 0)
             tid = 0x60b;
         }
@@ -639,7 +639,7 @@ void he_RunHireWorker(AIJOB *e) {
     }
     for (i = 0; i < 12; i++) {
       if (c->tourCounters[i] > 0) {
-        c->customersSlot = cm_SendMessage3d(b, 0, c->hireTitle, 0);
+        c->customersSlot = cm_SendMessage3d(b, AICHAR_WORKER, c->hireTitle, 0);
         break;
       }
     }
@@ -774,7 +774,7 @@ void he_RunHireMaster(AIJOB *e) {
     }
     for (i = 0; i < 1; i++) {
       if (h->hireCount[i] > 0) {
-        h->hireSlot = cm_SendMessage3d(b, 1, 0, bt->jobs[h->hireJob]);
+        h->hireSlot = cm_SendMessage3d(b, AICHAR_FOREMAN, 0, bt->jobs[h->hireJob]);
         break;
       }
     }
@@ -2571,7 +2571,7 @@ void he_AllocSabotage(AIJOB *e) {
   }
   s->sabotageSaboteur = -1;
   s->sabotageSlot =
-      cm_SendSpawnCharacter(0, e->from, -1, 0, 1, 0x174, "SABOTAGE");
+      cm_SendSpawnCharacter(AICHAR_WORKER, e->from, -1, 0, 1, 0x174, "SABOTAGE");
 }
 
 /* 0x558f10, the run handler of the sabotage event 25 (AIJOB.sabotage*; allocated by he_AllocSabotage, which asks for the
@@ -2972,7 +2972,7 @@ void he_AllocSpying(AIJOB *e) {
   cm_BeginGroup("Spionage");
   if (spawn != 0) {
     s->spyingSpy =
-        cm_SendSpawnCharacter(0x11, tgt->id, -1, 0, 0, 0, "SPIONAGE");
+        cm_SendSpawnCharacter(AICHAR_SPAWN_SPY, tgt->id, -1, 0, 0, 0, "SPIONAGE");
     e->exSlot = cm_SendExSetHE(0, e);
   } else {
     e->end = s->spyingUntil;
@@ -3154,7 +3154,7 @@ void he_AllocBrawl(AIJOB *e) {
   }
   br->brawlThug = -1;
   br->brawlSlot =
-      cm_SendSpawnCharacter(0x11, e->from, -1, 0, 2, 0x154, "PRUEGEL");
+      cm_SendSpawnCharacter(AICHAR_SPAWN_SPY, e->from, -1, 0, 2, 0x154, "PRUEGEL");
   victim = gm_FindChar(br->brawlVictim);
   if (victim->bld2 != 0)
     home = victim->bld2;
@@ -3573,7 +3573,7 @@ void he_RunRepair(AIJOB *e) {
     }
     news = 0x5f6;
     m = gm_FindCharacterByMaster(b);
-    if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0)
+    if (m != 0 && m->kind == AICHAR_FOREMAN && (m->flags1b4 & 1) != 0)
       news = 0x60b;
     txt_Format(text, TXT_MN_GEBAEUDE_RENOVIEREN_FB_FERTIG,
                TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14);
@@ -3737,7 +3737,7 @@ void he_RunRoomUpgrade(AIJOB *e) {
                    b, g->upgradeGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         if (bt->kind != gt_GEFAENGNIS) {
           m = gm_FindCharacterByMaster(b);
-          if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0)
+          if (m != 0 && m->kind == AICHAR_FOREMAN && (m->flags1b4 & 1) != 0)
             news = 0x60b;
         }
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, ai_Chars[e->chr].netId,
@@ -5017,7 +5017,7 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
   AIOBJ *o;
   unsigned char kind;
 
-  if (p == 0 || p->kind == 0xd || p->kind == 0xe || p->bld == 0 ||
+  if (p == 0 || p->kind == AICHAR_SPAWNED || p->kind == AICHAR_SPAWN_CARRIER || p->bld == 0 ||
       p->scene == 0)
     return 0;
   kind = p->jobKind;
@@ -5066,7 +5066,7 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
   AIBLD *home;
   AIBTYPE *bt;
 
-  if (p->kind == 0xd || p->kind == 0xe)
+  if (p->kind == AICHAR_SPAWNED || p->kind == AICHAR_SPAWN_CARRIER)
     return 0;
   if (p->bld != 0) {
     bt = &ai_BTypesPtr[p->bld->type];
@@ -7632,10 +7632,10 @@ void he_AllocInitBusiness(AIJOB *ev) {
         break;
       }
     }
-    w->newWorkerSlot = cm_SendMessage3d(b, 1, t->title2, job);
+    w->newWorkerSlot = cm_SendMessage3d(b, AICHAR_FOREMAN, t->title2, job);
   } else {
     title = gm_TitleNumber(util_Random(12) + 1, 1);
-    w->newWorkerSlot = cm_SendCreateCharacter(2, -1, -1, util_Random(5) + 0x16,
+    w->newWorkerSlot = cm_SendCreateCharacter(AICHAR_MASTER, -1, -1, util_Random(5) + 0x16,
                                               -1, title, 0, 2);
   }
   ev->end = ai_Time_rec;

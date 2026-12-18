@@ -256,7 +256,7 @@ unsigned short gm_CreateRandomChild(int age) {
   }
   if (b == 0xffff)
     return 0;
-  return gm_CreateCharacter(0, ai_Chars[a].netId, ai_Chars[b].netId, age, 0, 0,
+  return gm_CreateCharacter(AICHAR_WORKER, ai_Chars[a].netId, ai_Chars[b].netId, age, 0, 0,
                             0, 2);
 }
 

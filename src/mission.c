@@ -608,7 +608,7 @@ int ai_CondCharShare(AICHAR *c, G13TYPE *t) {
   n = 0;
   same = 0;
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].kind < 10) {
+    if (ai_Chars[i].kind < AICHAR_FIRST_SPECIAL) {
       n++;
       if (ai_Chars[i].faith == c->faith)
         same++;

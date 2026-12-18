@@ -1185,7 +1185,7 @@ unsigned int ai_FillFamilyTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
   if (max == 0) {
     for (i = 0; i < 0x300; i++) {
       c = &ai_Chars[i];
-      if (c == me || c->id == 0xffff || c->kind >= 10)
+      if (c == me || c->id == 0xffff || c->kind >= AICHAR_FIRST_SPECIAL)
         continue;
       found = 0;
       for (j = 0; j < 8; j++) {
@@ -1211,7 +1211,7 @@ unsigned int ai_FillFamilyTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
     c = &ai_Chars[i];
     if (n >= max)
       break;
-    if (c == me || c->id == 0xffff || c->kind >= 10)
+    if (c == me || c->id == 0xffff || c->kind >= AICHAR_FIRST_SPECIAL)
       continue;
     found = 0;
     for (j = 0; j < 8; j++) {
@@ -3360,7 +3360,7 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
   mask = cfg->mode;
   if (mask == 0)
     goto accept;
-  if (ai_Chars[id].kind >= 10)
+  if (ai_Chars[id].kind >= AICHAR_FIRST_SPECIAL)
     goto reject;
   if (cfg->option14 & 2) {
     for (i = 0; i < 4; i++)
@@ -3386,12 +3386,12 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
       if (ai_Chars[id].relatives[0] == ai_Chars[me].netId)
         goto reject;
     }
-    if ((cfg->mode & 0x40) && ai_Chars[id].kind != 1)
+    if ((cfg->mode & 0x40) && ai_Chars[id].kind != AICHAR_FOREMAN)
       goto reject;
     if (cfg->mode & 0x10) {
       if (ai_Chars[id].title == 0)
         goto reject;
-      if (ai_Chars[id].kind != 0)
+      if (ai_Chars[id].kind != AICHAR_WORKER)
         goto reject;
     }
     if ((cfg->mode & 0x100) && ai_Chars[id].kind != AICHAR_PLAYER &&
@@ -3432,7 +3432,7 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
     any |= (mask & PF_KIND5) && ai_Chars[id].kind == AICHAR_COMPUTER;
     any |= (mask & PF_SERVANT) && ai_Chars[id].kind != AICHAR_COMPUTER &&
            ai_WorksForMaster(&ai_Chars[id]);
-    if (!(((cfg->mode & PF_KIND0) && ai_Chars[id].kind == 0) | any))
+    if (!(((cfg->mode & PF_KIND0) && ai_Chars[id].kind == AICHAR_WORKER) | any))
       goto reject;
   }
   if (cfg->liking != 0) {
@@ -3920,7 +3920,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       for (i = 3; i < 8 && nChildren < 5; i++) {
         if (ch->relatives[i] != -1) {
           rel = gm_FindChar(ch->relatives[i]);
-          if (rel != 0 && rel->kind < 10) {
+          if (rel != 0 && rel->kind < AICHAR_FIRST_SPECIAL) {
             children[nChildren].id = rel->id;
             nChildren++;
           }
@@ -7159,7 +7159,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
           i = util_Random(0x300);
           for (n = 0x300; n != 0; n--, i = (i + 1) % 0x300) {
             if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == bld &&
-                ai_Chars[i].kind == 0) {
+                ai_Chars[i].kind == AICHAR_WORKER) {
               worker = &ai_Chars[i];
               break;
             }
@@ -7328,7 +7328,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -6);
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
-      if (c->id != 0xffff && c->kind < 0xa && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER &&
+      if (c->id != 0xffff && c->kind < AICHAR_FIRST_SPECIAL && c->kind != AICHAR_PLAYER && c->kind != AICHAR_NETPLAYER &&
           c->faith != me->faith &&
           skill > (int)(util_Random(0x7e) + c->skills[4])) {
         cm_BeginFieldBlock(c, c->netId);
@@ -7366,7 +7366,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
              the AI loop above; the original had a kind test VC6 folds away (written twice here) */
           for (i = 0; i < 768; i++) {
             c = &ai_Chars[i];
-            if (c->id != 0xffff && c->kind < 0xa && c->kind < 0xa &&
+            if (c->id != 0xffff && c->kind < AICHAR_FIRST_SPECIAL && c->kind < AICHAR_FIRST_SPECIAL &&
                 c->faith != me->faith &&
                 skill > (int)(util_Random(0x7e) + c->skills[4])) {
               n++;

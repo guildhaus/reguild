@@ -1550,7 +1550,7 @@ void he_SpreadMeetingDisease(AIBLD *b, int radiusKind, int kind, int group) {
       continue;
     for (i = 0; i < 0x300; i++) {
       ch = &ai_Chars[i];
-      if (ch->id == 0xffff || ch->kind >= 0xa || (int)(ch->netId & 3) != group)
+      if (ch->id == 0xffff || ch->kind >= AICHAR_FIRST_SPECIAL || (int)(ch->netId & 3) != group)
         continue;
       if (ch->bld != 0 && ch->bld == rec)
         mode = 3;

@@ -1177,7 +1177,7 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
     id = util_Random(0x300);
     for (n = 0x300; n != 0; n--, id = (id + 1) % 0x300) {
       if (id != target->id && id != ch->id && ai_Chars[id].id != 0xffff &&
-          ai_Chars[id].kind < 10 && ai_Chars[id].officeKind != 0) {
+          ai_Chars[id].kind < AICHAR_FIRST_SPECIAL && ai_Chars[id].officeKind != 0) {
         pick[0] = &ai_Chars[id];
         break;
       }
@@ -1185,7 +1185,7 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
     id = util_Random(0x300);
     for (n = 0x300; n != 0; n--, id = (id + 7) % 0x300) {
       if (id != target->id && id != ch->id && id != pick[0]->id &&
-          ai_Chars[id].id != 0xffff && ai_Chars[id].kind < 10 &&
+          ai_Chars[id].id != 0xffff && ai_Chars[id].kind < AICHAR_FIRST_SPECIAL &&
           ai_Chars[id].officeKind != 0) {
         pick[1] = &ai_Chars[id];
         break;
@@ -1195,7 +1195,7 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
     for (n = 0x300; n != 0; n--, id = (id + 13) % 0x300) {
       if (id != target->id && id != ch->id && id != pick[0]->id &&
           id != pick[1]->id && ai_Chars[id].id != 0xffff &&
-          ai_Chars[id].kind < 10 && ai_Chars[id].officeKind != 0) {
+          ai_Chars[id].kind < AICHAR_FIRST_SPECIAL && ai_Chars[id].officeKind != 0) {
         pick[2] = &ai_Chars[id];
         break;
       }
@@ -1286,7 +1286,7 @@ int ai_UseGoodCharmOtherSex(AICHAR *ch, G8USE *use) {
   use->handled = 1;
   id = util_Random(0x300);
   for (n = 0x300; n != 0; n--, id = (id + 1) % 0x300) {
-    if (id != ch->id && ai_Chars[id].id != 0xffff && ai_Chars[id].kind < 10 &&
+    if (id != ch->id && ai_Chars[id].id != 0xffff && ai_Chars[id].kind < AICHAR_FIRST_SPECIAL &&
         ai_Chars[id].sex != ch->sex && ai_Chars[id].officeKind != 0) {
       pick[0] = &ai_Chars[id];
       break;
@@ -1295,7 +1295,7 @@ int ai_UseGoodCharmOtherSex(AICHAR *ch, G8USE *use) {
   id = util_Random(0x300);
   for (n = 0x300; n != 0; n--, id = (id + 7) % 0x300) {
     if (id != ch->id && id != pick[0]->id && ai_Chars[id].id != 0xffff &&
-        ai_Chars[id].kind < 10 && ai_Chars[id].sex != ch->sex) {
+        ai_Chars[id].kind < AICHAR_FIRST_SPECIAL && ai_Chars[id].sex != ch->sex) {
       pick[1] = &ai_Chars[id];
       break;
     }
@@ -1303,7 +1303,7 @@ int ai_UseGoodCharmOtherSex(AICHAR *ch, G8USE *use) {
   id = util_Random(0x300);
   for (n = 0x300; n != 0; n--, id = (id + 13) % 0x300) {
     if (id != ch->id && id != pick[0]->id && id != pick[1]->id &&
-        ai_Chars[id].id != 0xffff && ai_Chars[id].kind < 10 &&
+        ai_Chars[id].id != 0xffff && ai_Chars[id].kind < AICHAR_FIRST_SPECIAL &&
         ai_Chars[id].sex != ch->sex) {
       pick[2] = &ai_Chars[id];
       break;
@@ -1530,7 +1530,7 @@ int ai_UseGoodHarmBuilding(AICHAR *ch, G8USE *use) {
   cm_SendRelations(target->id, ai_Chars[bld->owner].netId,
                    -20 - util_Random(0x20), 1);
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].kind == 0 && ai_Chars[i].bld == bld)
+    if (ai_Chars[i].kind == AICHAR_WORKER && ai_Chars[i].bld == bld)
       gm_AddHealth(i, -((util_RandomF() * 0.2f + 0.1f) * ai_Chars[i].f01c));
   }
   if (AICHAR_IS_HUMAN(target->kind)) {

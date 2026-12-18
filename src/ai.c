@@ -97,7 +97,7 @@ void ai_GrowNeeds(AICHAR *c) {
           goto grow;
         c->mood[0][2] = 0;
       } else if (i == 2) {
-        if (c->bld2 == 0 && c->kind != 3)
+        if (c->bld2 == 0 && c->kind != AICHAR_CITIZEN)
           goto grow;
         c->mood[2][2] = 0;
       } else if (i == 3) {
@@ -341,7 +341,7 @@ void ai_MasterUpdate(AICHAR *c) {
             if ((intptr_t)&p->kind >= (intptr_t)&ai_Chars[0x300].kind)
               break;
             if (p->id != 0xffff && p->bld == b &&
-                (p->kind == 1 || p->kind == 2))
+                (p->kind == AICHAR_FOREMAN || p->kind == AICHAR_MASTER))
               found = 1;
             p++;
             if (found)
@@ -349,7 +349,7 @@ void ai_MasterUpdate(AICHAR *c) {
           }
           if (gm_BuildingClass(b->type) != 6 && !found) {
             v = b->type;
-            cm_SendMessage3d(b, 1, ai_BTypesPtr[v].title2, ai_BTypesPtr[v].jobBytes);
+            cm_SendMessage3d(b, AICHAR_FOREMAN, ai_BTypesPtr[v].title2, ai_BTypesPtr[v].jobBytes);
             sprintf(buf,
                     "%li:%02li - %s stellt Meister f\xfc"
                     "r '%s' ein",
@@ -452,7 +452,7 @@ int ai_IsLocalWorker(AICHAR *c) {
   unsigned short id;
   AICHAR *o;
 
-  if (c->kind != 0 && c->kind != 1)
+  if (c->kind != AICHAR_WORKER && c->kind != AICHAR_FOREMAN)
     return 0;
   o = c;
   if (c->bld != 0 && (id = c->bld->owner) != 0xffff)
@@ -467,7 +467,7 @@ int ai_IsLocalWorker(AICHAR *c) {
 int ai_IsLocalJob(AICHAR *c) {
   unsigned short id;
 
-  if (c->kind != 1 && c->kind != 2)
+  if (c->kind != AICHAR_FOREMAN && c->kind != AICHAR_MASTER)
     return 0;
   if (c->jobId == 0)
     return 0;
@@ -489,7 +489,7 @@ int ai_IsLocalJob(AICHAR *c) {
 void ai_ResetJob(AICHAR *c) {
   unsigned int *f;
 
-  if ((c->kind == 1 || c->kind == 2) && c->jobId) {
+  if ((c->kind == AICHAR_FOREMAN || c->kind == AICHAR_MASTER) && c->jobId) {
     memset(&c->flags1b4, 0, 16);
     c->target = -1;
     c->flags1b4 |= 1;

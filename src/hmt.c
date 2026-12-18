@@ -433,13 +433,13 @@ void hmt_Begin(void) {
     if (ev.owner == -1 && hmt_Event != -1) {
       r = hmt_Find(hmt_Event, &kind);
       if (r != 0 && r->begin <= year)
-        cm_SendCreateCharacter(0x15, hmt_Event, -1, util_Random(8) + 0x19, -1,
+        cm_SendCreateCharacter(AICHAR_NEW_HISTEVENT, hmt_Event, -1, util_Random(8) + 0x19, -1,
                                0, 0, 0);
     }
     if (ps.owner == -1 && hmt_Person != -1) {
       r = hmt_Find(hmt_Person, &kind);
       if (r != 0 && r->begin <= year)
-        cm_SendCreateCharacter(0x16, hmt_Person, -1, util_Random(8) + 0x19, -1,
+        cm_SendCreateCharacter(AICHAR_NEW_HISTPERSON, hmt_Person, -1, util_Random(8) + 0x19, -1,
                                0, 0, 0);
     }
   }
@@ -486,8 +486,8 @@ void hmt_Election(void) {
           c = &ai_Chars[i];
           if ((excl & c->flags1cc) == 0 && (mask & c->flags1cc) != 0 &&
               c->level >= 7 &&
-              (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER || c->kind == 4 ||
-               c->kind == 3 || c->kind == 2)) {
+              (c->kind == AICHAR_PLAYER || c->kind == AICHAR_NETPLAYER || c->kind == AICHAR_COMPUTER || c->kind == AICHAR_FOUNDER ||
+               c->kind == AICHAR_CITIZEN || c->kind == AICHAR_MASTER)) {
             s = hmt_Score(c, obj, type, 0);
             for (j = 4; j != 0; j--) {
               if (!(s > best[j - 1].score))
@@ -683,7 +683,7 @@ void hmt_FillCouncils(void) {
   for (j = 0; j < 768; j++) {
     p = &ai_Chars[j];
     if (p->level >= 7 && (p->kind == AICHAR_PLAYER || p->kind == AICHAR_NETPLAYER || p->kind == AICHAR_COMPUTER ||
-                          p->kind == 4 || p->kind == 3 || p->kind == 2)) {
+                          p->kind == AICHAR_FOUNDER || p->kind == AICHAR_CITIZEN || p->kind == AICHAR_MASTER)) {
       for (n = 3; n != 0; n--) {
         i = n - 1;
         if ((p->flags1cc & hmt_ElectionExcludedBits[i]) == 0 &&
@@ -701,7 +701,7 @@ void hmt_FillCouncils(void) {
   for (i = 0, k = 0; i < 3; i++) {
     for (n = (int)cnt[i]; n < 2; n++) {
       id = gm_TitleNumber(ids[k++], util_Random(3) + 4);
-      h = cm_SendCreateCharacter(3, -1, -1, util_Random(8) + 0x19, -1, id, 0,
+      h = cm_SendCreateCharacter(AICHAR_CITIZEN, -1, -1, util_Random(8) + 0x19, -1, id, 0,
                                  gm_SexForJob(id));
       while (h != -1 && !cm_GetSlotState(h))
         sv_PumpNet();
@@ -831,7 +831,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
     c->picture = hmt_RandomHeadIcon();
     hmt_NextPerson();
   }
-  c->kind = 3;
+  c->kind = AICHAR_CITIZEN;
 }
 /* 0x4ade60, hmt_Event becomes the previous one (hmt_CurrentEvent), the next event record the current one */
 

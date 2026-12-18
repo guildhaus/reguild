@@ -1723,7 +1723,7 @@ void main_GiveStartBuildings(int p) {
     b->owner = (unsigned short)p;
     i = 3;
     do {
-      cm_SendMessage3d(b, 0, 10, 0);
+      cm_SendMessage3d(b, AICHAR_WORKER, 10, 0);
       i--;
     } while (i != 0);
     o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
@@ -3751,7 +3751,7 @@ void main_EndRound(void) {
           else if (ai_BTypesPtr[b->type].level == 3)
             weight += 8;
         }
-        if (ai_IsLocalMaster(&ai_Chars[k]) != 0 || ai_Chars[k].kind == 1) {
+        if (ai_IsLocalMaster(&ai_Chars[k]) != 0 || ai_Chars[k].kind == AICHAR_FOREMAN) {
           if (gm_BuildingLevel(b) < util_Random(0x5a)) {
             cost = (float)gm_EquipmentValue(b, 100) * 0.005f;
             if (32.0f > cost)
@@ -3839,7 +3839,7 @@ void main_EndRound(void) {
       }
     }
     if ((ai_GameFlags & GAME_SINGLE) != 0 && ai_Chars[k].scene != 0 &&
-        ai_Chars[k].kind == 0xd && ai_Chars[k].job == 0)
+        ai_Chars[k].kind == AICHAR_SPAWNED && ai_Chars[k].job == 0)
       cm_SendKillCharacter(ai_Chars[k].netId, 1);
   }
   hst_SeedPending = 1;
@@ -4211,14 +4211,14 @@ void main_UpdateFigure(int i) {
   AIMSG msg;
   char txt[256];
 
-  if (ai_Chars[i].kind != AICHAR_PLAYER && ai_Chars[i].kind != AICHAR_NETPLAYER && ai_Chars[i].kind < 10) {
+  if (ai_Chars[i].kind != AICHAR_PLAYER && ai_Chars[i].kind != AICHAR_NETPLAYER && ai_Chars[i].kind < AICHAR_FIRST_SPECIAL) {
     int one;
 
     c = &ai_Chars[i];
     one = 1;
     if (ai_Chars[i].bld != 0 || ai_Chars[i].kind == AICHAR_COMPUTER ||
-        ai_Chars[i].kind == 1 || ai_Chars[i].kind == 2 ||
-        ai_Chars[i].kind == 4) {
+        ai_Chars[i].kind == AICHAR_FOREMAN || ai_Chars[i].kind == AICHAR_MASTER ||
+        ai_Chars[i].kind == AICHAR_FOUNDER) {
       cm_BeginFieldBlock(c, c->netId);
       cm_AddFieldValues(4, 1, 0x174, &one);
       cm_SendFieldDeltas();
@@ -4270,7 +4270,7 @@ void main_UpdateFigures(void) {
     if (ch->id != 0xffff) {
       if (ch->jobId != 0 || ch->title != 0)
         main_UpdateFigure(i);
-      if (ch->kind == 2 || ch->kind == AICHAR_COMPUTER || ch->kind == 4) {
+      if (ch->kind == AICHAR_MASTER || ch->kind == AICHAR_COMPUTER || ch->kind == AICHAR_FOUNDER) {
         if (gm_IsBankrupt(ch, 0) != 0) {
           k = (int)-(ch->f01c + 5.0f);
           gm_AddHealth(ch->id, k);
@@ -4368,7 +4368,7 @@ void main_SettleRound(unsigned short pl) {
 
             if (m == 0) {
               cnt++;
-              cm_SendMessage3d(c, 1, 0, ai_BTypesPtr[c->type].jobBytes);
+              cm_SendMessage3d(c, AICHAR_FOREMAN, 0, ai_BTypesPtr[c->type].jobBytes);
             } else if ((m->flags1b4 & 1) == 0) {
               AIWORKSET ws;
 
@@ -4399,7 +4399,7 @@ void main_SettleRound(unsigned short pl) {
             cm_SendLongMessage(&msg1);
           }
         }
-        if (ai_Chars[pl].kind == 0xd || ai_Chars[pl].kind == 0 ||
+        if (ai_Chars[pl].kind == AICHAR_SPAWNED || ai_Chars[pl].kind == AICHAR_WORKER ||
             ai_Chars[pl].netId == -1) {
           cm_SendOwnership(c->id, MAIN_ME->netId, MAIN_ME->netId);
           cnt++;

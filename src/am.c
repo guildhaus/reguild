@@ -76,7 +76,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
     }
     ai_PlayerCountYear = ai_Time_rec.year;
   }
-  if (p->kind != 3) {
+  if (p->kind != AICHAR_CITIZEN) {
     bld = (int)gm_BuildQuery(2, 5, gt_DOMIZIL, 4, p->id);
     if (out)
       *out = bld;
@@ -84,7 +84,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
       return 2;
     if (p->kind == AICHAR_COMPUTER)
       return 1;
-    if ((p->kind == 2 || p->kind == 4) && p->level > 6)
+    if ((p->kind == AICHAR_MASTER || p->kind == AICHAR_FOUNDER) && p->level > 6)
       return 1;
   }
   return 0;
@@ -183,7 +183,7 @@ int ai_DecideSecretRoom(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
   AIBLD *bld;
   int r;
 
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (b)
     return 0;
@@ -551,7 +551,7 @@ int ai_DecideCannonTower(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
     __int64 q;
   } m;
 
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (a != 0x42 && a != 0)
     return 0;
@@ -614,7 +614,7 @@ int ai_ExecCannonTower(AICHAR *p, AIARGX *s1, AIARGX *s2) {
 int ai_FindOwnBuilding(AICHAR *p, AIBLD **out) {
   AIBLD *b;
 
-  if (p->kind != 3) {
+  if (p->kind != AICHAR_CITIZEN) {
     b = gm_BuildQuery(2, 5, gt_STATUE, 4, p->id);
     if (out)
       *out = b;
@@ -622,7 +622,7 @@ int ai_FindOwnBuilding(AICHAR *p, AIBLD **out) {
       return 2;
     if (p->kind == AICHAR_COMPUTER)
       return 1;
-    if ((p->kind == 2 || p->kind == 4) && p->level > 6)
+    if ((p->kind == AICHAR_MASTER || p->kind == AICHAR_FOUNDER) && p->level > 6)
       return 1;
   }
   return 0;

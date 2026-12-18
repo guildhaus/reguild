@@ -1967,11 +1967,11 @@ void gm_KillSpieler(int c, int mode) {
 
   ch = &ai_Chars[c];
   netId = ch->netId;
-  if (ch->kind != 0xf) {
+  if (ch->kind != AICHAR_DEAD) {
     ch->health = 0;
     ch->w028 = (short)ai_Time_rec.year;
     gm_ReleaseCharacter(ch);
-    ch->kind = 0xf;
+    ch->kind = AICHAR_DEAD;
   }
   gm_FreeList(&ch->inventory);
   if (mode != 0) {
@@ -3008,9 +3008,9 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       break;
   if (idx == 0x300)
     for (idx = 0; idx < 0x300; idx++)
-      if (ai_Chars[idx].kind == 0xf)
+      if (ai_Chars[idx].kind == AICHAR_DEAD)
         break;
-  if (ai_Chars[idx].kind == 0xf)
+  if (ai_Chars[idx].kind == AICHAR_DEAD)
     ai_CharCount--;
   if (idx == 0x300)
     return 0xffff;
@@ -3046,13 +3046,13 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   c->v190 = 4;
   c->money = 0;
   c->level = 1;
-  if (c->kind == 3 || c->kind == 0x10 || c->kind == 0x13) {
+  if (c->kind == AICHAR_CITIZEN || c->kind == AICHAR_NEW_AVATAR || c->kind == AICHAR_NEW_APPLICANT) {
     c->flags1e8 = 1;
     c->level = 2;
   }
-  if (c->kind == 0x10) {
+  if (c->kind == AICHAR_NEW_AVATAR) {
     av = gv_AllocAvatar();
-    c->kind = 3;
+    c->kind = AICHAR_CITIZEN;
     if (av != 0) {
       r = util_Random(8);
       c->v1f0 = av->id;
@@ -3096,7 +3096,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       return c->id;
     }
   }
-  if (c->kind == 0x15 || c->kind == 0x16) {
+  if (c->kind == AICHAR_NEW_HISTEVENT || c->kind == AICHAR_NEW_HISTPERSON) {
     hmt_Create(c->kind, a2, (unsigned short)a4, c);
     return c->id;
   }
@@ -3233,7 +3233,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->title = (char)a7;
     w = gm_TitleGroup((unsigned char)a6);
     r = util_Random(8);
-    if (c->kind != 3) {
+    if (c->kind != AICHAR_CITIZEN) {
       if (w == 0xb || w == 0xc)
         c->b217 = r >= 4 ? 0x56 : 0x4e;
       else if (r < 3)
@@ -3324,7 +3324,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   }
   memset(&c->flags1b4, 0, 0x10);
   ai_ResetJob(c);
-  if (c->kind == 3 || c->kind == 4 || c->kind == 2 || c->kind == 0x13)
+  if (c->kind == AICHAR_CITIZEN || c->kind == AICHAR_FOUNDER || c->kind == AICHAR_MASTER || c->kind == AICHAR_NEW_APPLICANT)
     c->skills[2 + util_Random(3)] += 0x2a;
   sprintf(buf, "----->PlayerID= %i PlayerName= %s", ai_NextObjectId, c->first);
   return (unsigned short)idx;
@@ -3634,7 +3634,7 @@ int gm_OwnerWorth(AIBLD *b, int flag) {
 
   v = 0;
   id = bld->owner;
-  if (id != 0xffff && ai_Chars[id].kind < 10)
+  if (id != 0xffff && ai_Chars[id].kind < AICHAR_FIRST_SPECIAL)
     v = gm_GetGoodsValue(&ai_Chars[id]);
   if (flag != 0 && (stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE)) != 0) {
     o = gm_Query(stall->list, 1, 5);
@@ -3871,7 +3871,7 @@ struct AICHAR *gm_FindCharacterByMaster(AIBLD *m) {
   for (i = 0; i < 0x300; i++) {
     if (ai_Chars[i].jobId != 0 && ai_Chars[i].bld == m &&
         (ai_Chars[i].kind == AICHAR_PLAYER || ai_Chars[i].kind == AICHAR_NETPLAYER ||
-         ai_Chars[i].kind == 1 || ai_Chars[i].kind == 2)) {
+         ai_Chars[i].kind == AICHAR_FOREMAN || ai_Chars[i].kind == AICHAR_MASTER)) {
       found = &ai_Chars[i];
       break;
     }
@@ -4166,7 +4166,7 @@ int gm_DonationRank(int c, int d) {
     s = ai_Chars[c].donated + d;
     for (i = 0; i < 0x300; i++) {
       if (s <= ai_Chars[i].donated && ai_Chars[i].id != 0xffff &&
-          ai_Chars[i].kind < 10 && i != c)
+          ai_Chars[i].kind < AICHAR_FIRST_SPECIAL && i != c)
         r++;
     }
     return r;
@@ -4184,12 +4184,12 @@ void gm_DonationTop5(unsigned *ids, int *sc) {
     sc[i] = 0;
   }
   for (i = 0; i < 0x300; i++) {
-    if (ai_Chars[i].netId != 0xffffffff && ai_Chars[i].kind < 10 &&
+    if (ai_Chars[i].netId != 0xffffffff && ai_Chars[i].kind < AICHAR_FIRST_SPECIAL &&
         ai_Chars[i].donated > sc[4]) {
       sc[4] = ai_Chars[i].donated;
       ids[4] = ai_Chars[i].id;
       for (j = 3; j > -1; j--) {
-        if (ai_Chars[i].donated <= sc[j] || ai_Chars[i].kind >= 10)
+        if (ai_Chars[i].donated <= sc[j] || ai_Chars[i].kind >= AICHAR_FIRST_SPECIAL)
           break;
         sc[j + 1] = sc[j];
         ids[j + 1] = ids[j];

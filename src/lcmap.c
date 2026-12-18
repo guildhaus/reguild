@@ -751,7 +751,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
     for (i = 0; i < m->nMarks; i++) {
       if (d2_PointerObj != -1 && d2_PointerObj == m->marks[i].ctrl &&
           m->marks[i].bld->owner != 0xffff &&
-          ai_Chars[m->marks[i].bld->owner].kind < 10)
+          ai_Chars[m->marks[i].bld->owner].kind < AICHAR_FIRST_SPECIAL)
         ai_CharInfoWindow(&ai_Chars[m->marks[i].bld->owner]);
     }
   }

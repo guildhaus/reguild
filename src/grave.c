@@ -1182,12 +1182,12 @@ unsigned gv_RaiseDead(GVRAISE *m) {
           break;
       if (slot == 0x300) {
         for (slot = 0; slot < 0x300; slot++)
-          if (ai_Chars[slot].kind == 0x0f)
+          if (ai_Chars[slot].kind == AICHAR_DEAD)
             break;
         if (slot == 0x300)
           return 0xffff;
       }
-      if (ai_Chars[slot].kind == 0x0f)
+      if (ai_Chars[slot].kind == AICHAR_DEAD)
         ai_CharCount--;
       c = &ai_Chars[slot];
       memset(c, 0, sizeof(AICHAR));

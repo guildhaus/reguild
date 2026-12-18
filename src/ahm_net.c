@@ -83,12 +83,12 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
       break;
   if (n == 0x300) {
     for (n = 0; n < 0x300; n++)
-      if (ai_Chars[n].kind == 0x0f)
+      if (ai_Chars[n].kind == AICHAR_DEAD)
         break;
     if (n == 0x300)
       return 0xffff;
   }
-  if (ai_Chars[n].kind == 0x0f)
+  if (ai_Chars[n].kind == AICHAR_DEAD)
     ai_CharCount--;
   c = &ai_Chars[n];
   memset(c, 0, sizeof(AICHAR));
@@ -108,7 +108,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   c->id = (unsigned short)n;
 #endif
   c->netId = ai_NextObjectId;
-  c->kind = 0;
+  c->kind = AICHAR_WORKER;
   c->v1f0 = 0;
   c->partner = -1;
   c->b215 = 0;

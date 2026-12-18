@@ -1369,7 +1369,7 @@ int amt_InitApplicant(AICHAR *c, int k) {
   unsigned short x;
 
   three = 3;
-  if (c->kind != 0x13)
+  if (c->kind != AICHAR_NEW_APPLICANT)
     return 0;
   if (amt_GetCreateRanges(k, &r) == 0)
     return 0;

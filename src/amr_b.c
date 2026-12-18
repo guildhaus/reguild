@@ -143,7 +143,7 @@ void ai_RollCharFlags(void) {
   f = 1;
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
-    if (c->kind == 3) {
+    if (c->kind == AICHAR_CITIZEN) {
       f |= util_Random(2) ? 2 : 0;
       f |= util_Random(3) ? 4 : 0;
       f |= util_Random(3) ? 8 : 0;
@@ -236,7 +236,7 @@ int ai_DecideTrainSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   ids[4] = 0x19;
   if (b)
     return 0;
-  if (p->bld2 == 0 && p->kind != 3) {
+  if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
     AIARG s1, s2;
 
     s1.kind = 0;
@@ -318,7 +318,7 @@ int ai_DecideTrainSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   k = util_Random(5);
   while (!valid[k])
     k = (k + 1) % 5;
-  if (p->kind == 3) {
+  if (p->kind == AICHAR_CITIZEN) {
     if (k == 4) {
       if (!(p->flags1e8 & 4))
         return 0;
@@ -407,7 +407,7 @@ int ai_DecideTrainJobSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     return r;
   }
   jt = gm_GetJobTalents(p->jobId);
-  if (p->bld2 == 0 && p->kind != 3) {
+  if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
     AIARG s1, s2;
 
     s1.kind = 0;
@@ -494,7 +494,7 @@ int ai_DecideTrainJobSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
       k = kb;
   } else if (!valid[ka])
     k = kb;
-  if (p->kind == 3) {
+  if (p->kind == AICHAR_CITIZEN) {
     if (k == 4) {
       if (!(p->flags1e8 & 4))
         return 0;
@@ -632,7 +632,7 @@ int ai_DecideBribe(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
 
   if (b)
     return 0;
-  if (p->bld2 == 0 && p->kind != 3) {
+  if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
     AIARG s1, s2;
 
     s1.kind = 0;
@@ -651,7 +651,7 @@ int ai_DecideBribe(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   }
   if ((p->flags1e8 & 0x400) && util_Random(8))
     return 0;
-  if (p->kind == 3) {
+  if (p->kind == AICHAR_CITIZEN) {
     if (!(p->flags1e8 & 2))
       return 0;
   } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
@@ -983,7 +983,7 @@ int ai_DecideBuyRoom(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   AICHAR *c;
   int v, n;
 
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (b != 1)
     return 0;
@@ -1115,7 +1115,7 @@ int ai_DecideBuyBuilding(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   unsigned int lo, hi;
   int i, n, lim, r;
 
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   memset(&buf, 0, sizeof(buf));
   buf.kind = 1;
@@ -1274,7 +1274,7 @@ int ai_DecideBuildResidence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   levels[1] = gb_VILLA;
   levels[2] = gb_BUERGERHAUS;
   levels[3] = gb_HAUS;
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (f == 0) {
     if (o1->kind != 0)
@@ -1463,7 +1463,7 @@ int ai_DecideUpgradeResidence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   int item, cart;
   int r;
 
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (f == 0 && o1->kind != 0)
     return 0;
@@ -1504,7 +1504,7 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   cnt = 0;
   maxn = (p->kind == AICHAR_COMPUTER) + 2;
   sel = 0;
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (a != 0)
     return 0;
@@ -1701,7 +1701,7 @@ int ai_DecideUpgradeBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
 
   if (a != 0)
     return 0;
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (b == 0) {
     if (o1->kind != 0)
@@ -1786,7 +1786,7 @@ int ai_DecideSabotage(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
 
   m = gm_CharCurrency(p, ai_OwnPlayer);
   if (!b) {
-    if (p->bld2 == 0 && p->kind != 3) {
+    if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       s1.kind = 0;
       s1.ref = 0;
       s1.arg = 0;
@@ -1800,7 +1800,7 @@ int ai_DecideSabotage(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
       }
       return r;
     }
-    if (p->kind == 3) {
+    if (p->kind == AICHAR_CITIZEN) {
       if (!(p->flags1e8 & 2))
         return 0;
     } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
@@ -1939,7 +1939,7 @@ int ai_DecideBeatUp(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     if (ord_DispatchOrder(0x1b, p, &buf) & 2)
       v /= 2;
     if (!(m * 0.22f < v)) {
-      if (p->bld2 == 0 && p->kind != 3) {
+      if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
         s1.kind = 5;
         s1.ref = 4;
         s1.arg = 1;
@@ -1953,7 +1953,7 @@ int ai_DecideBeatUp(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
         }
         return r;
       }
-      if (p->kind == 3) {
+      if (p->kind == AICHAR_CITIZEN) {
         if (!(p->flags1e8 & 2))
           return 0;
       } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_HINTERZIMMER)) {
@@ -3501,7 +3501,7 @@ int ai_DecideThreaten(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   int r;
 
   if (f == 0) {
-    if (p->bld2 == 0 && p->kind != 3) {
+    if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       s1.arg = 1;
       s1.kind = 5;
       s1.ref = 4;
@@ -3515,7 +3515,7 @@ int ai_DecideThreaten(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       }
       return r;
     }
-    if (p->kind == 3) {
+    if (p->kind == AICHAR_CITIZEN) {
       if (!(p->flags1e8 & 4))
         return 0;
     } else if (!gm_Query(p->bld2->objList, 2, 6, 0, ob_BIBLIOTHEK)) {
@@ -3594,7 +3594,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   int r;
 
   if (f == 0 && (!(p->flags1e8 & 0x100) || util_Random(4) == 0)) {
-    if (p->bld2 == 0 && p->kind != 3) {
+    if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       /* no house: get one first */
       s1.arg = 1;
       s1.kind = 5;
@@ -3609,7 +3609,7 @@ int ai_DecidePamphlets(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       }
       return r;
     } else {
-      if (p->kind == 3) {
+      if (p->kind == AICHAR_CITIZEN) {
         /* kind 3 only with flag 4 */
         if (!(p->flags1e8 & 4))
           return 0;
@@ -3658,7 +3658,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   int r;
 
   if (f == 0 && (!(p->flags1e8 & 0x200) || util_Random(8) == 0)) {
-    if (p->bld2 == 0 && p->kind != 3) {
+    if (p->bld2 == 0 && p->kind != AICHAR_CITIZEN) {
       /* no house: get one first */
       s1.arg = 1;
       s1.kind = 5;
@@ -3673,7 +3673,7 @@ int ai_DecideDenounce(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       }
       return r;
     } else {
-      if (p->kind == 3) {
+      if (p->kind == AICHAR_CITIZEN) {
         /* kind 3 only with flag 4 */
         if (!(p->flags1e8 & 4))
           return 0;
@@ -4535,7 +4535,7 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   float m;
 
   lim[0] = ai_RandomStrides[util_Random(0x10)];
-  if (p->kind == 3)
+  if (p->kind == AICHAR_CITIZEN)
     return 0;
   if (a != 0x33 && a != 0x13 && a != 0x10 && a != 0x11)
     return 0;
