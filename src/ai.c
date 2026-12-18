@@ -2373,7 +2373,7 @@ void ai_CalcMeisterBank(AICHAR *ch) {
   AIBLD *b;
   int i, n, v, d, m, sum;
 
-  if (ch->flags1c8 & 8)
+  if (ch->flags1c8 & AI_CHF_MASTER_DONE)
     return;
   if (!gv_GetTableRecord(0xe, &rate))
     return;
@@ -2442,7 +2442,7 @@ void ai_CalcMeisterBank(AICHAR *ch) {
     cm_SendMoveGoods(b->id, ai_Chars[b->owner].netId, ai_OwnPlayer,
                      (int)((m - sum) * 0.8));
   }
-  ch->flags1c8 |= 8;
+  ch->flags1c8 |= AI_CHF_MASTER_DONE;
 }
 /* 0x483a60, the step of a long-distance trader (Fernhaendler) master, building kind 9 (ai_RunMasterEvaluation): in
    every third hour it buys slots / capacity, collects the building's carts (objects of kind 0x1d) no trade event 0xb
@@ -4134,7 +4134,7 @@ void ai_UpdateStaff(AICHAR *ch) {
         oc = &ai_Chars[ch->bld->owner];
         v = (int)gm_JobCost(oc, t, -1, 1);
         if (n != 0) {
-          if (ch->flags1c8 & 8)
+          if (ch->flags1c8 & AI_CHF_MASTER_DONE)
             return;
           if (ch->budget < v)
             return;
@@ -4187,7 +4187,7 @@ void ai_OfferGrave(AICHAR *ch) {
         }
         if (n < ai_BTypesPtr[bld->type].k231 + ai_BTypesPtr[bld->type].k232) {
           if (n == 0 ||
-              (!(ch->flags1c8 & 8) && util_Random(0x48) >= (0x12 - n) * 2))
+              (!(ch->flags1c8 & AI_CHF_MASTER_DONE) && util_Random(0x48) >= (0x12 - n) * 2))
             gv_SendGrave(ch->bld);
         }
       }
@@ -4212,7 +4212,7 @@ void ai_BuyUpgrade(AICHAR *ch) {
 
   ret = 0;
   first = 0xfd;
-  if (ch->flags1c8 & 8)
+  if (ch->flags1c8 & AI_CHF_MASTER_DONE)
     return;
   if (ai_Time_rec.hour != 7 && ai_Time_rec.hour != 0xc && ai_Time_rec.hour != 0x12) {
     ch->flags1b4 &= ~0x400;
@@ -4309,7 +4309,7 @@ void ai_BuyUpgrade(AICHAR *ch) {
       ch->budget -= cost;
     }
   }
-  ch->flags1c8 |= 8;
+  ch->flags1c8 |= AI_CHF_MASTER_DONE;
 }
 /* 0x4884b0, buys more slots of the building */
 
@@ -4322,7 +4322,7 @@ void ai_BuySlots(AIOBJ *b, AICHAR *ch, int n) {
   int a, d, ma, mb, x, y;
   int cnt, r;
 
-  if (b && !(c->flags1c8 & 8) && (int)util_Random(100) >= n) {
+  if (b && !(c->flags1c8 & AI_CHF_MASTER_DONE) && (int)util_Random(100) >= n) {
     a = b->lvl1c;
     d = b->lvl1d;
     for (job = he_FindEvent(2, 0, HE_LAGERSLOTS_BAUEN, 3, c->bld->id); job;
@@ -4369,7 +4369,7 @@ void ai_BuySlots(AIOBJ *b, AICHAR *ch, int n) {
                              c->bld->id, -1, 0, 0);
       c->budget += cnt * -8000;
       cm_EndGroup("AI-Slots");
-      c->flags1c8 |= 8;
+      c->flags1c8 |= AI_CHF_MASTER_DONE;
     }
   }
 }
@@ -4379,7 +4379,7 @@ void ai_BuyCapacity(AIOBJ *b, AICHAR *ch, int n) {
   AICHAR *c = ch;
   AIMSG msg;
 
-  if (b && !(c->flags1c8 & 8)) {
+  if (b && !(c->flags1c8 & AI_CHF_MASTER_DONE)) {
     if ((int)util_Random(100) >= n) {
       if (!he_FindEvent(2, 0, HE_LAGER_ERWEITERN, 3, c->bld->id) && b->count < 3 &&
           c->budget >= 0x9600) {
@@ -4398,7 +4398,7 @@ void ai_BuyCapacity(AIOBJ *b, AICHAR *ch, int n) {
                          0x3200);
         c->budget += -0x3200;
         cm_EndGroup("AI-kapazit\344t");
-        c->flags1c8 |= 8;
+        c->flags1c8 |= AI_CHF_MASTER_DONE;
       }
     }
   }
@@ -4678,17 +4678,17 @@ int ai_CheckFreeThieves(AICHAR *ch) {
   AICHAR *c = ch;
   int i, found;
 
-  if (c->flags1c8 & 4)
+  if (c->flags1c8 & AI_CHF_STAFF_CHECKED)
     return 0;
   found = 0;
-  c->flags1c8 |= 4;
+  c->flags1c8 |= AI_CHF_STAFF_CHECKED;
   i = 0;
   while (1) {
     if (i >= 768)
       break;
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == c->bld &&
         ai_Chars[i].title && ai_Chars[i].job == 0 &&
-        !(ai_Chars[i].flags1c8 & 4) &&
+        !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED) &&
         ((float)ai_Chars[i].sk83 < 168.0f || (float)ai_Chars[i].sk82 < 168.0f))
       found = 1;
     i++;
@@ -4706,7 +4706,7 @@ int ai_CheckFreeThieves(AICHAR *ch) {
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == c->bld &&
         ai_Chars[i].title && ai_Chars[i].job == 0 &&
-        !(ai_Chars[i].flags1c8 & 4))
+        !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED))
       ai_Chars[i].flags1b4 |= 0x10;
   }
   return 1;
@@ -4721,10 +4721,10 @@ int ai_CheckFreeStaff(AICHAR *ch) {
   AICHAR *c = ch;
   int i, found;
 
-  if (c->flags1c8 & 4)
+  if (c->flags1c8 & AI_CHF_STAFF_CHECKED)
     return 0;
   found = 0;
-  c->flags1c8 |= 4;
+  c->flags1c8 |= AI_CHF_STAFF_CHECKED;
   i = 0;
   while (1) {
     if (i >= 768)
@@ -4733,7 +4733,7 @@ int ai_CheckFreeStaff(AICHAR *ch) {
         ai_Chars[i].title &&
         (ai_Chars[i].job == 0 || ai_Chars[i].job->kind == HE_PRODUKTION ||
          ai_Chars[i].job->kind == HE_MEISTER_PRODUKTION) &&
-        !(ai_Chars[i].flags1c8 & 4) &&
+        !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED) &&
         ((float)ai_Chars[i].sk81 < 168.0f || (float)ai_Chars[i].sk82 < 168.0f ||
          (float)ai_Chars[i].sk84 < 168.0f))
       found = 1;
@@ -4756,7 +4756,7 @@ int ai_CheckFreeStaff(AICHAR *ch) {
         ai_Chars[i].title &&
         (ai_Chars[i].job == 0 || ai_Chars[i].job->kind == HE_PRODUKTION ||
          ai_Chars[i].job->kind == HE_MEISTER_PRODUKTION) &&
-        !(ai_Chars[i].flags1c8 & 4))
+        !(ai_Chars[i].flags1c8 & AI_CHF_STAFF_CHECKED))
       ai_Chars[i].flags1b4 |= 0x10;
   }
   return 1;
@@ -4817,7 +4817,7 @@ void ai_SendFreeThieves(AICHAR *ch) {
               cm_SendLongMessage(&msg);
               n--;
             }
-            ai_Chars[i].flags1c8 |= 4;
+            ai_Chars[i].flags1c8 |= AI_CHF_STAFF_CHECKED;
           }
         }
       }
@@ -4885,7 +4885,7 @@ void ai_SendFreeSpies(AICHAR *ch) {
               }
               n--;
             }
-            ai_Chars[i].flags1c8 |= 4;
+            ai_Chars[i].flags1c8 |= AI_CHF_STAFF_CHECKED;
           }
         }
       }
@@ -5062,7 +5062,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
         return;
       }
       if (!n136) {
-        if (ch->flags1c8 & 8)
+        if (ch->flags1c8 & AI_CHF_MASTER_DONE)
           return;
         if (n >= bt->cap247)
           return;
@@ -5078,10 +5078,10 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
                 "ai_MeisterCollectTrans(): Um %li:%li Uhr zus\xe4tzlichen "
                 "Transporter f\xfcr %s gekauft",
                 ai_Time_rec.hour, ai_Time_rec.min, ch->bld->name);
-        ch->flags1c8 |= 8;
+        ch->flags1c8 |= AI_CHF_MASTER_DONE;
         return;
       } else {
-        if (ch->flags1c8 & 8)
+        if (ch->flags1c8 & AI_CHF_MASTER_DONE)
           return;
         if (n >= bt->cap247)
           return;
@@ -5098,7 +5098,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
                 "ai_MeisterCollectTrans(): Um %li:%li Uhr zus\xe4tzlichen "
                 "Transporter f\xfcr %s gekauft",
                 ai_Time_rec.hour, ai_Time_rec.min, ch->bld->name);
-        ch->flags1c8 |= 8;
+        ch->flags1c8 |= AI_CHF_MASTER_DONE;
         return;
       }
     } else {
@@ -5118,7 +5118,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
            ai_Chars[ch->bld->owner].kind == AICHAR_NETPLAYER) &&
           !(ch->flags1b4 & 4))
         return;
-      if (ch->flags1c8 & 8)
+      if (ch->flags1c8 & AI_CHF_MASTER_DONE)
         return;
       if (n >= bt->cap247)
         return;
@@ -5134,7 +5134,7 @@ void ai_MeisterCollectTrans(AICHAR *ch) {
               "ai_MeisterCollectTrans(): Um %li:%li Uhr zus\xe4tzlichen "
               "Transporter f\xfcr %s gekauft",
               ai_Time_rec.hour, ai_Time_rec.min, ch->bld->name);
-      ch->flags1c8 |= 8;
+      ch->flags1c8 |= AI_CHF_MASTER_DONE;
     }
   } else {
     ch->flags1b4 &= ~0x80;

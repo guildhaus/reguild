@@ -1072,7 +1072,7 @@ int amt_MayorBonusStep(AICHAR *c) {
   AICHAR *v = c;
 
   if (v->secondOffice >= 0x1e && v->secondOffice <= 0x21) {
-    if ((v->flags1c8 & 0x4000000) != 0)
+    if ((v->flags1c8 & AI_CHF_MAYOR_PRICE) != 0)
       return -1;
     return (((v->money >= 3) - 1) & -3) + 1;
   }
@@ -1109,7 +1109,7 @@ int amt_CanUseMayorPower2(AICHAR *c) {
     }
     it = gm_BuildQuery(1, 5, v);
     if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypesPtr[it->type].level >= 2) {
-      if ((cv->flags1c8 & 0x8000000) != 0)
+      if ((cv->flags1c8 & AI_CHF_MAYOR_SHARE) != 0)
         return -1;
       return (((cv->money >= 5) - 1) & -3) + 1;
     }
@@ -1144,7 +1144,7 @@ int amt_CanUseMayorPower3(AICHAR *c) {
     }
     it = gm_BuildQuery(1, 5, v);
     if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypesPtr[it->type].level >= 3) {
-      if ((cv->flags1c8 & 0x10000000) != 0)
+      if ((cv->flags1c8 & AI_CHF_MAYOR_POWER) != 0)
         return -1;
       return (((cv->money >= 8) - 1) & -3) + 1;
     }

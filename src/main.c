@@ -3816,7 +3816,7 @@ void main_EndRound(void) {
   } while (k < 0x300);
   for (k = 0; k < 0x300; k++) {
     if (ai_Chars[k].id != 0xffff) {
-      ai_Chars[k].flags1c8 &= 0xffffe7ff;
+      ai_Chars[k].flags1c8 &= ~(AI_CHF_SENT_HOME | AI_CHF_SENT_TO_WORK);
       if (ai_IsLocalJob(&ai_Chars[k]) != 0)
         ai_Chars[k].budget = ai_Chars[k].bld->budget;
     }

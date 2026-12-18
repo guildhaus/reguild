@@ -5263,7 +5263,7 @@ void ai_BardWindow(void) {
   wait = he_FindEvent(3, 0, HE_MESSAGEBOX, 3, ev->id, 2, ai_PlayerId);
   if (wait != 0)
     wait->stage = -1;
-  if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20000) != 0) {
+  if ((ai_Chars[ai_PlayerId].flags1c8 & AI_CHF_BARD_SONG) != 0) {
     io_PrintText(TXT_GEDICHT_EVENT_UNMOEGLICH_SCHON_GEHOERT);
     do {
       if (dm_L.rup != 0)

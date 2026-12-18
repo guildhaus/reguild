@@ -992,7 +992,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   int ret;
 
   if (me->kind != AICHAR_PLAYER) {
-    if ((me->flags1c8 & 0x100) != 0)
+    if ((me->flags1c8 & AI_CHF_BLACKMAILER) != 0)
       return 0x20;
     if (me->money < 4)
       return 0x20;
@@ -1006,7 +1006,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   }
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
-  if ((me->flags1c8 & 0x100) != 0) {
+  if ((me->flags1c8 & AI_CHF_BLACKMAILER) != 0) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
@@ -1059,7 +1059,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   int ret;
 
   if (me->kind != AICHAR_PLAYER) {
-    if ((me->flags1c8 & 0x100) != 0)
+    if ((me->flags1c8 & AI_CHF_BLACKMAILER) != 0)
       return 0x20;
     if (me->money < 4)
       return 0x20;
@@ -1073,7 +1073,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   }
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
-  if ((me->flags1c8 & 0x100) != 0) {
+  if ((me->flags1c8 & AI_CHF_BLACKMAILER) != 0) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
@@ -1235,7 +1235,7 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
             msg.study.level = offers[i].level;
             msg.study.child = offers[i].price;
             cm_SendLongMessage(&msg);
-            cm_SendSetField(child->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000, 0);
+            cm_SendSetField(child->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_STUDY_OFFERED, 0);
             ret = 1;
             sv_PopRequest = 1;
             break;

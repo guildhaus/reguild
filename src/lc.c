@@ -338,7 +338,7 @@ int ai_ProductionWindow(AIBLD *bld) {
               break;
             job = ai_Chars[sv_MemberLines_list[i].chr].job;
             if (job != 0 && job->kind == HE_PRODUKTION && job->from == bld->id &&
-                (ai_Chars[sv_MemberLines_list[i].chr].flags1c8 & 0x800) == 0 &&
+                (ai_Chars[sv_MemberLines_list[i].chr].flags1c8 & AI_CHF_SENT_HOME) == 0 &&
                 job->u.w.lo == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }

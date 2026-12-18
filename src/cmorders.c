@@ -292,7 +292,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
               if (st == 0) {
                 item = cm_CharWeaponItem(x);
                 if (item != 0 && item->usesLeft > 0) {
-                  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x20000000, 0);
+                  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_FOUGHT, 0);
                   e->orderSlot = cm_OrderAttack(other, x, c, 0, 0);
                 }
               }
@@ -329,7 +329,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       strike:
         if (c->scene->actions == 0) {
           if (k->kind == 2 && p->kill != 0) {
-            cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x20000000, 0);
+            cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_FOUGHT, 0);
             cm_SendFightCommand(c, 2, p);
             m.charId = c->netId;
             m.state = 0;
@@ -341,7 +341,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
               p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
             p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
           } else {
-            cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x20000000, 0);
+            cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_FOUGHT, 0);
             p->orderSlot = cm_SendFightCommand(c, 2, p);
           }
         }

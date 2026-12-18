@@ -2898,10 +2898,10 @@ int cm_CheckWedding(G28REC *m) {
       if (AICHAR_IS_HUMAN(a->kind))
         return 1;
     }
-    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
+    cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_COURTING);
   }
   if (b != 0)
-    cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
+    cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_COURTING);
   return 0;
 }
 typedef struct
@@ -2981,8 +2981,8 @@ int cm_RunWedding(G28REC *m) {
     ai_CountMissionEvent(b, 0x28);
   cm_DialogFrameFlags = 0x702c6;
   d2_CutsceneActive = 1;
-  cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
-  cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x40000);
+  cm_SendSetField(a->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_COURTING);
+  cm_SendSetField(b->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_COURTING);
   ha = gm_CharNameRecord(a->id);
   hb = gm_CharNameRecord(b->id);
   if (a->sex == 0)

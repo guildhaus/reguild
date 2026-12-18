@@ -2059,7 +2059,7 @@ int ai_DecideCitizenship(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   } else if (o1->kind != 0xd || o1->ref != 2)
     return 0;
   {
-    if (p->level < 2 && (p->flags1c8 & 0x4000)) {
+    if (p->level < 2 && (p->flags1c8 & AI_CHF_CITIZENSHIP_DUE)) {
       m = gm_CharCurrency(p, ai_OwnPlayer);
       if (m >= 0 && !(m * 0.44f < 16000.0f)) {
         o1->kind = 0xd;
@@ -2094,7 +2094,7 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
   cm_BeginFieldBlock(p, p->netId);
   cm_AddFieldDelta(1, 1, AI_FIELD(AICHAR, level), &rank);
   cm_SendFieldDeltas();
-  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x4000);
+  cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_CITIZENSHIP_DUE);
   t = ai_Time_rec;
   gm_AddTime(&t, util_Random(4) + 1, util_Random(8) * 7, 0);
   if (p->kind == AICHAR_COMPUTER) {
@@ -5689,7 +5689,7 @@ int ai_DecideStudy(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   best = 0;
   for (m = 0; m < 5; m++) {
     c = gm_FindChar(p->relatives[m + 3]);
-    if (c != 0 && c->health > 0 && c->jobId != 0 && !(c->flags1c8 & 0x10000) &&
+    if (c != 0 && c->health > 0 && c->jobId != 0 && !(c->flags1c8 & AI_CHF_STUDY_OFFERED) &&
         (best == 0 || c->age > best->age))
       best = c;
   }
@@ -5746,7 +5746,7 @@ int ai_ExecuteStudy(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.study.level = (unsigned char)s2->arg2;
   m.study.child = s1->arg2;
   cm_SendLongMessage(&m);
-  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x10000, 0);
+  cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_STUDY_OFFERED, 0);
   return 0x3b;
 }
 /* 0x4a16f0, registers the actions 0x01..0x3b (eval / decide / execute callbacks of this run and of am.c) */

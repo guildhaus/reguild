@@ -436,7 +436,7 @@ int ai_DecideOfficeAcquaintance(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
   int n, i, j;
   AICHAR *o;
 
-  if (p->money >= 2 && (p->flags1c8 & 0x100) == 0) {
+  if (p->money >= 2 && (p->flags1c8 & AI_CHF_BLACKMAILER) == 0) {
     n = gv_RankCulprits(ids, cnt, p->id);
     if (n > 0) {
       i = 0;
@@ -444,7 +444,7 @@ int ai_DecideOfficeAcquaintance(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
       do {
         if (cnt[i] >= 4) {
           o = gm_FindChar(ids[i]);
-          if (o != 0 && (o->flags1c8 & 0x200) == 0) {
+          if (o != 0 && (o->flags1c8 & AI_CHF_BLACKMAILED) == 0) {
             if (amt_GetKind(o->officeKind, &kind) != 0 && kind.level >= 4) {
               m->kind = 7;
               m->ref = o->netId;
@@ -485,11 +485,11 @@ int ai_DecideUnflaggedChar(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
   int flags;
   unsigned short id;
 
-  if (p->money >= 3 && (p->flags1c8 & 0x400) == 0) {
+  if (p->money >= 3 && (p->flags1c8 & AI_CHF_QUARREL) == 0) {
     flags = PARTNER_FLAGS_ANY;
     if (ai_PickPartnerChain(p, 1, &flags, 0, (float)util_Random(0x20) + 18.0f,
                             &id) != 0 &&
-        (ai_Chars[id].flags1c8 & 0x400) == 0 &&
+        (ai_Chars[id].flags1c8 & AI_CHF_QUARREL) == 0 &&
         util_RandomF() + gm_Mix(p, &ai_Chars[id], 3) >= 1.0f) {
       m->kind = 7;
       m->ref = ai_Chars[id].netId;
@@ -576,7 +576,7 @@ int ai_DecideColumn4Officer(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
   int id, n, i;
   unsigned int r;
 
-  if ((p->flags1c8 & 0x100) != 0)
+  if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 0x20;
   if (p->money < 4)
     return 0x20;
@@ -623,7 +623,7 @@ int ai_DecideColumn5Officer(int a, AICHAR *p, ORDMSG *ctx, AIARG *in,
   int id, n, i;
   unsigned int r;
 
-  if ((p->flags1c8 & 0x100) != 0)
+  if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 0x20;
   if (p->money < 4)
     return 0x20;
@@ -673,7 +673,7 @@ int ai_DecideLeisureAction(int a, AICHAR *p, int c, AIARG *in, AIARG *m) {
   memset(&ctx, 0, sizeof(ctx));
   n2 = 0;
   ctx.partner = 0;
-  if ((p->flags1c8 & 0x100) != 0) {
+  if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0) {
     for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
       if (j->partner1 == p->netId) {
         ctx.partner = gm_FindChar(j->partner2);
@@ -806,7 +806,7 @@ int ai_CheckLeisureAction(AICHAR *p, AIARG *in, AIARG *out) {
   if (in->kind == 0x10) {
     memset(&ctx, 0, sizeof(ctx));
     ctx.partner = 0;
-    if ((p->flags1c8 & 0x100) != 0 && in->arg == 4) {
+    if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0 && in->arg == 4) {
       for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
         if (j->partner1 == p->netId) {
           ctx.partner = gm_FindChar(j->partner2);
@@ -873,7 +873,7 @@ int ai_DecideVisitAction(int a, AICHAR *p, int c, AIARG *in, AIARG *m) {
   memset(&ctx, 0, sizeof(ctx));
   n2 = 0;
   ctx.partner = 0;
-  if ((p->flags1c8 & 0x100) != 0) {
+  if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0) {
     for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
       if (j->partner1 == p->netId) {
         ctx.partner = gm_FindChar(j->partner2);
@@ -971,7 +971,7 @@ int ai_CheckVisitAction(AICHAR *p, AIARG *in, AIARG *out) {
   if (in->kind == 0x10) {
     memset(&ctx, 0, sizeof(ctx));
     ctx.partner = 0;
-    if ((p->flags1c8 & 0x100) != 0 && in->arg == 4) {
+    if ((p->flags1c8 & AI_CHF_BLACKMAILER) != 0 && in->arg == 4) {
       for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
         if (j->partner1 == p->netId) {
           ctx.partner = gm_FindChar(j->partner2);

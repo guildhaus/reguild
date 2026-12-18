@@ -661,7 +661,7 @@ AICHAR *ai_FindSuccessor(AICHAR *p) {
   } else {
     q = gm_FindChar(p->relatives[0]);
     if (q != 0 && q->health > 0 && q->kind > 1 && q->kind < AICHAR_FIRST_SPECIAL &&
-        (q->flags1c8 & 0x40000) == 0)
+        (q->flags1c8 & AI_CHF_COURTING) == 0)
       return q;
     if (found != 0 && found->kind > 1 && found->kind < AICHAR_FIRST_SPECIAL)
       return found;

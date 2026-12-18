@@ -51,6 +51,37 @@ typedef struct
 /* a human player's kind (AICHAR_PLAYER or AICHAR_NETPLAYER, tested in that order) */
 #define AICHAR_IS_HUMAN(k) ((k) == AICHAR_PLAYER || (k) == AICHAR_NETPLAYER)
 
+/* AICHAR.flags1c8 bits; 1, 2, 0x10 and 0x20 are not named yet. main_BeginPlayerRound clears the round ones
+   (all but 0xe0874703) */
+#define AI_CHF_STAFF_CHECKED 4     /* a master looked for free thieves / staff this round (ai_CheckFreeThieves) */
+#define AI_CHF_MASTER_DONE 8       /* a master's once-a-round buy or step is done (ai_BuySlots, ai_CalcMeisterBank) */
+#define AI_CHF_MEDICUS 0x40        /* paid the medicus (ai_MedicusHandler, ord_MedicusOrder) */
+#define AI_CHF_EXPEL_USED 0x80     /* the office's worker expulsion used (ai_ExpelWorkerWindow) */
+#define AI_CHF_BLACKMAILER 0x100   /* runs a blackmail (he_AllocBlackmail, partner1) */
+#define AI_CHF_BLACKMAILED 0x200   /* is blackmailed (he_AllocBlackmail, partner2) */
+#define AI_CHF_QUARREL 0x400       /* in a quarrel: insulted / challenged to a duel (he_AllocInsult) */
+#define AI_CHF_SENT_HOME 0x800     /* sent home this evening (he_RunRoutine) */
+#define AI_CHF_SENT_TO_WORK 0x1000 /* sent to work this morning (he_RunRoutine; he_StepWalk holds one by clearing it) */
+#define AI_CHF_HIRED 0x2000        /* an applicant already taken (gm_FindApplicant) */
+#define AI_CHF_CITIZENSHIP_DUE 0x4000 /* the next rank needs the citizenship (gv_CheckRankUp, ai_DecideCitizenship) */
+#define AI_CHF_HEARING_USED 0x8000    /* the office's hearing used (ai_HearingWindow) */
+#define AI_CHF_STUDY_OFFERED 0x10000  /* a child with a study offered (ai_ExecuteStudy, ai_UniversityWindow) */
+#define AI_CHF_BARD_SONG 0x20000      /* heard the bard's song (hmt_ApplyRecord; he_RunBard clears it) */
+#define AI_CHF_COURTING 0x40000       /* in a courtship (he_RunCourtship; the wedding clears it) */
+#define AI_CHF_LAW1_USED 0x80000      /* the office's first law change used (ord_LawOrder) */
+#define AI_CHF_LAW2_USED 0x100000     /* the office's second law change used (ord_LawOrder2) */
+#define AI_CHF_DISMISS_USED 0x200000  /* the office's dismissal used (ai_DismissOfficeAsk) */
+#define AI_CHF_EMBEZZLE_USED 0x400000 /* the office's misappropriation used (ai_MisappropriationWindow) */
+#define AI_CHF_KEPT 0x800000          /* has a keeper (he_StartLover / he_RunLover); also set on starting anew */
+#define AI_CHF_BUILT 0x1000000        /* built a building (ai_ExecBuildBuilding; ai_DecideBuildBusiness) */
+#define AI_CHF_STAMMTISCH 0x2000000   /* made a regulars' table decision (ai_ExecuteStammtisch) */
+#define AI_CHF_MAYOR_PRICE 0x4000000  /* the mayor's price power used (amt_ExecutePriceMessage) */
+#define AI_CHF_MAYOR_SHARE 0x8000000  /* the mayor's share power used (amt_ExecuteShareMessage) */
+#define AI_CHF_MAYOR_POWER 0x10000000 /* the mayor's third power used (amt_ExecuteMayorPowerMessage) */
+#define AI_CHF_FOUGHT 0x20000000      /* fought (cm_Attack, cm_RunCutOrders; cm_FightWeaponLoss clears it) */
+#define AI_CHF_WALKING 0x40000000     /* on a walk through town (he_FillWalkSlot / he_StepWalkSlot) */
+#define AI_CHF_TITLE_TOLD 0x80000000  /* told that the title period is served (he_RunTitleDue) */
+
 typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned short id;    /* 0x000 */
   unsigned char kind;   /* 0x002, AICHAR_* */
@@ -243,7 +274,7 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   unsigned char
       b1c5; /* 0x1c5, a per-worker value am.c 0x49a390 averages over a building's workers (at least 6 with a random 0..3 added lets the AI use the good 0x161 there); the meaning is not known */
   char pad1c6[2];
-  unsigned int flags1c8; /* 0x1c8 */
+  unsigned int flags1c8; /* 0x1c8, AI_CHF_* */
   unsigned int flags1cc; /* 0x1cc */
   float
       loyalty; /* 0x1d0, 0 .. 1, starts at 0.25 .. 0.75; gm_ShiftLoyalty / gm_HandOutMoney move it

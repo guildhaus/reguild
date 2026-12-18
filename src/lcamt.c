@@ -1553,7 +1553,7 @@ unsigned int ai_FillQuarrelTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
 
   count = 0;
   if (max == 0) {
-    if ((me->flags1c8 & 0x400) != 0) {
+    if ((me->flags1c8 & AI_CHF_QUARREL) != 0) {
       for (ev = he_FindEvent(1, 0, HE_BELEIDIGUNG); ev != 0; ev = he_NextEvent()) {
         if (ev->partner1 == me->netId) {
           if (gm_FindChar(ev->partner2) != 0)
@@ -1576,7 +1576,7 @@ unsigned int ai_FillQuarrelTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
   }
   n = 0;
   c = 0;
-  if ((me->flags1c8 & 0x400) != 0) {
+  if ((me->flags1c8 & AI_CHF_QUARREL) != 0) {
     for (ev = he_FindEvent(1, 0, HE_BELEIDIGUNG); ev != 0; ev = he_NextEvent()) {
       if (ev->partner1 == me->netId) {
         c = gm_FindChar(ev->partner2);
@@ -3416,9 +3416,9 @@ int ai_PassesPartnerFilter(unsigned short me, unsigned short id, AMOUNTCFG *cfg,
       goto reject;
     if ((mask & 0x10000) && ai_Chars[id].bld2 == 0)
       goto reject;
-    if ((mask & 0x20000) && (ai_Chars[id].flags1c8 & 1 << 23))
+    if ((mask & 0x20000) && (ai_Chars[id].flags1c8 & AI_CHF_KEPT))
       goto reject;
-    if ((mask & 0x20) && (ai_Chars[id].flags1c8 & 0x40000000))
+    if ((mask & 0x20) && (ai_Chars[id].flags1c8 & AI_CHF_WALKING))
       goto reject;
     if ((mask & 0x80) && ai_Chars[id].v1f0 == 0)
       goto reject;
@@ -3893,8 +3893,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       draw = 0;
       row[2].id = ch->id;
       rel = gm_FindChar(ch->relatives[0]);
-      if (rel != 0 && (ch->flags1c8 & 0x40000) == 0 &&
-          (rel->flags1c8 & 0x40000) == 0) {
+      if (rel != 0 && (ch->flags1c8 & AI_CHF_COURTING) == 0 &&
+          (rel->flags1c8 & AI_CHF_COURTING) == 0) {
         partner = 1;
         row[3].id = rel->id;
       }
@@ -4486,7 +4486,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
           giftBtn =
               d2_GetWinObj(win, 4, io_PrintText((intptr_t)"%ia[%s]", text1));
         }
-      } else if ((chr->flags1c8 & 0x10000) == 0) {
+      } else if ((chr->flags1c8 & AI_CHF_STUDY_OFFERED) == 0) {
         if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20) == 0) {
           txt_Format(text2, TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK, chr->id);
           txt_Format(text1, TXT_CHILDREN_MENU + 1);
@@ -5514,7 +5514,7 @@ void ai_PrivilegesPanel(void) {
     if (next <= d3_Time || changed) {
       next = d3_Time + 500;
       old = partner;
-      if ((ai_Chars[ai_PlayerId].flags1c8 & 0x100) != 0 || partner != 0) {
+      if ((ai_Chars[ai_PlayerId].flags1c8 & AI_CHF_BLACKMAILER) != 0 || partner != 0) {
         for (job = he_FindEvent(1, 0, HE_ERPRESSUNG); job != 0; job = he_NextEvent()) {
           if (job->partner1 == ai_Chars[ai_PlayerId].netId)
             break;
@@ -5657,7 +5657,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
     heal = abs(ch->v024) / 2;
     price = (int)(gm_GetWorth(ch->id) * 0.02f);
     cm_SendMoneyDelta(ch->netId, -2);
-    cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40, 0);
+    cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_MEDICUS, 0);
     if ((short)util_Random(2) != 0) {
       cm_SendMoveGoods(-1, ch->netId, ai_OwnPlayer, price);
       gm_AddHealth(ch->id, heal);
@@ -5693,7 +5693,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
           yes = -1;
           no = -1;
           ret = 0x81;
-          slot = cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x40, 0);
+          slot = cm_SendSetField(ch->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_MEDICUS, 0);
           while (cm_GetSlotState(slot) == CM_SLOT_PENDING)
             sv_PumpNet();
           sv_MessageBox((intptr_t)text, 0);
@@ -5852,9 +5852,9 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
           while (h != -1 && cm_GetSlotState(h) == CM_SLOT_PENDING)
             sv_PumpNet();
           job = (AIJOB *)cm_GetSlotValue(h);
-          while ((me->flags1c8 & 0x100) == 0 && job->stage != -1)
+          while ((me->flags1c8 & AI_CHF_BLACKMAILER) == 0 && job->stage != -1)
             sv_PumpNet();
-          if ((me->flags1c8 & 0x100) != 0) {
+          if ((me->flags1c8 & AI_CHF_BLACKMAILER) != 0) {
             txt_Format(text, TXT_PA_ERPRESSUNG_MENU_GELUNGEN, victim->id, &due);
             sv_MessageBox((intptr_t)text, 0);
           }
@@ -5974,7 +5974,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
       for (i = 0; i < n; i++) {
         if (d2_PointerObj == rows[i].ctl[0]) {
           if (sv_CheckMoney(me, 2) != 0) {
-            if ((rows[i].rec->flags1c8 & 0x200) != 0) {
+            if ((rows[i].rec->flags1c8 & AI_CHF_BLACKMAILED) != 0) {
               txt_Format(warn, TXT_PA_ERPRESSUNG_EVENT_VERSUCH_UNMOEGLICH + 2,
                          rows[i].rec->id);
               sv_MessageBox((intptr_t)warn, 0);
@@ -6019,7 +6019,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
   unsigned short text2;
 
   ret = 0;
-  if ((ch->flags1c8 & 0x400) != 0) {
+  if ((ch->flags1c8 & AI_CHF_QUARREL) != 0) {
     txt_Format(text, TXT_PA_BELEIDIGUNG_TAETER_HAT_DUELL, ch->id);
     sv_MessageBox((intptr_t)text, 0);
     return 0;
@@ -6122,7 +6122,7 @@ int ai_BlackmailContact(AICHAR *me, ORDMSG *m) {
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
     txt_Format(text, TXT_PA_BELEIDIGUNG_INFOZEILE);
     pick = ai_AmountMenu(&cfg, text, 0, ai_BlackmailContactWindow);
-    if (pick != 0 && (pick->flags1c8 & 0x400) != 0)
+    if (pick != 0 && (pick->flags1c8 & AI_CHF_QUARREL) != 0)
       ret = 0x81;
   }
   return ret;
@@ -6402,7 +6402,7 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
       return 0x60;
     cm_BeginGroup("absetzen");
     amt_SendOfficeCandidates(ch, owner);
-    cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x200000, 0);
+    cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_DISMISS_USED, 0);
     cm_SendRelations(me->netId, ch->netId, -40, 1);
     cm_EndGroup("absetzen");
     return 0x10;
@@ -6434,7 +6434,7 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
         goto refused;
       cm_BeginGroup("absetzen");
       amt_SendOfficeCandidates(ch, owner);
-      flagSlot = cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x200000, 0);
+      flagSlot = cm_SendSetField(owner->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_DISMISS_USED, 0);
       cm_SendRelations(me->netId, ch->netId, -20, 1);
       slot = cm_EndGroup("absetzen");
       while (cm_GetSlotState(slot) == CM_SLOT_PENDING)

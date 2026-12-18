@@ -240,7 +240,7 @@ int ord_MedicusOrder(AICHAR *c, ORDMSG *m) {
   int k;
 
   k = m->kind;
-  if ((k == 3 || k == 1) && (c->flags1c8 & 0x40) == 0 &&
+  if ((k == 3 || k == 1) && (c->flags1c8 & AI_CHF_MEDICUS) == 0 &&
       (c->v024 < -20.0 || (c->ailments & 0xfffffff0) != 0)) {
     if (k == 3)
       return ai_MedicusHandler(c, m);
@@ -280,7 +280,7 @@ int ord_AccusationOrder(AICHAR *c, ORDMSG *m) {
 int ord_BlackmailBuildingOrder(AICHAR *c, ORDMSG *m) {
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1c8 & 0x100) != 0)
+  if ((c->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 1;
   if (m->kind == 3) {
     ai_BlackmailBuildingListener(c, m);
@@ -331,7 +331,7 @@ int ord_IntimidateOrder(AICHAR *c, ORDMSG *m) {
 
 int ord_BlackmailContactOrder(AICHAR *c, ORDMSG *m) {
   if ((m->kind == 3 || m->kind == 1) && c->level >= 3 &&
-      (c->flags1c8 & 0x400) == 0) {
+      (c->flags1c8 & AI_CHF_QUARREL) == 0) {
     if (m->kind == 3) {
       ai_BlackmailContact(c, m);
       return 2;
@@ -573,20 +573,20 @@ int ord_DismissOfficeOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_ABSETZUNG_BEANTRAGEN_LISTE);
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
-    if ((c->flags1c8 & 0x200000) != 0)
+    if ((c->flags1c8 & AI_CHF_DISMISS_USED) != 0)
       return 1;
     if (m->kind == 3)
       r = ai_DismissOfficeAsk(c, m);
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if (t->officeKind == 0)
       return 1;
-    if ((t->flags1c8 & 0x200000) != 0)
+    if ((t->flags1c8 & AI_CHF_DISMISS_USED) != 0)
       return 1;
     if (m->kind == 4) {
       r = ai_DismissOfficeAsk(c, m);
@@ -611,9 +611,9 @@ int ord_LawOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
-    if ((c->flags1c8 & 0x80000) != 0)
+    if ((c->flags1c8 & AI_CHF_LAW1_USED) != 0)
       return 1;
     m->law = rec.id;
     if (m->kind == 3) {
@@ -623,11 +623,11 @@ int ord_LawOrder(AICHAR *c, ORDMSG *m) {
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if (t->officeKind == 0)
       return 1;
-    if ((t->flags1c8 & 0x80000) != 0)
+    if ((t->flags1c8 & AI_CHF_LAW1_USED) != 0)
       return 1;
     if (gv_FindTableRecord(t, 1, &rec) == 0)
       return 1;
@@ -656,9 +656,9 @@ int ord_LawOrder2(AICHAR *c, ORDMSG *m) {
       return 1;
     if (c->kind == AICHAR_PLAYER)
       gv_TableRecordText(m->text, rec.id);
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
-    if ((c->flags1c8 & 0x100000) != 0)
+    if ((c->flags1c8 & AI_CHF_LAW2_USED) != 0)
       return 1;
     m->law = rec.id;
     if (m->kind == 3) {
@@ -668,11 +668,11 @@ int ord_LawOrder2(AICHAR *c, ORDMSG *m) {
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if (t->officeKind == 0)
       return 1;
-    if ((t->flags1c8 & 0x100000) != 0)
+    if ((t->flags1c8 & AI_CHF_LAW2_USED) != 0)
       return 1;
     if (gv_FindTableRecord(t, 2, &rec) == 0)
       return 1;
@@ -847,14 +847,14 @@ int ord_BewitchOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x16 && j != 0x19 && j != 0x12)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_BewitchOrder(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x16 && j != 0x19 && j != 0x12)
@@ -881,14 +881,14 @@ int ord_CounterEspionageOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x13 && j != 0x14 && j != 0x18 && j != 0x1a)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_CounterEspionage(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x13 && j != 0x14 && j != 0x18 && j != 0x1a)
@@ -978,7 +978,7 @@ int ord_MisappropriationOrder(AICHAR *c, ORDMSG *m) {
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_UNIQUE_UNTERSCHLAGUNG_LISTE);
     if (c->officeKind != 0xe)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if ((c->flags1c8 & ORD_FLAG_BLOCKED) != 0)
       return 1;
@@ -987,7 +987,7 @@ int ord_MisappropriationOrder(AICHAR *c, ORDMSG *m) {
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if (t->officeKind != 0xe)
       return 1;
@@ -1052,14 +1052,14 @@ int ord_SeatSwapOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0xf && j != 0x15 && j != 0x1b)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_SeatSwapWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0xf && j != 0x15 && j != 0x1b)
@@ -1087,14 +1087,14 @@ int ord_HatredOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x18)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_HatredWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x18)
@@ -1142,14 +1142,14 @@ int ord_HearingOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x17 && j != 0x13 && j != 0x14 && j != 0xd)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_HearingWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x17 && j != 0x13 && j != 0x14 && j != 0xd)
@@ -1177,14 +1177,14 @@ int ord_ExpelWorkerOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x16 && j != 0x19)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_ExpelWorkerWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x16 && j != 0x19)
@@ -1212,14 +1212,14 @@ int ord_ConvertOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x15 && j != 0x1a)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_ConvertWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x15 && j != 0x1a)
@@ -1246,14 +1246,14 @@ int ord_PeaceOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x1b)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_PeaceWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x1b)
@@ -1280,14 +1280,14 @@ int ord_PenanceOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x18)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_PenanceWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x18)
@@ -1315,14 +1315,14 @@ int ord_SpyTargetFlagOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x12 && j != 0x16)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_FaithAccusationWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x12 && j != 0x16)
@@ -1350,14 +1350,14 @@ int ord_MiracleOrder(AICHAR *c, ORDMSG *m) {
     j = c->officeKind;
     if (j != 0x1a)
       return 1;
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if (m->kind == 3)
       ai_MiracleWindow(c, m);
     return 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     j = t->officeKind;
     if (j != 0x1a)
@@ -1452,7 +1452,7 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_EINFLUSS_ERZEUGEN_LISTE);
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if ((c->flags1cc & 0x80000) != 0)
       return 1;
@@ -1461,7 +1461,7 @@ int ord_InterrogationOrder(AICHAR *c, ORDMSG *m) {
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if ((t->flags1cc & 0x800) == 0)
       return 1;
@@ -1488,7 +1488,7 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
       return 1;
     if (c->kind == AICHAR_PLAYER)
       txt_Format(m->text, (intptr_t)"%s", TXT_PA_AMTSRAUSWURF_LISTE);
-    if ((c->flags1c8 & 0x200) != 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
       return 9;
     if ((c->flags1cc & 0x40000) != 0)
       return 1;
@@ -1497,7 +1497,7 @@ int ord_DismissalOrder(AICHAR *c, ORDMSG *m) {
     return r | 2;
   }
   if (m->kind == 4 || m->kind == 2) {
-    if ((c->flags1c8 & 0x100) == 0 || (t = m->partner) == 0)
+    if ((c->flags1c8 & AI_CHF_BLACKMAILER) == 0 || (t = m->partner) == 0)
       return 1;
     if ((t->flags1cc & 0x800) == 0)
       return 1;
@@ -1559,15 +1559,15 @@ int ord_InterrogationOrder2(AICHAR *c, ORDMSG *m) {
   m->text[0] = 0;
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1c8 & 0x100) != 0)
+  if ((c->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 1;
   if ((c->flags1cc & 0x200) == 0)
     return 1;
   if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_STADTRAT_EINFLUSS_LISTE);
-  if ((c->flags1c8 & 0x200) != 0)
+  if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
     return 9;
-  if ((c->flags1c8 & 0x40000) != 0)
+  if ((c->flags1c8 & AI_CHF_COURTING) != 0)
     return 1;
   if (m->kind == 3)
     r = ai_InterrogationWindow1(c, m);
@@ -1603,15 +1603,15 @@ int ord_InterrogationOrder3(AICHAR *c, ORDMSG *m) {
   m->text[0] = 0;
   if (m->kind != 3 && m->kind != 1)
     return 1;
-  if ((c->flags1c8 & 0x100) != 0)
+  if ((c->flags1c8 & AI_CHF_BLACKMAILER) != 0)
     return 1;
   if ((c->flags1cc & 0x400) == 0)
     return 1;
   if (c->kind == AICHAR_PLAYER)
     txt_Format(m->text, (intptr_t)"%s", TXT_PA_KIRCHE_EINFLUSS_LISTE);
-  if ((c->flags1c8 & 0x200) != 0)
+  if ((c->flags1c8 & AI_CHF_BLACKMAILED) != 0)
     return 9;
-  if ((c->flags1c8 & 0x40000) != 0)
+  if ((c->flags1c8 & AI_CHF_COURTING) != 0)
     return 1;
   if (m->kind == 3)
     r = ai_InterrogationWindow2(c, m);

@@ -302,7 +302,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
 
   if (title != 0) {
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & 0x2000) == 0 &&
+      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & AI_CHF_HIRED) == 0 &&
           ai_Chars[i].kind <= 1 &&
           ((unsigned char)ai_Chars[i].title == title ||
            ai_Chars[i].title == 0) &&
@@ -317,7 +317,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
   } else if (job != 0) {
     sex = gm_SexForJob((unsigned char)job);
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & 0x2000) == 0 &&
+      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & AI_CHF_HIRED) == 0 &&
           ai_Chars[i].kind <= 1 && ai_Chars[i].jobId == job &&
           ai_Chars[i].bld == 0 && (sex == 2 || ai_Chars[i].sex == sex) &&
           (o->owner == 0xffff || gm_Opinion(o->owner, i) > -0x1e))
@@ -326,7 +326,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
   }
   return 0;
 found:
-  ai_Chars[i].flags1c8 |= 0x2000;
+  ai_Chars[i].flags1c8 |= AI_CHF_HIRED;
   return &ai_Chars[i];
 }
 

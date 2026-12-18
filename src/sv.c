@@ -2077,7 +2077,7 @@ void sv_UpdateMemberList(AIBLD *g) {
         ai_Chars[r->chr].selected = 0;
     }
     if (r->chr != 0xffff && ai_Chars[r->chr].scene->group == g->id &&
-        (ai_Chars[r->chr].flags1c8 & 0x800) == 0 &&
+        (ai_Chars[r->chr].flags1c8 & AI_CHF_SENT_HOME) == 0 &&
         ai_Chars[r->chr].jobKind != HE_KRAEUTER_SAMMELN)
       d2_SetObjEnabled(r->check, 1);
     else
@@ -4894,10 +4894,10 @@ void sv_RunLocationScripts(AIBLD *a) {
     } else if (kind->kind == gt_WIRTSHAUS && sv_PanelShown != 0 &&
                sv_PanelShown->type == ob_WIRTSHAUS_ARBEITSRAUM &&
                c->scene->scriptGroup == sv_PanelShown->objId &&
-               (c->flags1c8 & 0x1000) == 0) {
+               (c->flags1c8 & AI_CHF_SENT_TO_WORK) == 0) {
       strcpy(name, "besucher");
       ok = 1;
-    } else if (kind->kind == gt_PERSONALWOHNUNG && c->bld2 == a && (c->flags1c8 & 0x1000) == 0) {
+    } else if (kind->kind == gt_PERSONALWOHNUNG && c->bld2 == a && (c->flags1c8 & AI_CHF_SENT_TO_WORK) == 0) {
       strcpy(name, "bewohner");
       ok = 1;
     } else if (c->jobKind == 0 && c->bld == a && c->scene->scriptId == -1) {

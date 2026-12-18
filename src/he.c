@@ -993,7 +993,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
     break;
   case HE_BARDE:
     if (ev->stage == 2 && d3_CurrentScene == 0 &&
-        (ai_Chars[ai_PlayerId].flags1c8 & 0x20000) == 0) {
+        (ai_Chars[ai_PlayerId].flags1c8 & AI_CHF_BARD_SONG) == 0) {
       o = d3_FindObject(0, 0x40, 0, "ob_TRIBUENE");
       if (o != 0)
         he_CreateGfxInfo(ev, "he_ausrufezeichen", o);
@@ -2310,7 +2310,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     sv_MoveToGroup(0, 0, c->id, 0);
     if (c->scene->scriptId != -1)
       evt_Stop(evt_FindById(c->scene->scriptId));
-    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x800, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_SENT_HOME, 0);
     if (obj == -1)
       cm_SendChrGotoBuilding(c->netId, place, obj, 0, 1, "Unfall");
     else

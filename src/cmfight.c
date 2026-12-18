@@ -252,7 +252,7 @@ char cm_FightWeaponLoss(AICHAR *ch) {
   AICHAR *owner;
   AIWEAPON *w;
 
-  if (c != 0 && (c->flags1c8 & 0x20000000) != 0) {
+  if (c != 0 && (c->flags1c8 & AI_CHF_FOUGHT) != 0) {
     neg = c->b1c5;
     if (util_Random(10) < (unsigned char)neg) {
       v = -neg;
@@ -276,7 +276,7 @@ char cm_FightWeaponLoss(AICHAR *ch) {
     cm_BeginFieldBlock(c, c->netId);
     cm_AddFieldValues(1, 1, (char *)&c->b1c5 - cm_FieldObject, &v);
     cm_SendFieldDeltas();
-    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x20000000);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_FOUGHT);
   }
   return 0;
 }
@@ -4569,7 +4569,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
         }
       }
     }
-    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x20000000, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_FOUGHT, 0);
     return cm_SendFightCommand(c, 2, &s);
   }
   {

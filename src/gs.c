@@ -1348,7 +1348,7 @@ void gv_CheckRankUp(unsigned i) {
     item = gm_Query(bld->objList, 2, 6, 0, ob_RATHAUS_SEKRETARIAT);
     if (item == 0)
       return;
-    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x4000, 0);
+    cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_CITIZENSHIP_DUE, 0);
     if (AICHAR_IS_HUMAN(c->kind)) {
       txt_Format(text, TXT_VERLEIHUNG_TITEL_BUERGERRECHT_KAUFEN, c->id);
       he_MessageBoxQuickjump(c->netId, -1, text, 0, 0x5fd, bld->id, item->objId,

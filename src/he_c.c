@@ -4299,7 +4299,7 @@ void he_RunMasterExamPassed(AIJOB *e) {
         if (AICHAR_IS_HUMAN(o->kind) && o->netId != c->netId)
           he_ShowNews(o->netId, -1, text, 0, 0x5fe, 0);
       }
-      c->flags1c8 &= 0x7fffffff;
+      c->flags1c8 &= ~AI_CHF_TITLE_TOLD;
     }
     e->stage++;
     return;
@@ -5212,7 +5212,7 @@ void he_RunRoutine(AIJOB *ev) {
 
       c = &ai_Chars[i];
       if ((c->title != 0 || c->jobId != 0) && c->bld != 0 && c->scene != 0 &&
-          (c->flags1c8 & 0x1000) == 0 &&
+          (c->flags1c8 & AI_CHF_SENT_TO_WORK) == 0 &&
           he_FigureContact(c, &bld, &contact) != 0 && bld != c->scene->group) {
         if (gm_IsHomeType(c->bld) == 0 && c->bld->object != 0) {
           if (ai_Chars[c->bld->owner].kind != AICHAR_PLAYER &&
@@ -5232,7 +5232,7 @@ void he_RunRoutine(AIJOB *ev) {
               cm_SendCharHalt(c->netId);
               cm_SendChrGotoBuilding(c->netId, bld, contact, 0, 0,
                                      "Go to work");
-              c->flags1c8 |= 0x1000;
+              c->flags1c8 |= AI_CHF_SENT_TO_WORK;
               count++;
             }
           }
@@ -5240,7 +5240,7 @@ void he_RunRoutine(AIJOB *ev) {
           cm_SendCharHalt(c->netId);
           cm_RequestChrMoveToUniverse(c->netId, bld, contact, "dummy_EINGANG");
           cm_RequestChrMove(c->netId, bld, contact, "");
-          c->flags1c8 |= 0x1000;
+          c->flags1c8 |= AI_CHF_SENT_TO_WORK;
         }
         r->routineChrIdx = i;
       }
@@ -5255,14 +5255,14 @@ void he_RunRoutine(AIJOB *ev) {
 
         if ((ai_Chars[i].title != 0 || ai_Chars[i].jobId != 0) &&
             ai_Chars[i].bld != 0 && ai_Chars[i].scene != 0 &&
-            (ai_Chars[i].flags1c8 & 0x1000) == 0 &&
+            (ai_Chars[i].flags1c8 & AI_CHF_SENT_TO_WORK) == 0 &&
             he_FigureContact(&ai_Chars[i], &contact, &bld) != 0 &&
             contact != ai_Chars[i].scene->group) {
           cm_SendCharHalt(ai_Chars[i].netId);
           cm_RequestChrMoveToUniverse(ai_Chars[i].netId, contact, bld,
                                       "dummy_EINGANG");
           cm_RequestChrMove(ai_Chars[i].netId, contact, bld, "");
-          ai_Chars[i].flags1c8 |= 0x1000;
+          ai_Chars[i].flags1c8 |= AI_CHF_SENT_TO_WORK;
         }
       }
       ev->end = ai_Time_rec;
@@ -5293,7 +5293,7 @@ void he_RunRoutine(AIJOB *ev) {
         if (bt->kind != gt_DIEBESGILDE && bt->kind != gt_RAEUBERLAGER && bt->kind != gt_STADTWACHE &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
-            (c->flags1c8 & 0x800) == 0 &&
+            (c->flags1c8 & AI_CHF_SENT_HOME) == 0 &&
             (ai_Chars[c->bld->owner].kind == AICHAR_PLAYER ||
              ai_Chars[c->bld->owner].kind == AICHAR_NETPLAYER)) {
           cm_SendCharHalt(c->netId);
@@ -5307,8 +5307,8 @@ void he_RunRoutine(AIJOB *ev) {
           } else if (count < 0x40) {
             cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Go home");
           }
-          c->flags1c8 |= 0x800;
-          cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x800, 0x1000);
+          c->flags1c8 |= AI_CHF_SENT_HOME;
+          cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_SENT_HOME, AI_CHF_SENT_TO_WORK);
           r->routineChrIdx = i;
           count++;
         }
@@ -5323,7 +5323,7 @@ void he_RunRoutine(AIJOB *ev) {
         if (bt->kind != gt_DIEBESGILDE && bt->kind != gt_RAEUBERLAGER && bt->kind != gt_STADTWACHE &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
-            (c->flags1c8 & 0x800) == 0) {
+            (c->flags1c8 & AI_CHF_SENT_HOME) == 0) {
           cm_SendCharHalt(c->netId);
           if (n != 0 && gm_GetGoodsValue(c) > 0xc80 &&
               (short)util_Random(2) != 0) {
@@ -5335,8 +5335,8 @@ void he_RunRoutine(AIJOB *ev) {
           } else {
             cm_SendChrGotoBuilding(c->netId, place, obj, 0, 0, "Go home");
           }
-          c->flags1c8 |= 0x800;
-          cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x800, 0x1000);
+          c->flags1c8 |= AI_CHF_SENT_HOME;
+          cm_SendSetField(c->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_SENT_HOME, AI_CHF_SENT_TO_WORK);
           count++;
           r->routineChrIdx = i;
         }
@@ -5358,7 +5358,7 @@ void he_RunRoutine(AIJOB *ev) {
               he_FindFigurePlace(&ai_Chars[i], &bld, &contact, 0) != 0 &&
               (bld != ai_Chars[i].scene->group ||
                contact != ai_Chars[i].scene->scriptGroup) &&
-              (ai_Chars[i].flags1c8 & 0x800) == 0) {
+              (ai_Chars[i].flags1c8 & AI_CHF_SENT_HOME) == 0) {
             cm_SendCharHalt(ai_Chars[i].netId);
             if (n != 0 && gm_GetGoodsValue(&ai_Chars[i]) > 0xc80 &&
                 (short)util_Random(2) != 0) {
@@ -5377,8 +5377,8 @@ void he_RunRoutine(AIJOB *ev) {
               cm_RequestChrMoveToUniverse(ai_Chars[i].netId, bld, -1,
                                           "dummy_TUER");
             }
-            ai_Chars[i].flags1c8 |= 0x800;
-            cm_SendSetField(ai_Chars[i].netId, AI_FIELD(AICHAR, flags1c8), 4, 0x800, 0x1000);
+            ai_Chars[i].flags1c8 |= AI_CHF_SENT_HOME;
+            cm_SendSetField(ai_Chars[i].netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_SENT_HOME, AI_CHF_SENT_TO_WORK);
           }
         }
       }
@@ -8370,7 +8370,7 @@ void he_RunTitleDue(AIJOB *ev) {
 
   switch (ev->stage) {
   case 0:
-    if ((ai_Chars[ev->chr].flags1c8 & 0x80000000) != 0) {
+    if ((ai_Chars[ev->chr].flags1c8 & AI_CHF_TITLE_TOLD) != 0) {
       ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 4, 0, 0);
       return;
@@ -8383,7 +8383,7 @@ void he_RunTitleDue(AIJOB *ev) {
       m.arg[2] = 2;
       m.arg[0] = m.to = ai_Chars[ev->chr].netId;
       cm_SendLongMessage(&m);
-      ai_Chars[ev->chr].flags1c8 |= 0x80000000;
+      ai_Chars[ev->chr].flags1c8 |= AI_CHF_TITLE_TOLD;
       ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 4, 0, 0);
     } else {

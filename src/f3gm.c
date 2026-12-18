@@ -2400,7 +2400,7 @@ void gm_PartnerStep(AICHAR *c) {
   char kind;
 
   if (c->kind >= AICHAR_FIRST_SPECIAL || c->health == 0 || c->sex != 1 || c->heldRounds > 0 ||
-      (c->flags1c8 & 0x40000) != 0)
+      (c->flags1c8 & AI_CHF_COURTING) != 0)
     return;
   o = gm_FindChar(c->relatives[0]);
   if (c->pregnancy > 1.0f) {
@@ -2792,7 +2792,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
 
   if (title != 0) {
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & 0x2000) == 0 &&
+      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & AI_CHF_HIRED) == 0 &&
           ai_Chars[i].kind <= 1 &&
           ((unsigned char)ai_Chars[i].title == title ||
            ai_Chars[i].title == 0) &&
@@ -2807,7 +2807,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
   } else if (job != 0) {
     sex = gm_SexForJob((unsigned char)job);
     for (i = 0; i < 0x300; i++) {
-      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & 0x2000) == 0 &&
+      if (ai_Chars[i].id != 0xffff && (ai_Chars[i].flags1c8 & AI_CHF_HIRED) == 0 &&
           ai_Chars[i].kind <= 1 && ai_Chars[i].jobId == job &&
           ai_Chars[i].bld == 0 && (sex == 2 || ai_Chars[i].sex == sex) &&
           (o->owner == 0xffff || gm_Opinion(o->owner, i) > -0x1e))
@@ -2816,7 +2816,7 @@ AICHAR *gm_FindApplicant(AIBLD *o, unsigned title, unsigned job) {
   }
   return 0;
 found:
-  ai_Chars[i].flags1c8 |= 0x2000;
+  ai_Chars[i].flags1c8 |= AI_CHF_HIRED;
   return &ai_Chars[i];
 }
 /* 0x4fdc10, the object of the home building b where an inhabitant is placed on stage (reasoned: the callers place characters there): by the kind (kind 1: 0x12, 2: 0x13, 0x1d: 0xfd, 0x16: 0x120), through 0x4ffe90 (its object id, 1, 0, n) */

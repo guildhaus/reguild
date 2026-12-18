@@ -1272,7 +1272,7 @@ void ai_HookChapter5Intro(int arg) {
   sv_SelectPanelObject(r, q->objId, "");
 }
 /* 0x5775c0, the run hook of the run record FTInitChapter5Step4: at the run's start (end 0) sends two messages for
-   the player's character - cm_SendSetField (netId, 0x1c8, 4, 0x4000, 0) and cm_SendMoveGoodsUnchecked (netId, -1,
+   the player's character - cm_SendSetField (netId, 0x1c8, 4, AI_CHF_CITIZENSHIP_DUE, 0) and cm_SendMoveGoodsUnchecked (netId, -1,
    0, 0x3e80) */
 
 void ai_HookChapter5Step4(int end) {
@@ -1281,7 +1281,7 @@ void ai_HookChapter5Step4(int end) {
   chr = &ai_Chars[ai_PlayerId];
   if (end)
     return;
-  cm_SendSetField(chr->netId, AI_FIELD(AICHAR, flags1c8), 4, 0x4000, 0);
+  cm_SendSetField(chr->netId, AI_FIELD(AICHAR, flags1c8), 4, AI_CHF_CITIZENSHIP_DUE, 0);
   cm_SendMoveGoodsUnchecked(chr->netId, -1, 0, 0x3e80);
 }
 /* 0x577610, the run hook of the run record FTInitChapter5Step5: at the run's start (end 0) announces the office of the

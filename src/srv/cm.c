@@ -2029,7 +2029,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   if (home != 0)
     gm_MoveIntoHome(c, home);
   c->jobDays = 0;
-  c->flags1c8 &= ~0x2000;
+  c->flags1c8 &= ~AI_CHF_HIRED;
   ai_ResetJob(c);
   memcpy(&c->flags1b4, &b->workSet, sizeof(b->workSet));
   if (m->hire.job != 0)

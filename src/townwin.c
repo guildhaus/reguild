@@ -502,7 +502,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
           }
         }
         cm_SendMoveGoodsUnchecked(cash->objId, me->netId, 0, 16000);
-        cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, 0x4000);
+        cm_SendSetField(me->netId, AI_FIELD(AICHAR, flags1c8), 4, 0, AI_CHF_CITIZENSHIP_DUE);
         txt_Format(text, TXT_MN_RATHAUS_BUERGERRECHT_OK);
         ai_CampaignStep(0x2e, 0, 0, 0);
         bought = 1;
@@ -751,7 +751,7 @@ void ai_LawBookContact(AIBLD *bld, AIOBJ *room) {
           "contact_BEWERBEN", txt_Ptrs[TXT_HILFE_CONTACT_BEWERBEN], 0x16);
     else
       bewerben = 0;
-    if ((ai_Chars[ai_PlayerId].flags1c8 & 0x4000) == 0 ||
+    if ((ai_Chars[ai_PlayerId].flags1c8 & AI_CHF_CITIZENSHIP_DUE) == 0 ||
         ai_Chars[ai_PlayerId].level != 1 || ai_RunAllowsContact(0x2000) != 1)
       recht = 0;
     else
