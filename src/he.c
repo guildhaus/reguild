@@ -2293,7 +2293,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
       return;
     if (quiet != 0)
       return;
-    if (c->kind == 0x14) {
+    if (c->kind == AICHAR_UNDEAD) {
       txt_Format(buf, TXT_NEV_GEHILFE_TOT, c->id, bld);
       he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x60a, bld->id, -1,
                              0, "_NACHRICHTEN_FRIEDHOF_05");
@@ -2324,7 +2324,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
   }
   if (!AICHAR_IS_HUMAN(boss->kind))
     return;
-  if (c->kind == 0x14) {
+  if (c->kind == AICHAR_UNDEAD) {
     txt_Format(buf, TXT_NEV_GEHILFE_UNFALL, c->id, bld);
     he_MessageBoxQuickjump(boss->netId, bld->id, buf, 0, 0x60a, bld->id, -1, 0,
                            "_NACHRICHTEN_FRIEDHOF_04");

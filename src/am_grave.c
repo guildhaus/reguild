@@ -71,7 +71,7 @@ AICHAR *ai_PickRandomBuildingChar(AIBLD *b) {
   for (i = 0; i < 768; i++) {
     if (n >= 8)
       break;
-    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 0x14 &&
+    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == AICHAR_UNDEAD &&
         ai_Chars[i].bld == b && ai_Chars[i].health > 0 &&
         ai_Chars[i].jobKind != HE_SPUK && ai_Chars[i].jobKind != HE_TREFFEN &&
         ai_Chars[i].jobKind != HE_HAUCH_DES_VERFALLS && ai_Chars[i].jobKind != HE_PAKT_MIT_DEM_TOD)

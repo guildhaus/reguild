@@ -4780,7 +4780,7 @@ void he_AllocWorkerQuits(AIJOB *ev) {
   AICHAR *c;
 
   c = gm_FindChar(ev->ownerCh);
-  if (c != 0 && c->kind != 0x14) {
+  if (c != 0 && c->kind != AICHAR_UNDEAD) {
     ev->end = ev->start;
     return;
   }

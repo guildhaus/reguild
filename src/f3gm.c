@@ -1985,7 +1985,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
     }
     return -1.0f;
   }
-  if (c->kind == 0x14) {
+  if (c->kind == AICHAR_UNDEAD) {
     if (gv_DecayRaisedDead(c) == 1) {
       b = 0;
       cm_BeginFieldBlock(c, c->netId);
@@ -2300,7 +2300,7 @@ void gm_DailyCharacters(void) {
       sv_PumpNet();
       gm_NetMsgCount = 0;
     }
-    if ((c->kind < 10 || c->kind == 0x14) && c->health != 0) {
+    if ((c->kind < 10 || c->kind == AICHAR_UNDEAD) && c->health != 0) {
       gm_DailyCharacterStep(c);
       v = c->age;
       if ((float)v == c->f020 - 1.0f && c->scene != 0) {
@@ -2329,7 +2329,7 @@ float gm_AddHealth(unsigned short id, int d) {
   c = &ai_Chars[id];
   if (c->id == 0xffff || c->kind == 10 || c->health == 0)
     return -1.0f;
-  if (c->kind != 0x14) {
+  if (c->kind != AICHAR_UNDEAD) {
     a = (float)c->age;
     if (a <= c->f020)
       f = ((c->f01c - c->f010) / c->f020) * a + c->f010;

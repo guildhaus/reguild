@@ -1047,7 +1047,7 @@ unsigned gv_RaiseDead(GVRAISE *m) {
       ai_CharCount++;
       c->netId = ai_NextObjectId;
       c->id = (unsigned short)slot;
-      c->kind = 0x14;
+      c->kind = AICHAR_UNDEAD;
       c->bld2 = bld;
       c->bld = bld;
       c->v1f0 = 0;
@@ -1285,7 +1285,7 @@ int gv_RoomForRaised(AIBLD *bld, int *n) {
   places = t->k232 + t->k231;
   cnt = 0;
   for (c = ai_Chars; (intptr_t)&c->bld < (intptr_t)&ai_Chars[768].bld; c++) {
-    if (c->id != 0xffff && c->kind == 0x14 && c->bld == bld)
+    if (c->id != 0xffff && c->kind == AICHAR_UNDEAD && c->bld == bld)
       cnt++;
   }
   if (n != 0)

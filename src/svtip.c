@@ -765,7 +765,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
   if (ai_AmountRowStatus(&row) != 0)
     ai_DrawAmountRow(0xa6, 5, d2_LastWindow, &row);
   d2_SetForm(0, 2);
-  if (c->kind != 0x14)
+  if (c->kind != AICHAR_UNDEAD)
     io_PrintText(TXT_TOOLTIP_PERSONEN_ALTER, (int)gm_CharAge(c->id));
   if (c->officeKind == 0 && c->secondOffice == 0 &&
       (c->flags1cc & 0xe00) == 0) {
@@ -893,7 +893,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
   if (ai_AmountRowStatus(&row) != 0)
     ai_DrawAmountRow(0xa6, 5, d2_LastWindow, &row);
   d2_SetForm(0, 2);
-  if (c->kind != 0x14)
+  if (c->kind != AICHAR_UNDEAD)
     io_PrintText(TXT_TOOLTIP_PERSONEN_ALTER, (int)gm_CharAge(c->id));
   io_PrintText(TXT_TOOLTIP_PERSONEN_BERUF,
                (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + c->jobId,

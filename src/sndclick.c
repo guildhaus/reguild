@@ -72,7 +72,7 @@ void snd_PlayWorkerClick(AICHAR *c) {
   int r;
 
   r = util_Random(2);
-  if (c->kind == 0x14)
+  if (c->kind == AICHAR_UNDEAD)
     r = 0;
   if (snd_VoiceBankClick != 0 && r == 0) {
     snd_PlayVoice(c->id, snd_VoiceBankClick, "_ARBEITER_KOMMENTARE_KLICK", -1);

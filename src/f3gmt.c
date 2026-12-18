@@ -5859,7 +5859,7 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
         found = 0;
         for (j = 0; j < 6; j++) {
           if (kind[0x223 + j] != 0 && kind[0x223 + j] == c->jobId &&
-              c->kind != 0x14) {
+              c->kind != AICHAR_UNDEAD) {
             wage = (int)(gm_JobWage(own, bld->type, j, -1) *
                          (bld->wageRate * 0.01));
             found = 1;
@@ -5869,7 +5869,7 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
         }
         for (j = 0; j < 2; j++) {
           if (kind[0x22f + j] != 0 &&
-              kind[0x22f + j] == (unsigned char)c->title && c->kind != 0x14) {
+              kind[0x22f + j] == (unsigned char)c->title && c->kind != AICHAR_UNDEAD) {
             wage = (int)(gm_JobWage(own, bld->type, -1, j) *
                          (bld->wageRate * 0.01));
             found = 1;
@@ -5877,7 +5877,7 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
             sum += wage;
           }
         }
-        if (!found && c->kind != 0x14) {
+        if (!found && c->kind != AICHAR_UNDEAD) {
           wage =
               (int)(gm_JobWage(own, bld->type, -1, 0) * (bld->wageRate * 0.01));
           out[4] += wage;

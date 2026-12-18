@@ -2901,7 +2901,7 @@ void ai_GraveyardChatter(AIBLD *unused) {
     return;
   for (slot = ai_SceneCharsEntries; (int)slot < (int)(ai_SceneCharsEntries + 0x20); slot++) {
     c = *slot;
-    if (c != 0 && c->kind == 0x14 && c->scene != 0 &&
+    if (c != 0 && c->kind == AICHAR_UNDEAD && c->scene != 0 &&
         (void *)c->scene->scene == (void *)d3_DefaultScene)
       list[cnt++] = c;
   }

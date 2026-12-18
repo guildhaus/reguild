@@ -2601,7 +2601,7 @@ void ai_EndWorkerPose(AICHAR *ch) {
         break;
       }
       if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
-          ai_Chars[c].title == 0x1c && ai_Chars[c].kind == 0x14 &&
+          ai_Chars[c].title == 0x1c && ai_Chars[c].kind == AICHAR_UNDEAD &&
           (ai_Chars[c].flags1b4 & 1) && ai_Chars[c].scene &&
           ai_Chars[c].scene->group == ai_Chars[c].bld->id)
         f = &ai_Chars[c];

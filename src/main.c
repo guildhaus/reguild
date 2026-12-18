@@ -4498,7 +4498,7 @@ void main_SettleRound(unsigned short pl) {
                   }
                 } else
                   q->scene->flags.bytes.lo &= 0xfb;
-                if (q->kind != 0x14)
+                if (q->kind != AICHAR_UNDEAD)
                   cm_SendMoveGoodsUnchecked(
                       ai_Chars[workers[1 + pass * 12 + j]].netId,
                       ai_Chars[pl].netId, ai_OwnPlayer, wage);
