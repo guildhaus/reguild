@@ -4648,7 +4648,7 @@ void he_AllocPromotion(AIJOB *j) {
   AICHAR *p;
 
   for (e = he_FindEvent(1, 0, HE_BEFOERDERN); e != 0; e = he_NextEvent()) {
-    if (e != j && j->ownerCh == e->ownerCh) {
+    if (e != j && j->promoteCh == e->promoteCh) {
       he_FreeEvent(j);
       return;
     }
@@ -4656,7 +4656,7 @@ void he_AllocPromotion(AIJOB *j) {
   j->dropSlot = -1;
   j->end = ai_Time_rec;
   gm_AddTime(&j->end, 0, 0, 1);
-  p = gm_FindChar(j->ownerCh);
+  p = gm_FindChar(j->promoteCh);
   if (p == 0) {
     he_FreeEvent(j);
     return;
@@ -4665,7 +4665,7 @@ void he_AllocPromotion(AIJOB *j) {
     cm_SendSetField(p->netId, AI_FIELD(AICHAR, flags1cc), 4, HE_PROMOTION_BIT, 0);
 }
 /* 0x55de30, the run handler of the promotion event 0x32 (its alloc handler he_AllocPromotion), by its stage (the jump
-   table 0x55e168 after the code); it waits for the event's send slot, needs the character AIJOB.ownerCh (missing: freed)
+   table 0x55e168 after the code); it waits for the event's send slot, needs the character AIJOB.promoteCh (missing: freed)
    and, while the character's model stands in a building, that it is the event's building AIJOB.from. Stage 0: with the
    option 2 the old rank is dropped (gm_DropRank, its slot to dropSlot). Stage 1 (not with the option 4): once the drop
    is sent the event is posted (cm_SendExSetHE 2). Stage 2 stops the script the scene character runs. Stage 3, once it
@@ -4684,7 +4684,7 @@ void he_RunPromotion(AIJOB *e) {
 
   if (e->exSlot != -1 && cm_GetSlotState(e->exSlot) == CM_SLOT_PENDING)
     return;
-  c = gm_FindChar(e->ownerCh);
+  c = gm_FindChar(e->promoteCh);
   if (c == 0) {
     he_FreeEvent(e);
     return;

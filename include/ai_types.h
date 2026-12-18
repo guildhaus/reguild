@@ -1170,8 +1170,8 @@ typedef struct
                           (he_AddEventGfxInfo shows their gfx info over it) */
             int partner1; /* 0xac, of a pair event (kinds 0x41 / 0x6f / 0x45, he_EndPersonEvents; the
                              domicile event 0x9b, he_NoEvent9bFor) the first partner's netId */
-            int ownerCh; /* 0xac, of an event 0x24 / 0x32 the netId of the character it is for (ai_DecideChangeProfession
-                            skips a character that has one; the promotion handlers find it with gm_FindChar) */
+            int ownerCh; /* 0xac, of an event 0x24 (and others: 0x26, 0x33, 0x6c, 0x2b ...) the netId of the character it is for (ai_DecideChangeProfession
+                            skips a character that has one; the handlers find it with gm_FindChar) */
           };
           union {
             unsigned short
@@ -1182,8 +1182,6 @@ typedef struct
             int partner2; /* 0xb0, of a pair event the second partner's netId */
             int id2; /* 0xb0, a second id: a building (kind 100) or a character (kind 0x89) as
                         sv_SpeakPicked looks them up */
-            int dropSlot; /* 0xb0, of a promotion event 0x32 the cm slot handle gm_DropRank leaves, -1: none
-                             (its alloc handler 0x55dd70 sets -1) */
           };
           int id3; /* 0xb4, a third word: of the blackmail event (he_AllocBlackmail) its variant 0 / 1 / 2 */
           int unkb8; /* 0xb8, a job-kind specific payload word: of a harvest job (0x28) the
@@ -1905,6 +1903,10 @@ typedef struct
       int protectionHome; /* 0xbc, the collector's building, which counts the money, -1: none */
       int protectionHomeRoom; /* 0xc0, the room object there the collector goes back to */
     };
+    struct { /* of the promotion event 0x32 (he_AllocPromotion / he_RunPromotion) */
+      int promoteCh; /* 0xac, the netId of the character promoted (gm_FindChar) */
+      int dropSlot; /* 0xb0, the cm slot handle gm_DropRank leaves, -1: none (he_AllocPromotion sets -1) */
+    };
     struct { /* of the protection question event 0x63 (he_RunProtectionAsk) */
       int protectionAskEvent; /* 0xac, the id of the protection money event 0x62 it answers (he_FindEvent(1, 1, id)) */
     };
@@ -2440,8 +2442,7 @@ extern int declpad_aijob_43;
 extern int declpad_aijob_44;
 extern int declpad_aijob_45;
 extern int declpad_aijob_46;
-extern int declpad_aijob_47;
-extern int declpad_aijob_48;
+
 
 
 
